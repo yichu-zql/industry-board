@@ -42,7 +42,7 @@ def github(publisher_dir):
     module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
     return module.GitHub('yichu-zql','industry-board',module.token())
 
-def publish(gh,html,base_html=None,assets=None):
+def publish(gh,html,base_html=None,assets=None,message=None):
     info=gh.call('GET',gh.prefix)
     if not info.get('permissions',{}).get('push'):raise RuntimeError('仓库没有写入权限')
     branch=info['default_branch']
@@ -62,7 +62,7 @@ def publish(gh,html,base_html=None,assets=None):
         entries.append({'path':name,'mode':'100644','type':'blob','sha':blob['sha']})
     if entries:
         newtree=gh.call('POST',gh.prefix+'/git/trees',{'base_tree':commit['tree']['sha'],'tree':entries})
-        new=gh.call('POST',gh.prefix+'/git/commits',{'message':'Update platform daily data and date filters','tree':newtree['sha'],'parents':[head]})
+        new=gh.call('POST',gh.prefix+'/git/commits',{'message':message or 'Refresh platform daily brand and product data','tree':newtree['sha'],'parents':[head]})
         # 再确认分支没有并发修改；不强制推送。
         if gh.call('GET',gh.prefix+'/git/ref/heads/'+branch)['object']['sha']!=head:
             raise RuntimeError('发布期间分支发生变化，停止推送')
@@ -102,6 +102,7 @@ def lock(root):
 
 def run(args):
     import platform_daily
+    import platform_products
     root=Path(args.root).resolve()
     sys.path.insert(0,str(Path(args.publisher_dir)/'python-deps'))
     import build
@@ -118,12 +119,20 @@ def run(args):
             print('采集天猫、抖音至 '+until,flush=True)
             pf=platform_daily.fetch(build,cfg,base['ind']['hd']['brands'],until,previous=None if args.full_platform else base)
             data=platform_daily.apply(base,pf)
+            data['pf_products']=platform_products.refresh(build,cfg,data,root,full=args.full_platform)
+            if data['pf_products'].get('images_updated_until')!=until:
+                try:
+                    data['pf_products']['images']=platform_products.fetch_images(build,cfg,data,root)
+                    data['pf_products']['images_updated_until']=until
+                except Exception as exc:
+                    print('商品图片刷新未完成，保留既有主图：'+type(exc).__name__,flush=True)
             if base.get('daily') and platform_daily.signature(data)==platform_daily.signature(base):
                 # 保留真实上次成功采集、生成时间，不产生空更新。
                 data=base
         if data.get('meta',{}).get('demo') is not False:
             raise ValueError('拒绝发布开发样本或演示数据')
         report=platform_daily.validate(data)
+        report['products']=platform_products.validate(data,root)
         # 已确认的源日期不能回退；近期大幅变动作为异常留给人工复核。
         for p,old in base.get('sources',{}).get('pf',{}).get('coverage',{}).items():
             if data['sources']['pf']['coverage'][p]['last_day']<old['last_day']:
@@ -134,16 +143,16 @@ def run(args):
         atomic_write(out/'平台日度校验.json',json.dumps(report,ensure_ascii=False,indent=2))
         print('候选校验通过 '+json.dumps(report,ensure_ascii=False),flush=True)
         if args.prepare_only:return
-        assets={}
+        assets=platform_products.assets(data,root)
         if args.include_source:
-            for name in ['daily_refresh.py','platform_daily.py','platform_daily_ui.js','template.html','build.py','series.py']:
+            for name in ['daily_refresh.py','platform_daily.py','platform_products.py','platform_daily_ui.js','template.html','build.py','series.py']:
                 assets['src/'+name]=(root/name).read_text(encoding='utf-8')
             for name in ['pf_tmall.sql','pf_douyin.sql']:
                 assets['src/sql/'+name]=(root/'sql'/name).read_text(encoding='utf-8')
-            for name in ['test_platform_daily.py','test_daily_ui.cjs']:
+            for name in ['test_platform_daily.py','test_platform_products.py','test_daily_ui.cjs']:
                 if (root/name).exists():assets['tests/'+name]=(root/name).read_text(encoding='utf-8')
             if (root/'DAILY_UPDATE.md').exists():assets['DAILY_UPDATE.md']=(root/'DAILY_UPDATE.md').read_text(encoding='utf-8')
-        sha=publish(github(args.publisher_dir),html,base_html,assets)
+        sha=publish(github(args.publisher_dir),html,base_html,assets,args.message)
         backup=out/'history';backup.mkdir(exist_ok=True)
         old_hash=hashlib.sha256(base_html.encode()).hexdigest()[:16]
         if not (backup/(old_hash+'.html')).exists():atomic_write(backup/(old_hash+'.html'),base_html)
@@ -156,6 +165,7 @@ if __name__=='__main__':
     p.add_argument('--root',default=str(ROOT));p.add_argument('--publisher-dir',required=True)
     p.add_argument('--until');p.add_argument('--baseline');p.add_argument('--candidate-data')
     p.add_argument('--prepare-only',action='store_true');p.add_argument('--include-source',action='store_true')
+    p.add_argument('--message',help='本次发布的提交说明')
     p.add_argument('--full-platform',action='store_true',help='重拉平台全部历史；默认回刷最近90天')
     args=p.parse_args()
     try:run(args)

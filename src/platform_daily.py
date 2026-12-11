@@ -215,5 +215,6 @@ def pf_recent(day,cutoff):
     return (dt.date.fromisoformat(cutoff)-dt.timedelta(days=14)).isoformat()<=day<cutoff
 
 def signature(data):
-    payload = {'daily':data['daily']['pf'],'brands':data['ind']['hd']['brands']}
+    payload = {'daily':data['daily']['pf'],'brands':data['ind']['hd']['brands'],
+               'products':data.get('pf_products',{}).get('months'),'product_images':data.get('pf_products',{}).get('images')}
     return hashlib.sha256(json.dumps(payload,ensure_ascii=False,sort_keys=True,separators=(',',':')).encode()).hexdigest()
