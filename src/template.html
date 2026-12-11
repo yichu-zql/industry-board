@@ -1,0 +1,1265 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>行业竞品看板</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout：页头 → 吸顶（页签 + 行业/数据源 + 筛选 + 数据日期）→ 当前页：一句结论 → 指标 → 图 → 表
+   配色沿用“机会新品库”：冷灰底、酒红强调；品牌色固定跟品牌走，涨绿跌红 */
+:root{
+  --bg:#F4F5F8; --surface:#FFFFFF; --fg:#1B1F27; --muted:#5E6573; --faint:#8A909C; --line:#E1E3EA; --chip:#ECEEF3;
+  --accent:#8A2F5B; --accent-soft:#F6E8EF;
+  --up:#006300; --down:#C23030; --warn:#9A5B00; --warn-soft:#FBEFD9; --ok-soft:#E3F3EA;
+  --grid:#E6E7EC; --axis:#C3C5CD; --hover:rgba(27,31,39,.05); --band-ink:#FFFFFF;
+  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100; --s5:#e87ba4; --s6:#008300; --s7:#6250d6; --s8:#e34948; --s9:#4A4F5C; --s0:#A3A8B3;
+  --p0:#C8342B; --p1:#2F4B8C; --p2:#1B1F27;
+  --b0:#cde2fb; --b1:#b7d3f6; --b2:#9ec5f4; --b3:#86b6ef; --b4:#6da7ec; --b5:#5598e7; --b6:#3987e5; --b7:#2a78d6; --b8:#1c5cab; --b9:#104281;
+  --display:"Noto Serif SC","Songti SC","STSong",serif;
+  --body:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#121419; --surface:#1B1E25; --fg:#E8EAEE; --muted:#9AA1AE; --faint:#7A808C; --line:#2B2F38; --chip:#252932;
+  --accent:#E58BB4; --accent-soft:#3A2230; --up:#2DBE5C; --down:#F07070; --warn:#F0B862; --warn-soft:#3A2C12; --ok-soft:#173528;
+  --grid:#262A32; --axis:#3A3F4A; --hover:rgba(255,255,255,.05); --band-ink:#121419;
+  --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --s6:#2f9e3a; --s7:#9085e9; --s8:#e66767; --s9:#B4B9C4; --s0:#5E6470;
+  --p0:#E8675E; --p1:#7D9BE0; --p2:#D9DCE2;
+  --b0:#22406b; --b1:#264d80; --b2:#2a5a95; --b3:#2f68aa; --b4:#3576bf; --b5:#3e85d2; --b6:#5598e7; --b7:#74abec; --b8:#93bff1; --b9:#b6d4f6;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121419; --surface:#1B1E25; --fg:#E8EAEE; --muted:#9AA1AE; --faint:#7A808C; --line:#2B2F38; --chip:#252932;
+  --accent:#E58BB4; --accent-soft:#3A2230; --up:#2DBE5C; --down:#F07070; --warn:#F0B862; --warn-soft:#3A2C12; --ok-soft:#173528;
+  --grid:#262A32; --axis:#3A3F4A; --hover:rgba(255,255,255,.05); --band-ink:#121419;
+  --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --s6:#2f9e3a; --s7:#9085e9; --s8:#e66767; --s9:#B4B9C4; --s0:#5E6470;
+  --p0:#E8675E; --p1:#7D9BE0; --p2:#D9DCE2;
+  --b0:#22406b; --b1:#264d80; --b2:#2a5a95; --b3:#2f68aa; --b4:#3576bf; --b5:#3e85d2; --b6:#5598e7; --b7:#74abec; --b8:#93bff1; --b9:#b6d4f6;
+  color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:14px;line-height:1.6}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+.wrap{max-width:1280px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 64px}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.num,td.n{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 24px;padding-bottom:14px}
+h1{font-family:var(--display);font-size:28px;line-height:1.2;margin:0;letter-spacing:.02em;text-wrap:balance}
+.sub{color:var(--muted);font-size:13px;margin-top:6px}
+.demo{background:var(--warn-soft);color:var(--warn);border-radius:8px;padding:8px 14px;font-size:13px;margin-bottom:14px;line-height:1.55}
+
+.sticky{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-top:2px solid var(--accent);border-bottom:1px solid var(--line)}
+.sticky.stuck{box-shadow:0 8px 14px -14px rgba(0,0,0,.5)}
+.navrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px;padding-block:6px}
+.tabs{display:flex;gap:2px;flex-wrap:wrap}
+.tabs a{font-size:15px;font-weight:600;color:var(--muted);text-decoration:none;padding:6px 14px;border-radius:6px}
+.tabs a:hover{color:var(--fg)}
+.tabs a[aria-current=true]{color:var(--surface);background:var(--accent)}
+.tabs a.off{opacity:.45}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;padding:2px;background:var(--surface)}
+.seg button{border:none;background:transparent;color:var(--muted);border-radius:6px;padding:4px 12px;cursor:pointer;font-size:13px;font-weight:600;white-space:nowrap}
+.seg button:hover{color:var(--fg)}
+.seg button[aria-pressed=true]{background:var(--fg);color:var(--surface)}
+.seg button small{font-weight:400;font-size:11px;opacity:.75;margin-left:4px}
+.indrow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding-block:8px;border-top:1px solid var(--line)}
+.f{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.f>span{font-size:12px;color:var(--muted);letter-spacing:.04em;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:2px 11px;font-size:13px;cursor:pointer;white-space:nowrap}
+.chip:hover{border-color:var(--fg)}
+.chip[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+select{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:3px 8px;font-size:13px}
+.pin{display:inline-flex;align-items:center;gap:6px;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:2px 4px 2px 11px;font-size:13px;font-weight:600}
+.pin button{border:none;background:none;color:inherit;cursor:pointer;font-size:15px;line-height:1;padding:0 6px}
+.range{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:12px;color:var(--muted);padding-block:0 8px}
+.range b{color:var(--fg);font-weight:600}
+.range .src{color:var(--accent);font-weight:700}
+
+section.mod{margin-top:26px}
+.mh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px;margin-bottom:10px}
+.mh h2{font-family:var(--display);font-size:20px;margin:0}
+.concl{display:flex;gap:12px;align-items:baseline;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:18px 0 0;font-size:15px;line-height:1.7}
+.concl em{flex:none;font-style:normal;font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--accent);background:var(--accent-soft);border-radius:4px;padding:1px 7px}
+.concl b{font-weight:600}
+.tip{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;border-radius:50%;border:1px solid var(--line);color:var(--muted);font:600 11px var(--body);cursor:help;position:relative;vertical-align:1px;margin-left:4px}
+.tip:hover::after,.tip:focus::after{content:attr(data-tip);position:absolute;left:50%;top:22px;transform:translateX(-50%);width:min(300px,78vw);background:var(--fg);color:var(--surface);padding:8px 10px;border-radius:6px;font-weight:400;font-size:12px;line-height:1.5;z-index:40;white-space:normal;text-align:left}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0}
+.stack{display:flex;flex-direction:column;gap:12px}
+.grid2{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:12px}
+.grid2e{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media (max-width:900px){.grid2,.grid2e{grid-template-columns:minmax(0,1fr)}}
+.ct{font-size:14px;font-weight:600;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:6px 10px;flex-wrap:wrap}
+.ct .cs{font-weight:400;color:var(--muted);font-size:12px;flex:1 1 auto}
+.xbtn{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:2px 10px;font-size:12px;cursor:pointer;color:var(--muted);white-space:nowrap}
+.xbtn:hover{border-color:var(--fg);color:var(--fg)}
+.note{font-size:12px;color:var(--muted);margin-top:8px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:16px}
+.ctl label{font-size:12px;color:var(--muted);display:flex;gap:6px;align-items:center}
+
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:14px}
+@media (max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.kpi .k{font-size:12px;color:var(--muted)}
+.kpi .v{font-size:22px;font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .v small{font-size:13px;font-weight:500;color:var(--muted);margin-left:2px}
+.kpi .d{font-size:12px;font-family:var(--mono)}
+.kpi svg{margin-top:4px;width:100%;height:28px;display:block}
+.up{color:var(--up)} .down{color:var(--down)} .flat{color:var(--muted)}
+
+.tw{overflow-x:auto;min-width:0;max-height:640px;overflow-y:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-size:12px;color:var(--muted);font-weight:600;background:var(--chip);position:sticky;top:0;z-index:1}
+th.g{text-align:center;border-left:2px solid var(--surface)}
+th:first-child,td:first-child{text-align:left}
+td.l,th.l{text-align:left}
+tbody tr:hover{background:var(--hover)}
+tr.click{cursor:pointer}
+tr.sel{background:var(--accent-soft)!important}
+tr.total td{font-weight:600;border-top:1px solid var(--axis)}
+tr.dim td{color:var(--muted)}
+tr.subrow td{background:var(--bg);font-size:12px;color:var(--muted)}
+td .nm{max-width:300px;overflow:hidden;text-overflow:ellipsis;display:inline-block;vertical-align:bottom}
+td a{color:var(--fg);text-decoration-color:var(--line);text-underline-offset:2px}
+td a:hover{text-decoration-color:currentColor}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.rk{font-family:var(--mono);color:var(--muted);font-size:12px}
+.rkc{font-size:11px;font-family:var(--mono);margin-left:4px}
+.mix{display:inline-flex;width:84px;height:8px;border-radius:2px;overflow:hidden;vertical-align:middle;gap:1px;background:var(--surface)}
+.mix i{display:block;height:100%}
+.tag{display:inline-block;font-size:11px;font-weight:600;border-radius:4px;padding:0 6px;margin-left:6px}
+.tag.new{color:var(--accent);border:1px solid var(--accent)}
+.tag.ok{background:var(--ok-soft);color:var(--up)} .tag.warn{background:var(--warn-soft);color:var(--warn)} .tag.na{background:var(--chip);color:var(--muted)}
+.heat td.h{min-width:58px}
+.yr{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.yr ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column}
+.yr li{display:grid;grid-template-columns:1.6em minmax(0,1fr) auto;gap:6px;padding:4px 0;border-bottom:1px solid var(--line);font-size:13px;align-items:baseline}
+.yr li span.t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.yr li b{font-family:var(--mono);font-weight:500;font-size:12px}
+
+.chart{position:relative;width:100%}
+.chart svg{display:block;width:100%;overflow:visible}
+.chart text{font-family:var(--mono);font-size:11px;fill:var(--muted)}
+.chart .lbl{font-family:var(--body);font-size:12px;fill:var(--fg)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted);margin-bottom:6px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.legend i.ln{height:2px;width:14px;border-radius:1px}
+#tt{position:fixed;z-index:50;pointer-events:none;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 24px -12px rgba(0,0,0,.35);padding:8px 10px;font-size:12px;min-width:150px;max-width:280px}
+#tt .h{font-weight:600;margin-bottom:4px}
+#tt .r{display:flex;justify-content:space-between;gap:12px;align-items:center}
+#tt .r span{display:inline-flex;align-items:center;gap:6px;color:var(--muted)}
+#tt .r i{width:12px;height:2px;display:inline-block}
+#tt .r b{font-family:var(--mono);font-weight:500;color:var(--fg)}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--surface);padding:8px 16px;border-radius:8px;font-size:13px;z-index:60}
+
+.f .to{color:var(--muted);font-size:12px}
+.bar{display:inline-flex;align-items:center;gap:6px;justify-content:flex-end;min-width:120px}
+.bar i{display:inline-block;height:10px;border-radius:2px;min-width:1px}
+.bar u{display:inline-block;width:64px;height:10px;background:var(--chip);border-radius:2px;overflow:hidden;text-decoration:none}
+.bar b{font-weight:400;min-width:46px;text-align:right}
+.focus{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--fc,var(--accent));border-radius:10px;padding:14px 18px;margin-top:18px}
+.focus .lab{font-size:12px;color:var(--muted);letter-spacing:.06em;display:block;margin-bottom:2px}
+.focus select{font-family:var(--display);font-size:22px;font-weight:700;border:none;border-bottom:2px solid var(--fc,var(--accent));border-radius:0;padding:0 4px 2px 0;background:transparent;color:var(--fg);cursor:pointer}
+.focus select.cmp{font-size:17px;border-bottom-style:dashed;border-bottom-color:var(--axis)}
+.focus .vs{font-family:var(--display);font-size:16px;color:var(--muted)}
+.focus .hint{flex:1 1 220px;font-size:12px;color:var(--muted);text-align:right}
+.range .who{color:var(--fg);font-weight:700}
+.empty{background:var(--surface);border:1px dashed var(--axis);border-radius:10px;padding:24px;margin-top:18px}
+.empty h3{font-family:var(--display);margin:0 0 6px;font-size:18px}
+.empty p{margin:4px 0;max-width:90ch;color:var(--muted)}
+.empty button{margin-top:10px;border:1px solid var(--accent);background:var(--surface);color:var(--accent);border-radius:6px;padding:4px 12px;font-weight:600;cursor:pointer}
+.method h3{font-family:var(--display);font-size:17px;margin:4px 0 8px}
+.method dl{display:grid;grid-template-columns:8em minmax(0,1fr);gap:6px 16px;margin:0}
+.method dt{color:var(--muted);font-size:13px}
+.method dd{margin:0;max-width:100ch}
+.method ol{margin:0;padding-left:1.4em;display:flex;flex-direction:column;gap:4px;max-width:100ch}
+code{font-family:var(--mono);font-size:12px;background:var(--chip);border-radius:4px;padding:0 4px}
+@media (max-width:620px){
+  h1{font-size:24px}
+  .sticky{position:relative}
+  .tabs a{padding:5px 9px;font-size:14px}
+  .method dl{grid-template-columns:1fr}
+  .concl{flex-direction:column;gap:4px}
+}
+/* 日度筛选沿用已有字号、色彩和分组；手机不固定高大的筛选区。 */
+[hidden]{display:none!important}
+.pf-dates,.pf-date-range{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pf-date-range input{font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--line);padding:7px 8px;border-radius:7px;min-width:0;color-scheme:light dark}
+.pf-date-range input:focus-visible,.brand-link:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pf-kpis{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.brand-link{font:inherit;border:0;padding:3px 0;background:transparent;color:var(--accent);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.pf-alert{color:var(--warn);font-size:13px}
+.pf-detail .tw{max-height:480px;overflow:auto}
+.pf-detail th{position:sticky;top:0;background:var(--surface);z-index:1}
+.source-notes{margin:10px 0;color:var(--muted);font-size:12px;line-height:1.7}
+.source-notes summary{cursor:pointer;color:var(--muted)}
+@media(max-width:700px){.sticky{position:static}.pf-dates{width:100%}.pf-date-range{width:100%;flex-wrap:nowrap}.pf-date-range>label{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}.pf-date-range input{flex:1;width:0;min-width:0;padding:7px 4px;font-size:16px}#srcSeg{flex-wrap:wrap;max-width:100%}#srcSeg button{white-space:normal}.pf-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.filters{gap:10px}.pf-kpis .v{font-size:23px}.source-notes{font-size:14px}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>行业竞品看板</h1>
+      <div class="sub">吹风机 · 防脱固发 · 控油蓬松 | 久谦按月 · 平台后台每日更新 | 金额单位：元（亿 / 万）</div>
+    </div>
+  </header>
+  <div class="demo" id="demo" hidden></div>
+  <div class="sticky" id="sticky">
+    <div class="navrow">
+      <nav class="tabs" id="tabs" aria-label="页签">
+        <a href="#overview" data-view="overview">行业大盘</a>
+        <a href="#price" data-view="price">价格带</a>
+        <a href="#compete" data-view="compete">竞品格局</a>
+        <a href="#brand" data-view="brand">品牌深挖</a>
+        <a href="#method" data-view="method">口径与数据</a>
+      </nav>
+      <div class="indrow">
+        <div class="seg" id="indSeg" role="group" aria-label="行业"></div>
+        <div class="seg" id="srcSeg" role="group" aria-label="数据源"></div>
+      </div>
+    </div>
+    <div class="filters">
+      <div class="f" id="fGrain" hidden><span>日期维度</span><div class="seg" id="grainSeg" role="group" aria-label="日期维度"></div></div>
+      <div class="f pf-dates" id="fDates" hidden>
+        <div class="seg" id="dayPresets" role="group" aria-label="日度快捷日期"></div>
+        <div class="pf-date-range"><label for="dayStart">日期</label><input id="dayStart" type="date" min="2023-01-01" aria-label="开始日期"><span>至</span><input id="dayEnd" type="date" min="2023-01-01" aria-label="结束日期"></div>
+        <span id="dayError" class="pf-alert" role="alert" hidden></span>
+      </div>
+      <div class="f" id="fMonthMode"><span>统计时段</span><div class="seg" id="modeSeg" role="group" aria-label="快捷时段"></div></div>
+      <div class="f" id="fMonths"><span>时段</span><select id="csSel" aria-label="起始月份"></select><span class="to">至</span><select id="endSel" aria-label="截止月份"></select><select id="pickSel" aria-label="快选年或季度"></select><span class="tag na" id="customTag" hidden>自定义</span></div>
+      <div class="f"><span>平台</span><div class="chips" id="platChips"></div></div>
+      <div class="f" id="fSub"><span>细分品类</span><div class="chips" id="subChips"></div></div>
+      <div id="pinBox"></div>
+    </div>
+    <div class="range" id="range"></div>
+  </div>
+  <main id="main"></main>
+</div>
+<div id="tt" hidden></div>
+<div id="toast" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<!-- 正式版：本机脚本把 JSON 写进下面这个标签；为 null 时页面用内置模拟数据（Demo） -->
+<script id="data" type="application/json">null</script>
+<script>
+"use strict";
+/* ================= 0. 小工具 ================= */
+function rng(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function monthsRange(a, b) { const out = []; let [y, m] = a.split('-').map(Number); const [y2, m2] = b.split('-').map(Number); while (y < y2 || (y === y2 && m <= m2)) { out.push(`${y}-${String(m).padStart(2, '0')}`); if (++m > 12) { m = 1; y++; } } return out; }
+const sum = a => a.reduce((x, y) => x + y, 0);
+const lerp = (a, b, t) => a + (b - a) * t;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+function bandNames(cuts) { const n = ['<' + cuts[0]]; for (let i = 1; i < cuts.length; i++) n.push(cuts[i - 1] + '-' + cuts[i]); n.push('>' + cuts[cuts.length - 1]); return n; }
+function bandOf(v, cuts) { const k = cuts.findIndex(c => v < c); return k < 0 ? cuts.length : k; }
+function bandMids(cuts) { const m = [cuts[0] * .65]; for (let i = 1; i < cuts.length; i++) m.push((cuts[i - 1] + cuts[i]) / 2); m.push(cuts[cuts.length - 1] * 1.4); return m; }
+
+/* ================= 1. 模拟数据（Demo）=================
+   正式版由本机脚本从 MySQL 汇总后写入同样结构的 JSON：
+   sources / ind / cube[行业|数据源] = [月序, 平台序, 细分品类序, 品牌序, 价格带序, GMV, 销量] / items[行业|数据源] = 商品月度 */
+function buildDemo() {
+  const R = rng(20261029), nz = a => 1 + (R() * 2 - 1) * a;
+  const MODEL = monthsRange('2023-01', '2026-10'), NM = MODEL.length, JQN = MODEL.indexOf('2026-09') + 1;
+  const mi = s => MODEL.indexOf(s);
+  const HD_SEAS = [.86, .62, .80, .84, .98, 1.30, .74, .76, .88, 1.12, 1.66, .98];
+  const CARE_SEAS = [.95, .78, .98, .98, 1.02, 1.22, .92, .92, .96, 1.06, 1.38, 1.0];
+  const DEF = {
+    hd: {name: '吹风机', subs: ['吹风机'], cuts: [100, 200, 400, 600, 800, 1000, 1200, 1600, 2000],
+      band3: {'<600': [0, 1, 2, 3], '600-2000': [4, 5, 6, 7, 8], '>2000': [9]},
+      annual: {2023: 72e8, 2024: 77e8, 2025: 81e8, 2026: 83e8}, seas: HD_SEAS, plat: [[.47, .30, .23], [.40, .27, .33]],
+      focus: ['徕芬', '戴森', '飞科', '追觅', '康夫', '美的', '松下', '小米', '科西'],
+      brands: [
+        ['戴森', .26, .205, 2600, [1, 1.35, .7]], ['徕芬', .135, .17, 430, [1.15, .9, 1]], ['追觅', .03, .07, 560, [.85, .7, 1.7]],
+        ['小米', .06, .05, 200, [1, 1.3, .7]], ['飞科', .06, .062, 190, [1, .95, 1.1]], ['松下', .07, .055, 560, [1.1, 1.2, .6]],
+        ['康夫', .03, .046, 240, [.9, .8, 1.5]], ['美的', .042, .04, 110, [.85, 1.5, .8]], ['科西', .002, .005, 330, [.7, .5, 2]],
+        ['飞利浦', .035, .024, 320, [1, 1.2, .8]], ['奥克斯', .022, .02, 90, [.9, .9, 1.3]], ['立时', .014, .02, 160, [.8, .6, 1.8]],
+        ['京东京造', .01, .012, 150, [.1, 3.2, .1]], ['康佳', .01, .009, 70, [.8, .9, 1.4]], ['光速博士', .004, .012, 260, [.6, .3, 2.4]],
+        ['Cppslee', .006, .01, 150, [.7, .3, 2.2]], ['未识别品牌', .055, .048, 80, [1, .8, 1.2]]],
+    },
+    hl: {name: '防脱固发', subs: ['生发仪', '生发梳', '头皮上药器', '米诺地尔药剂', '防脱洗发水', '防脱精华'], cuts: [50, 100, 200, 500, 1000, 2000],
+      annual: {2023: 46e8, 2024: 50e8, 2025: 55e8, 2026: 58e8}, seas: CARE_SEAS, plat: [[.45, .25, .30], [.38, .22, .40]],
+      brands: [
+        ['霸王', .09, .07, 69, [1, .8, 1.3], {4: 1}], ['滋源', .07, .06, 79, [1.1, .9, .9], {4: .8, 5: .2}], ['阿道夫', .08, .09, 59, [.8, .7, 1.5], {4: 1}],
+        ['吕', .05, .04, 69, [1.1, 1, .8], {4: 1}], ['卡诗', .06, .07, 329, [1.3, .9, .7], {4: .5, 5: .5}], ['馥绿德雅', .04, .062, 259, [1.1, .8, 1], {4: .4, 5: .6}],
+        ['若也', .01, .042, 199, [.6, .4, 2.2], {5: 1}], ['欧莱雅', .04, .035, 169, [1.2, 1, .8], {4: .5, 5: .5}], ['蔓迪', .06, .068, 199, [1, 1.4, .7], {3: .85, 2: .15}],
+        ['达霏欣', .03, .03, 159, [1, 1.3, .7], {3: 1}], ['HairMax', .03, .024, 2999, [1.2, 1.2, .6], {0: 1}], ['iRestore', .02, .03, 3999, [1.1, 1, .9], {0: 1}],
+        ['倍轻松', .03, .028, 899, [1, 1.1, .9], {1: .8, 0: .2}], ['科爱元素', .01, .026, 599, [.7, .5, 1.8], {1: 1}], ['飞利浦', .015, .014, 1299, [1, 1.3, .6], {1: .6, 0: .4}],
+        ['Mriya', .005, .016, 129, [.8, .5, 1.7], {2: 1}], ['章华', .03, .025, 49, [1, .9, 1.1], {4: 1}], ['丝域', .02, .02, 299, [1.1, .9, .9], {5: 1}],
+        ['未识别品牌', .30, .27, 60, [1, 1, 1], {4: .4, 5: .2, 3: .1, 2: .1, 1: .1, 0: .1}]],
+    },
+    oil: {name: '控油蓬松', subs: ['控油洗发水', '控油精华', '免洗清洁'], cuts: [30, 50, 80, 120, 200],
+      annual: {2023: 28e8, 2024: 30e8, 2025: 32e8, 2026: 33.5e8}, seas: CARE_SEAS, plat: [[.46, .24, .30], [.39, .21, .40]],
+      brands: [
+        ['阿道夫', .10, .11, 59, [.8, .7, 1.5], {0: 1}], ['海飞丝', .09, .07, 49, [1.1, 1.2, .7], {0: 1}], ['滋源', .07, .06, 69, [1.1, .9, .9], {0: .8, 1: .2}],
+        ['潘婷', .05, .04, 45, [1.1, 1.2, .7], {0: 1}], ['吕', .04, .035, 59, [1.1, 1, .8], {0: 1}], ['三谷', .02, .05, 49, [.6, .4, 2.2], {0: 1}],
+        ['植观', .03, .035, 69, [1.1, .8, 1], {0: .7, 1: .3}], ['卡诗', .04, .045, 299, [1.3, .9, .7], {0: .6, 1: .4}], ['碧缇丝', .04, .035, 69, [1.2, 1.1, .7], {2: 1}],
+        ['KONO', .02, .04, 39, [.7, .5, 1.9], {0: 1}], ['花印', .02, .025, 79, [1, .8, 1.2], {2: 1}], ['馥绿德雅', .02, .03, 199, [1.1, .8, 1], {1: 1}],
+        ['未识别品牌', .33, .30, 35, [1, 1, 1], {0: .6, 2: .3, 1: .1}]],
+    },
+  };
+  // 吹风机核心商品：标题和型号取自人工系列清单（2026 年），月度走势为模拟
+  const HD_ITEMS = [
+    ['戴森', 1, 'HD16', '', 2994, 9.4, '2024-09', 0, '戴森 HD16 智能吹风机 Supersonic 负离子速干护发'], ['戴森', 0, 'HD16', '', 2662, 5.6, '2024-09', 0, '戴森HD16智能吹风机速干护发'],
+    ['戴森', 2, 'HD16', '', 2750, 1.8, '2024-10', 0, '戴森HD16吹风机 直播间专享'], ['戴森', 1, 'HD15', '', 2613, 8.6, '2023-01', '2025-03', '戴森 HD15 高速吹风机 Supersonic 电吹风'],
+    ['戴森', 0, 'HD15', '', 2480, 4.5, '2023-01', '2025-03', '戴森HD15吹风机负离子护发'], ['戴森', 0, 'HS09', '', 3999, 4.9, '2025-03', 0, 'Dyson戴森HS09造型吹风机 护发速干'],
+    ['戴森', 2, 'HS09', '', 3820, 2.9, '2025-03', 0, 'Dyson戴森HS09多功能造型吹风机 速干护发'], ['戴森', 0, 'HD17', '', 3176, 4.7, '2025-09', 0, '戴森HD17精准造型大风力电吹风'],
+    ['戴森', 0, 'HD19', '', 2293, 4.5, '2025-06', 0, '戴森HD19晨曦粉色吹风机'], ['戴森', 1, 'Travel', '', 1899, 2.3, '2025-10', 0, '戴森 travel 随行吹风机 全球电压适配'],
+    ['戴森', 0, 'HD08', '', 2399, 4.0, '2023-01', '2024-06', '戴森HD08吹风机 负离子 礼盒'],
+    ['徕芬', 0, 'SE 2', '标准版', 379, 4.1, '2025-03', 0, '徕芬SE2高速吹风机负离子护发'], ['徕芬', 2, 'SE 2', '标准版', 345, 2.4, '2025-03', 0, 'Laifen徕芬高速吹风机SE 2 负离子家用速干'],
+    ['徕芬', 0, 'SE 2', '敦煌红礼盒', 459, 2.3, '2025-12', 0, '徕芬SE2吹风机敦煌红礼盒'], ['徕芬', 2, 'SE 2', '组合装', 363, 1.8, '2025-06', 0, '徕芬高速吹风机SE2组合装含风嘴'],
+    ['徕芬', 0, 'LF03', '', 507, 5.7, '2023-01', 0, '徕芬高速吹风机LF03家用吹护一体'], ['徕芬', 1, 'LF03', '', 507, 2.0, '2023-01', 0, '徕芬Laifen高速吹风机 速干家用 LF03'],
+    ['徕芬', 0, 'Swift 4', '套装版', 679, 5.2, '2025-09', 0, 'Laifen徕芬高速润发吹风机Swift 4套装版'], ['徕芬', 0, 'Swift 4', '标准版', 867, 3.5, '2025-09', 0, 'Laifen徕芬高速吹风机Swift 4标准版'],
+    ['徕芬', 1, 'SE Lite', '', 208, 1.9, '2024-03', 0, '徕芬 SE Lite 家用入门款高速吹风机'], ['徕芬', 0, 'SE Lite', '', 222, 6.0, '2024-03', 0, '徕芬吹风机家用负离子护发速干'],
+    ['徕芬', 2, 'SE', '一代', 399, 2.5, '2023-01', '2025-03', '徕芬SE高速吹风机'], ['徕芬', 0, 'SE', '一代', 429, 3.0, '2023-01', '2025-03', '徕芬SE高速吹风机家用'],
+    ['追觅', 2, 'P10 Spark', '', 748, 4.2, '2026-01', 0, '追觅P10 Spark吹风机 造型吹护一体 折叠轻巧'], ['追觅', 2, 'P10 Cake', '', 577, .9, '2025-10', 0, '追觅P10 Cake马卡龙礼盒高速电吹风'],
+    ['追觅', 0, 'G10 Pro', '礼盒版', 458, 1.7, '2024-09', 0, '追觅G10pro礼盒版负离子吹风机'], ['追觅', 0, 'G20', '', 444, 1.7, '2025-06', 0, '追觅韶光G20高速吹风机负离子护发'],
+    ['追觅', 1, 'G20', '', 324, .9, '2025-06', 0, '追觅韶光G20家用电吹风恒温速干'], ['追觅', 2, 'P10 Ultra', '', 643, 1.7, '2025-04', 0, '追觅吹风机P10 Ultra 吹护造型一体'],
+    ['追觅', 2, 'P10', '', 499, 1.8, '2023-01', '2025-06', '追觅P10吹风机 高速负离子'], ['追觅', 0, 'P10', '', 529, 1.2, '2023-01', '2025-06', '追觅P10高速吹风机'],
+    ['小米', 0, '米家高速吹风机', '', 253, 4.0, '2024-03', 0, '米家高速吹风机家用大风力负离子 速干'], ['小米', 0, 'H501 SE', '', 637, 1.3, '2025-05', 0, '米家高速吹风机H501SE护发负离子'],
+    ['小米', 0, 'H501', '', 241, 1.1, '2023-01', 0, '米家高速吹风机H501家用负离子护发'], ['小米', 1, 'H300', '', 97, 1.0, '2023-01', 0, '米家负离子护发速干吹风机H300'],
+    ['小米', 0, 'H101', '', 79, .9, '2023-01', 0, '米家负离子可折叠护发速干吹风机H101'], ['小米', 0, 'H701', '', 332, .6, '2025-03', 0, '米家水离子护发高速吹风机H701'],
+    ['小米', 1, 'H501', '', 190, .8, '2023-01', 0, '米家高速吹风机H501 智能温控'],
+    ['飞科', 0, 'FH6371', '恒温护发', 239, 3.0, '2024-01', 0, '飞科高速负离子吹风机家用 FH6371'], ['飞科', 2, 'FH6371', '恒温护发', 202, 2.1, '2024-01', 0, '飞科高速吹风机负离子速干 FH6371'],
+    ['飞科', 1, 'FH6371', '恒温护发', 195, 1.4, '2024-01', 0, '飞科高速电吹风机 便携速干 FH6371'], ['飞科', 0, '星环 H6', '', 1020, .7, '2025-08', 0, '飞科星环高速吹风机 H6'],
+    ['飞科', 1, 'FH6276', '', 69, .9, '2023-01', 0, '飞科负离子电吹风机家用便携 FH6276'],
+    ['松下', 0, 'NA9C', '', 689, 1.3, '2023-06', 0, '松下纳诺怡负离子吹风机 NA9C'], ['松下', 0, 'NE6L', '', 316, 1.1, '2024-06', 0, '松下负离子高速吹风机 NE6L'],
+    ['松下', 1, 'NE6L', '', 205, 1.1, '2024-06', 0, '松下高速护发吹风机 NE6L'], ['松下', 0, '花芯', '', 679, .9, '2024-10', 0, '松下纳诺怡水光离子电吹风 花芯 NW6A'],
+    ['松下', 0, '花芯 Pro', '', 1821, .7, '2025-03', 0, '松下花芯Pro纳诺怡吹护机 NW70'], ['松下', 0, 'NE6M', '空气风梳', 300, .9, '2025-01', 0, '松下直线空气风梳吹风机 NE6M'],
+    ['松下', 1, 'NA9B', '', 599, 1.2, '2023-01', '2024-06', '松下纳诺怡吹风机 NA9B'],
+    ['康夫', 0, 'F9 Pro', '', 678, 2.5, '2025-09', 0, '康夫F9 Pro高速吹风机'], ['康夫', 2, 'F9', '', 251, 2.1, '2024-09', 0, '康夫F9高速吹风机 等离子 大风力'],
+    ['康夫', 0, 'F9', '', 224, 1.8, '2024-09', 0, '康夫F9高速吹风机'], ['康夫', 2, 'F9 Pro', '', 253, 1.7, '2025-09', 0, '康夫F9Pro高速吹风机 50亿等离子'],
+    ['康夫', 0, 'KF-8926', '', 130, 1.2, '2023-01', 0, '康夫电吹风机 理发店专用大功率 KF-8926'], ['康夫', 2, 'F8', '', 199, 1.5, '2023-01', '2024-12', '康夫F8高速吹风机'],
+    ['美的', 1, 'FG2', '', 157, 2.9, '2024-06', 0, '美的高速吹风机 39亿等离子护发 FG2'], ['美的', 1, 'FJ308', '', 88, 2.3, '2023-01', 0, '美的5亿等离子护发电吹风 FJ308'],
+    ['美的', 0, 'FZ201', '便携', 71, 1.7, '2023-01', 0, '美的电吹风机负离子折叠宿舍 FZ201'], ['美的', 0, 'FG207', '', 189, 1.4, '2025-06', 0, '美的高速电吹风机 FG207'],
+    ['美的', 2, 'FZ201', '', 63, 1.1, '2023-01', 0, '美的吹风机负离子可折叠 FZ201'],
+    ['科西', 2, 'HM3D', '', 307, 2.2, '2025-06', 0, '科西多功能美发棒三合一高速吹风机 HM3D'], ['科西', 2, 'HC5P', '', 282, 1.6, '2025-01', 0, '科西HC5P电吹风 智能速干'],
+    ['科西', 0, 'FE', '', 419, .7, '2024-06', 0, '科西水光弹等离子高速吹风机 FE'], ['科西', 0, 'VE2', '', 1299, .6, '2025-03', 0, '科西高速电吹风机 VE2'],
+  ];
+  const KW = {
+    hl: ['生发仪 红光生发头盔', '红光生发梳 头皮按摩', '米诺地尔 头皮上药器 导液梳', '米诺地尔酊 防脱育发', '防脱育发洗发水 固发', '防脱固发精华液 头皮'],
+    oil: ['控油蓬松洗发水 高颅顶', '控油蓬松头皮精华', '免洗干发喷雾 蓬蓬粉'],
+  };
+  const out = {meta: {demo: true, built: '2026-10-29 09:00'}, sources: {
+    jq: {name: '久谦', plats: ['天猫', '京东', '抖音'], months: MODEL.slice(0, JQN), partial: {}, range: '2023-01 至 2026-09', grain: '商品 × 月', loaded: '2026-10-15', table: 'spider.jq_sale_item_m', amt: '退后'},
+    pf: {name: '平台后台', plats: ['天猫', '抖音'], months: MODEL.slice(12), partial: {'2026-10': [28, 31]}, range: '2024-01-01 至 2026-10-28', grain: '品牌 × 日，按月汇总', loaded: '2026-10-29', amt: '退前', table: '天猫 diantoushi.free_analysis_brand_v2；抖音 spider.dy_dylp_industry_trends_brand_d'},
+  }, ind: {}, cube: {}, items: {}};
+  for (const [key, def] of Object.entries(DEF)) {
+    const names = def.brands.map(b => b[0]), unknown = names.indexOf('未识别品牌');
+    const cuts = def.cuts, mids = bandMids(cuts), nb = cuts.length + 1;
+    const bw = def.brands.map(b => { const c = Math.log(b[3] * .85); const w = mids.map(m => Math.exp(-((Math.log(m) - c) ** 2) / (2 * .42 * .42))); const s = sum(w); return w.map(x => x / s); });
+    const subW = def.brands.map(b => { const o = b[5] || {0: 1}; const s = sum(Object.values(o)); return Object.entries(o).map(([k, v]) => [+k, v / s]); });
+    let items = [];
+    if (key === 'hd') items = HD_ITEMS.map((x, i) => ({id: 'hd' + i, b: names.indexOf(x[0]), p: x[1], sub: 0, s: x[2], v: x[3], asp: x[4], w: x[5], l: mi(x[6]), f: x[7] ? mi(x[7]) : null, t: x[8]}));
+    else def.brands.forEach((b, bi) => { if (bi === unknown) return; subW[bi].forEach(([s, w]) => { if (w < .2) return; [0, 2, 1].forEach((p, j) => { if (j === 2 && R() < .5) return; const launch = Math.floor(R() * 20); items.push({id: key + items.length, b: bi, p, sub: s, s: '', v: '', asp: b[3] * nz(.15), w: (j === 0 ? 1.2 : 1) * nz(.4), l: launch, f: null, t: `${b[0]} ${KW[key][s]}${j === 1 ? ' 直播专享装' : ''}`}); }); }); });
+    items.forEach(it => { it.g = new Float64Array(NM); it.q = new Float64Array(NM); });
+    const grp = new Map(); items.forEach(it => { const k = `${it.b}|${it.p}|${it.sub}`; if (!grp.has(k)) grp.set(k, []); grp.get(k).push(it); });
+    const life = (it, m) => m < it.l ? 0 : Math.min(1, (m - it.l + 1) / 3) * (it.f != null && m > it.f ? Math.pow(.8, m - it.f) : 1);
+    const cube = new Map();
+    const add = (m, p, s, b, band, g, q) => { const k = `${m}|${p}|${s}|${b}|${band}`; const o = cube.get(k); if (o) { o[5] += g; o[6] += q; } else cube.set(k, [m, p, s, b, band, g, q]); };
+    const seasSum = sum(def.seas);
+    for (let m = 0; m < NM; m++) {
+      const y = +MODEL[m].slice(0, 4), mo = +MODEL[m].slice(5) - 1, t = m / (NM - 1);
+      const total = def.annual[y] * def.seas[mo] / seasSum * nz(.03);
+      const ps = def.plat[0].map((v, i) => lerp(v, def.plat[1][i], t)); const pss = sum(ps);
+      for (let p = 0; p < 3; p++) {
+        const ws = def.brands.map(b => lerp(b[1], b[2], t) * b[4][p] * nz(.07)); const sw = sum(ws);
+        def.brands.forEach((b, bi) => {
+          const Gbp = total * ps[p] / pss * ws[bi] / sw;
+          subW[bi].forEach(([s, w]) => {
+            const G = Gbp * w, its = grp.get(`${bi}|${p}|${s}`) || [];
+            const lw = its.map(it => it.w * life(it, m)), slw = sum(lw);
+            const share = slw > 0 ? (key === 'hd' ? .88 : .5) : 0;
+            its.forEach((it, j) => { if (!lw[j]) return; const g = G * share * lw[j] / slw; const a = it.asp * nz(.04) * (1 - .03 * Math.max(0, (m - it.l) / 12)); const q = g / a; it.g[m] += g; it.q[m] += q; add(m, p, s, bi, bandOf(a, cuts), g, q); });
+            const tail = G * (1 - share);
+            for (let k = 0; k < nb; k++) { const g = tail * bw[bi][k]; if (g < 1) continue; const a = mids[k] * nz(.08); add(m, p, s, bi, k, g, g / a); }
+          });
+        });
+      }
+    }
+    const rows = [...cube.values()];
+    out.ind[key] = {name: def.name, subs: def.subs, cuts, bands: bandNames(cuts), band3: def.band3 || null, brands: names, unknown, focus: def.focus || null};
+    out.cube[key + '|jq'] = rows.filter(r => r[0] < JQN).map(r => [r[0], r[1], r[2], r[3], r[4], Math.round(r[5]), Math.round(r[6])]);
+    out.items[key + '|jq'] = items.filter(it => sum(it.g.slice(0, JQN)) > 0).map(it => ({id: it.id, p: it.p, b: it.b, sub: it.sub, s: it.s, v: it.v, t: it.t, g: Array.from(it.g.slice(0, JQN), Math.round), q: Array.from(it.q.slice(0, JQN), Math.round)}));
+    if (key === 'hd') {   // 平台后台：品牌 × 日 → 月；只有天猫、抖音；金额口径与久谦不同
+      const pf = new Map(), last = NM - 1;
+      for (const r of rows) {
+        if (r[0] < 12 || r[1] === 1) continue;
+        const m = r[0] - 12, p = r[1] === 0 ? 0 : 1, part = r[0] === last ? 28 / 31 : 1, f = (p === 0 ? 1.10 : 1.18) * part;
+        const k = `${m}|${p}|${r[3]}`; const o = pf.get(k); if (o) { o[5] += r[5] * f; o[6] += r[6] * f; } else pf.set(k, [m, p, 0, r[3], -1, r[5] * f, r[6] * f]);
+      }
+      out.cube['hd|pf'] = [...pf.values()].map(r => [r[0], r[1], 0, r[3], -1, Math.round(r[5] * nz(.04)), Math.round(r[6] * nz(.04))]);
+    }
+  }
+  return out;
+}
+
+/* ================= 2. 状态与数据访问 ================= */
+const D = (() => { let j = null; try { j = JSON.parse(document.getElementById('data').textContent); } catch (e) {} return j || buildDemo(); })();
+const BRAND_COL = {'戴森': 1, '徕芬': 2, '追觅': 3, '小米': 4, '飞科': 5, '松下': 6, '康夫': 7, '美的': 8, '科西': 9};
+const PLAT_COL = {'天猫': 'var(--p0)', '京东': 'var(--p1)', '抖音': 'var(--p2)'};
+const MODES = [['ytd', '年累计'], ['m', '单月'], ['mat', '近 12 个月'], ['years', '历年']];
+const VIEWS = ['overview', 'price', 'compete', 'brand', 'method'];
+const S = {view: 'overview', ind: 'hd', src: 'jq', plats: null, subs: null, end: null, mode: 'ytd', cs: null, band: null, band3: false, lvl: 'brand', brand: null, cmp: '__ind', trendBy: 'plat', gran: 'm', trendVal: 'gmv', cmpChart: 'line', heatVal: 'share', platView: 'year'};
+const EXP = {};
+
+// 每个行业的品牌固定配色：吹风机按截图里的 9 个品牌；其他行业按全期 GMV 前 8 固定
+const COLORS = {};
+for (const [k, ind] of Object.entries(D.ind)) {
+  const map = {};
+  if (k === 'hd') ind.brands.forEach((n, i) => { if (BRAND_COL[n]) map[i] = `var(--s${BRAND_COL[n]})`; });
+  else { const t = new Map(); for (const r of D.cube[k + '|jq']) t.set(r[3], (t.get(r[3]) || 0) + r[5]); [...t].filter(x => x[0] !== ind.unknown).sort((a, b) => b[1] - a[1]).slice(0, 8).forEach(([b], j) => map[b] = `var(--s${j + 1})`); }
+  COLORS[k] = map;
+}
+const brandCol = (c, b) => COLORS[S.ind][b] || 'var(--s0)';
+
+
+// 所有金额字段与当前数据源绑定；导出和悬浮提示使用相同口径。
+function gmvText(text, amount = ctx().src.amt) {
+  return String(text).replace(/(?:(退前|退后)\s*)?GMV(?!（(?:退前|退后))/g,
+    (_, explicit) => `GMV（${explicit || amount}）`);
+}
+function labelGmvFields(root) {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+  for (const node of nodes) if (!['SCRIPT', 'STYLE'].includes(node.parentElement?.tagName)) node.textContent = gmvText(node.textContent);
+}
+function sourceCoverage(srcKey) {
+  const src = D.sources[srcKey];
+  if (!src) return [];
+  return src.plats.map((platform, pi) => {
+    const available = new Set();
+    for (const [key, rows] of Object.entries(D.cube)) if (key.endsWith('|' + srcKey))
+      for (const row of rows) if (row[1] === pi && (row[5] > 0 || row[6] > 0)) available.add(src.months[row[0]]);
+    const months = [...available].sort(), detail = src.coverage?.[platform];
+    return {platform, months, range: detail ? `${detail.first_day} 至 ${detail.last_day}（${detail.days} 个有数日）` :
+      months.length ? `${months[0]} 至 ${months[months.length - 1]}（${months.length} 个有数月）` : '暂无数据'};
+  });
+}
+function sourceNotes(c) {
+  if (c.srcKey !== 'pf') return `<div class="note">金额口径：久谦为 GMV（退后），已扣除退款。数据按商品 × 月汇总。</div>`;
+  const coverage = sourceCoverage('pf').filter(x => c.pIdx.has(c.src.plats.indexOf(x.platform)));
+  return `<details class="source-notes"><summary>平台后台口径与覆盖说明 · 退前估算金额，非完整大盘</summary><div>
+    <b>平台后台 · GMV（退前）</b>：天猫来源为生意参谋品牌榜（预估交易金额），抖音来源为罗盘策略品牌榜（测算成交金额），均按品牌 × 日去重，支持日度筛选与月度汇总。<br>
+    实际覆盖：${coverage.map(x => `${esc(x.platform)} ${esc(x.range)}`).join('；')}。合并可用日期：${esc(c.src.range)}。<br>
+    统计仅覆盖已采集到的数据；首尾月份及中间月份可能缺日，不代表平台完整大盘。未满月按已入库日期累计，不外推整月；抖音不提供真实销量。
+    平台后台与久谦 GMV（退后）存在退款、估算方法、榜单覆盖及类目范围差异，不能直接混用，差额不能直接认定为退款。详见“口径与数据”。</div></details>`;
+}
+
+function ctx() {
+  const ind = D.ind[S.ind], srcKey = S.ind === 'hd' && D.cube['hd|pf'] ? S.src : 'jq', src = D.sources[srcKey], months = src.months;
+  let pIdx = new Set(src.plats.map((p, i) => i).filter(i => !S.plats || S.plats.has(src.plats[i])));
+  if (!pIdx.size) pIdx = new Set(src.plats.map((p, i) => i));
+  const subs = S.subs && S.subs.size ? S.subs : new Set(ind.subs.map((_, i) => i));
+  let endIdx = months.indexOf(S.end); if (endIdx < 0) endIdx = months.length - 1;
+  const hasBand = srcKey === 'jq';
+  return {ind, srcKey, src, months, rows: D.cube[S.ind + '|' + srcKey] || [], items: D.items[S.ind + '|' + srcKey] || [], pIdx, subs, endIdx,
+    hasBand, hasItems: (D.items[S.ind + '|' + srcKey] || []).length > 0, hasSeries: S.ind === 'hd' && srcKey === 'jq', B: bandsOf(ind), allPlats: pIdx.size === src.plats.length};
+}
+function bandsOf(ind) {
+  if (S.band3 && ind.band3) { const names = Object.keys(ind.band3), map = {}; names.forEach(n => ind.band3[n].forEach(i => map[i] = n)); return {names, of: i => map[i]}; }
+  return {names: ind.bands, of: i => ind.bands[i]};
+}
+function plabel(c, s, e) {
+  const M = c.months, a = M[s], b = M[e], part = c.src.partial[b], tail = part ? `（至${part[0]}日）` : '';
+  if (s === e) return `${a.slice(0, 4)}年${+a.slice(5)}月${tail}`;
+  if (a.slice(0, 4) === b.slice(0, 4)) return +a.slice(5) === 1 && +b.slice(5) === 12 ? a.slice(0, 4) + '年' : `${a.slice(0, 4)}年${+a.slice(5)}-${+b.slice(5)}月${tail}`;
+  return `${a.replace('-', '.')}-${b.replace('-', '.')}${tail}`;
+}
+function mkP(c, s, e) { const set = new Set(); for (let i = s; i <= e; i++) set.add(i); return {s, e, set, w: null, label: plabel(c, s, e)}; }
+function curP(c, e = c.endIdx) {
+  const M = c.months; let s;
+  if (S.mode === 'm') s = e;
+  else if (S.mode === 'ytd' || S.mode === 'years') s = e - (+M[e].slice(5) - 1);
+  else if (S.mode === 'mat') s = e - 11;
+  else { const cs = M.indexOf(S.cs); s = cs < 0 || cs > e ? Math.max(0, e - 5) : cs; }
+  return mkP(c, Math.max(0, s), e);
+}
+function prevOf(c, P) {   // 同比：上一年相同月份；平台后台当月未满时，按天数折算上年同月
+  if (!P || P.s - 12 < 0) return null;
+  const p = mkP(c, P.s - 12, P.e - 12), w = new Map();
+  for (let i = P.s; i <= P.e; i++) { const part = c.src.partial[c.months[i]]; if (part) w.set(i - 12, part[0] / part[1]); }
+  p.w = w.size ? w : null; return p;
+}
+function periods(c) {
+  if (S.mode !== 'years') { const P = curP(c); P.prev = prevOf(c, P); return [P]; }
+  const out = [], ey = +c.months[c.endIdx].slice(0, 4), y0 = +c.months[0].slice(0, 4);
+  for (let y = y0; y <= ey; y++) {
+    const s = c.months.indexOf(y + '-01'), e = y === ey ? c.endIdx : c.months.indexOf(y + '-12');
+    if (s < 0 || e < 0) continue;
+    const P = mkP(c, s, e); P.prev = prevOf(c, P); out.push(P);
+  }
+  return out;
+}
+const lastP = c => { const ps = periods(c); return ps[ps.length - 1]; };
+function inBand(c, r, o) { return o?.noBand || S.band == null || !c.hasBand || c.B.of(r[4]) === S.band; }
+function agg(c, P, key, extra, o) {
+  const out = new Map(); if (!P) return out;
+  for (const r of c.rows) {
+    if (!P.set.has(r[0]) || !c.pIdx.has(r[1]) || !c.subs.has(r[2]) || !inBand(c, r, o)) continue;
+    if (extra && !extra(r)) continue;
+    const k = key(r), f = P.w ? (P.w.get(r[0]) ?? 1) : 1;
+    let v = out.get(k); if (!v) { v = [0, 0]; out.set(k, v); }
+    v[0] += r[5] * f; v[1] += r[6] * f;
+  }
+  return out;
+}
+function tot(map) { let g = 0, q = 0; for (const v of map.values()) { g += v[0]; q += v[1]; } return [g, q]; }
+function monthly(c, key, extra, o) {
+  const out = new Map(), n = c.months.length;
+  for (const r of c.rows) {
+    if (!c.pIdx.has(r[1]) || !c.subs.has(r[2]) || !inBand(c, r, o)) continue;
+    if (extra && !extra(r)) continue;
+    const k = key(r); let a = out.get(k); if (!a) { a = {g: new Float64Array(n), q: new Float64Array(n)}; out.set(k, a); }
+    a.g[r[0]] += r[5]; a.q[r[0]] += r[6];
+  }
+  return out;
+}
+function itemIn(c, it) { return c.pIdx.has(it.p) && c.subs.has(it.sub); }
+function itemAgg(c, it, P) {
+  if (!P) return [0, 0]; let g = 0, q = 0;
+  for (const m of P.set) { const f = P.w ? (P.w.get(m) ?? 1) : 1; g += it.g[m] * f; q += it.q[m] * f; }
+  if (S.band != null && c.hasBand && q > 0 && c.B.of(bandOf(g / q, c.ind.cuts)) !== S.band) return [0, 0];
+  return [g, q];
+}
+
+/* ================= 3. 格式 ================= */
+function money(v) {
+  if (v == null || !isFinite(v)) return '—';
+  const a = Math.abs(v);
+  if (a >= 1e8) return (v / 1e8).toFixed(2) + '亿';
+  if (a >= 1e4) return (v / 1e4).toFixed(a >= 1e7 ? 0 : 1) + '万';
+  return Math.round(v).toLocaleString();
+}
+const cnt = v => v >= 1e4 ? (v / 1e4).toFixed(1) + '万' : Math.round(v).toLocaleString();
+const pct = (v, d = 1) => v == null || !isFinite(v) ? '—' : (v * 100).toFixed(d) + '%';
+const yuan = v => v == null || !isFinite(v) ? '—' : '¥' + Math.round(v).toLocaleString();
+const yoy = (c, p) => (p > 0 ? c / p - 1 : null);
+const div = (a, b) => (b > 0 ? a / b : null);
+const dpp = (a, b) => (a == null || b == null ? null : a - b);   // 份额变化：上年同期没数时显示 —
+// 平台后台里抖音只有件数指数、没有真实件数：选中抖音时销量和件均价显示为 —
+let NOQ = false, NOBAND = false;
+const avg = (g, q) => (NOQ ? null : div(g, q));
+const cntq = v => (NOQ ? '—' : cnt(v));
+function delta(v, kind) {
+  if (v == null || !isFinite(v)) return '<span class="flat">—</span>';
+  const t = Math.abs(v * 100).toFixed(1) + (kind === 'pp' ? 'pp' : '%');
+  if (Math.abs(v) < .0005) return `<span class="flat">0${kind === 'pp' ? 'pp' : '%'}</span>`;
+  return v > 0 ? `<span class="up">▲${t}</span>` : `<span class="down">▼${t}</span>`;
+}
+const dtext = (v, kind) => v == null || !isFinite(v) ? '—' : (v >= 0 ? '+' : '−') + Math.abs(v * 100).toFixed(1) + (kind === 'pp' ? 'pp' : '%');
+const r2 = v => v == null || !isFinite(v) ? null : Math.round(v * 100) / 100;
+const p2 = v => v == null || !isFinite(v) ? null : Math.round(v * 10000) / 100;
+function tip(s) { return `<span class="tip" tabindex="0" data-tip="${esc(s)}">i</span>`; }
+function legend(items, line) { return `<div class="legend">${items.map(([n, c]) => `<span><i class="${line ? 'ln' : ''}" style="background:${c}"></i>${esc(n)}</span>`).join('')}</div>`; }
+function concl(html) { return `<p class="concl"><em>结论</em><span>${html}</span></p>`; }
+function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => t.hidden = true, 2200); }
+
+/* 表格：cols = [{h, l?, html(r), v(r)}]；同时登记导出数据 */
+function tbl(id, title, sub, cols, data, o = {}) {
+  // 平台后台：含抖音时去掉销量、件均价列；没有价格带时去掉价格带列（分组表头跟着缩）
+  const drop = c => { const h = (c.xh || c.h).replace(/<[^>]+>/g, ''); return (NOQ && /销量|件均价/.test(h)) || (NOBAND && /价格带/.test(h)); };
+  if (cols.some(drop)) {
+    if (o.groups) { let k = 0; o = {...o, groups: o.groups.map(g => { const n = cols.slice(k, k + g.n).filter(c => !drop(c)).length; k += g.n; return {...g, n}; }).filter(g => g.n > 0)}; }
+    cols = cols.filter(c => !drop(c));
+  }
+  const fname = `${D.ind[S.ind].name}_${title}_${o.period || ''}`.replace(/[\\/:*?"<>|（）()]/g, '').replace(/\s+/g, '');
+  EXP[id] = {name: fname, header: cols.map(c => c.xh || c.h.replace(/<[^>]+>/g, '')), rows: [...data, ...(o.foot || [])].map(r => cols.map(c => c.v ? c.v(r) : null))};
+  const head = o.groups ? `<tr>${o.groups.map(g => `<th class="${g.cls || 'g'}" colspan="${g.n}">${g.h}</th>`).join('')}</tr>` : '';
+  const th = `<tr>${cols.map(c => `<th class="${c.l ? 'l' : ''}">${c.h}</th>`).join('')}</tr>`;
+  const tr = (r, cls) => `<tr class="${cls || ''} ${o.rowCls ? o.rowCls(r) : ''}" ${o.rowAttr ? o.rowAttr(r) : ''}>${cols.map(c => `<td class="${c.l ? 'l' : 'n'}">${c.html(r)}</td>`).join('')}</tr>${o.after ? o.after(r) : ''}`;
+  return `<div class="card"><div class="ct">${esc(title)}<span class="cs">${sub || ''}</span>${o.tools || ''}<button class="xbtn" type="button" data-x="${id}">导出 Excel</button></div>
+    <div class="tw"><table><thead>${head}${th}</thead><tbody>${data.map(r => tr(r)).join('')}${(o.foot || []).map(r => tr(r, 'total')).join('')}</tbody></table></div>${o.note ? `<div class="note">${o.note}</div>` : ''}</div>`;
+}
+async function exportTable(id) {
+  const t = EXP[id]; if (!t) return;
+  const aoa = [t.header.map(h => gmvText(h)), ...t.rows];
+  let data, fn = t.name + '.xlsx';
+  if (window.XLSX) { const ws = XLSX.utils.aoa_to_sheet(aoa); const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, '数据'); data = new Uint8Array(XLSX.write(wb, {bookType: 'xlsx', type: 'array'})); }
+  else { fn = t.name + '.csv'; data = '﻿' + aoa.map(r => r.map(v => v == null ? '' : /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : v).join(',')).join('\n'); }
+  let dl = null;
+  if (window.claude && typeof window.claude.use === 'function') { try { dl = await window.claude.use('downloads'); } catch (e) { dl = null; } }
+  if (dl) { try { await dl.save({filename: fn, data}); toast('已导出 ' + fn); } catch (e) { if (e && e.code !== 'declined') toast('导出没有成功：' + (e.message || e.code)); } return; }
+  if (window.claude) { toast('当前页面不支持导出，请在 claude.ai 中打开'); return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data])); a.download = fn; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); toast('已导出当前筛选：' + fn);   // 本地打开 HTML 时直接下载
+}
+
+/* ================= 4. 图表（SVG） ================= */
+const TT = document.getElementById('tt');
+function showTT(ev, head, rows) {
+  head = gmvText(head); rows = rows.map(row => row.map(value => typeof value === 'string' ? gmvText(value) : value));
+  TT.replaceChildren();
+  const h = document.createElement('div'); h.className = 'h'; h.textContent = head; TT.append(h);
+  for (const [name, val, col] of rows) {
+    const r = document.createElement('div'); r.className = 'r';
+    const s = document.createElement('span');
+    if (col) { const i = document.createElement('i'); i.style.background = col; s.append(i); }
+    s.append(document.createTextNode(name));
+    const b = document.createElement('b'); b.textContent = val; r.append(s, b); TT.append(r);
+  }
+  TT.hidden = false;
+  const w = TT.offsetWidth, hh = TT.offsetHeight; let x = ev.clientX + 14, y = ev.clientY + 14;
+  if (x + w > innerWidth - 8) x = ev.clientX - w - 14; if (y + hh > innerHeight - 8) y = ev.clientY - hh - 14;
+  TT.style.left = Math.max(8, x) + 'px'; TT.style.top = Math.max(8, y) + 'px';
+}
+const hideTT = () => { TT.hidden = true; };
+const SVGNS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs, parent) { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.append(e); return e; }
+function niceMax(v) { if (v <= 0) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))); const n = v / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p; }
+function txt(parent, x, y, s, attrs = {}) { const t = el('text', {x, y, ...attrs}, parent); t.textContent = s; return t; }
+const W = box => Math.max(300, box.clientWidth || 600);
+/* 堆积柱：pct=true 时每根柱归一到 100%；share=false 时提示里不算柱内占比；top(v) 在柱顶写合计 */
+function stackedBars(box, {labels, series, height = 220, fmt = money, tipHead, pct: asPct = false, share = true, top = null}) {
+  box.replaceChildren(); const w = W(box), h = height, pad = {l: 52, r: 8, t: top ? 18 : 8, b: 24};
+  const svg = el('svg', {viewBox: `0 0 ${w} ${h}`, height: h, role: 'img', 'aria-label': '堆积柱状图'}, box);
+  const n = labels.length, totv = labels.map((_, i) => sum(series.map(s => s.values[i] || 0)));
+  const val = (s, i) => asPct ? (totv[i] ? (s.values[i] || 0) / totv[i] : 0) : (s.values[i] || 0);
+  const ymax = asPct ? 1 : (top && Math.max(...totv) <= 1.0001) ? Math.min(1, niceMax(Math.max(...totv, 1e-9))) : niceMax(Math.max(...totv, 1e-9)), axisFmt = asPct ? v => pct(v, 0) : fmt;
+  const iw = w - pad.l - pad.r, ih = h - pad.t - pad.b, bw = iw / n, gap = Math.max(1, Math.min(n > 20 ? 6 : 18, bw * .25));
+  const Y = v => pad.t + ih - v / ymax * ih;
+  for (let k = 0; k <= 4; k++) { const v = ymax * k / 4, y = Y(v); el('line', {x1: pad.l, x2: w - pad.r, y1: y, y2: y, stroke: k ? 'var(--grid)' : 'var(--axis)'}, svg); txt(svg, pad.l - 6, y + 4, axisFmt(v), {'text-anchor': 'end'}); }
+  const every = Math.ceil(n / Math.max(4, Math.floor(iw / 56)));
+  labels.forEach((lb, i) => {
+    const x = pad.l + i * bw; let acc = 0;
+    series.forEach((s, j) => {
+      const v = val(s, i); if (!(v > 0)) return;
+      const y1 = Y(acc + v), y0 = Y(acc), isTop = series.slice(j + 1).every(t => !(val(t, i) > 0));
+      el('rect', {x: x + gap / 2, y: y1, width: bw - gap, height: Math.max(0, y0 - y1 - (acc > 0 ? 1.5 : 0)), fill: s.color, rx: isTop ? Math.min(3, (bw - gap) / 3) : 0}, svg); acc += v;
+    });
+    if (top && totv[i] > 0 && (bw > 30 || i % every === 0 || i === n - 1)) txt(svg, x + bw / 2, Y(acc) - 5, top(totv[i]), {'text-anchor': 'middle', class: 'lbl', style: 'font-size:11px'});
+    if (i % every === 0 || i === n - 1) txt(svg, x + bw / 2, h - 6, lb, {'text-anchor': 'middle'});
+    const hit = el('rect', {x, y: pad.t, width: bw, height: ih, fill: 'transparent'}, svg);
+    hit.addEventListener('pointermove', ev => showTT(ev, tipHead ? tipHead(i) : lb, [
+      ...series.map(s => [s.name, share ? (asPct ? `${pct(totv[i] ? (s.values[i] || 0) / totv[i] : null)}  ${fmt(s.values[i] || 0)}` : `${fmt(s.values[i] || 0)}  ${pct(totv[i] ? (s.values[i] || 0) / totv[i] : null)}`) : fmt(s.values[i] || 0), s.color]).reverse(),
+      [top ? '合计' : '合计', fmt(totv[i])]]));
+    hit.addEventListener('pointerleave', hideTT);
+  });
+}
+function signedBars(box, {labels, values, height = 84}) {
+  box.replaceChildren(); const w = W(box), h = height, pad = {l: 52, r: 8, t: 6, b: 6};
+  const svg = el('svg', {viewBox: `0 0 ${w} ${h}`, height: h, role: 'img', 'aria-label': '月度同比'}, box);
+  const vs = values.filter(v => v != null && isFinite(v)), ymax = niceMax(Math.max(.1, ...vs.map(Math.abs)));
+  const iw = w - pad.l - pad.r, ih = h - pad.t - pad.b, n = labels.length, bw = iw / n, gap = Math.max(1, Math.min(6, bw * .25));
+  const Y = v => pad.t + ih / 2 - v / ymax * ih / 2;
+  el('line', {x1: pad.l, x2: w - pad.r, y1: Y(0), y2: Y(0), stroke: 'var(--axis)'}, svg);
+  txt(svg, pad.l - 6, Y(ymax) + 9, '+' + pct(ymax, 0), {'text-anchor': 'end'}); txt(svg, pad.l - 6, Y(-ymax), '−' + pct(ymax, 0), {'text-anchor': 'end'});
+  labels.forEach((lb, i) => {
+    const v = values[i], x = pad.l + i * bw;
+    if (v != null && isFinite(v)) el('rect', {x: x + gap / 2, y: Math.min(Y(0), Y(v)), width: bw - gap, height: Math.max(1, Math.abs(Y(v) - Y(0))), fill: v >= 0 ? 'var(--up)' : 'var(--down)', 'fill-opacity': .75, rx: 1.5}, svg);
+    const hit = el('rect', {x, y: pad.t, width: bw, height: ih, fill: 'transparent'}, svg);
+    hit.addEventListener('pointermove', ev => showTT(ev, lb, [['GMV 同比', v == null ? '无上年数据' : dtext(v)]])); hit.addEventListener('pointerleave', hideTT);
+  });
+}
+function lineChart(box, {labels, series, height = 240, fmt = v => pct(v)}) {
+  if (!series.length) { box.replaceChildren(); return; }
+  box.replaceChildren(); const w = W(box), h = height, pad = {l: 44, r: 70, t: 10, b: 24};
+  const svg = el('svg', {viewBox: `0 0 ${w} ${h}`, height: h, role: 'img', 'aria-label': '市占率走势'}, box);
+  series = series.map(s => ({...s, values: s.values.map(v => v == null || !isFinite(v) ? null : v)}));
+  const all = series.flatMap(s => s.values.filter(v => v != null)), ymax = niceMax(Math.max(...all, .01) * 1.05);
+  const iw = w - pad.l - pad.r, ih = h - pad.t - pad.b, n = labels.length;
+  const X = i => pad.l + (n === 1 ? iw / 2 : i / (n - 1) * iw), Y = v => pad.t + ih - v / ymax * ih;
+  for (let k = 0; k <= 4; k++) { const v = ymax * k / 4, y = Y(v); el('line', {x1: pad.l, x2: w - pad.r, y1: y, y2: y, stroke: k ? 'var(--grid)' : 'var(--axis)'}, svg); txt(svg, pad.l - 6, y + 4, fmt(v).replace('.0%', '%'), {'text-anchor': 'end'}); }
+  const every = Math.ceil(n / Math.max(4, Math.floor(iw / 56)));
+  labels.forEach((lb, i) => { if (i % every === 0 || i === n - 1) txt(svg, X(i), h - 6, lb, {'text-anchor': 'middle'}); });
+  const ends = [];
+  series.forEach(s => {
+    const d = s.values.map((v, i) => v == null ? '' : `${i===0 || s.values[i-1]==null ? 'M' : 'L'}${X(i)},${Y(v)}`).join(' ');
+    if (d.trim()) el('path', {d, fill: 'none', stroke: s.color, 'stroke-width': s.bold ? 2.5 : 1.8, 'stroke-linejoin': 'round', 'stroke-dasharray': s.dash ? '5 4' : ''}, svg);
+    const li = s.values.length - 1;
+    if (s.values[li] != null) { el('circle', {cx: X(li), cy: Y(s.values[li]), r: 3.2, fill: s.color, stroke: 'var(--surface)', 'stroke-width': 1.5}, svg); ends.push({y: Y(s.values[li]), s}); }
+  });
+  ends.sort((a, b) => a.y - b.y);
+  for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 13) ends[i].y = ends[i - 1].y + 13;
+  const over = ends.length ? ends[ends.length - 1].y - (pad.t + ih) : 0;
+  if (over > 0) { ends.forEach(e => e.y -= over); for (let i = ends.length - 2; i >= 0; i--) if (ends[i + 1].y - ends[i].y < 13) ends[i].y = ends[i + 1].y - 13; }
+  ends.forEach(e => txt(svg, w - pad.r + 8, e.y + 4, e.s.name, {class: 'lbl'}));
+  const cross = el('line', {y1: pad.t, y2: pad.t + ih, stroke: 'var(--axis)', 'stroke-dasharray': '3 3', visibility: 'hidden'}, svg);
+  const hit = el('rect', {x: pad.l, y: pad.t, width: iw, height: ih, fill: 'transparent'}, svg);
+  hit.addEventListener('pointermove', ev => {
+    const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) / r.width * w, i = Math.max(0, Math.min(n - 1, Math.round((px - pad.l) / iw * (n - 1))));
+    cross.setAttribute('x1', X(i)); cross.setAttribute('x2', X(i)); cross.setAttribute('visibility', 'visible');
+    showTT(ev, labels[i], series.map(s => [s.name, s.values[i] == null ? '—' : fmt(s.values[i]), s.color, s.values[i] ?? -1]).sort((a, b) => b[3] - a[3]).map(x => x.slice(0, 3)));
+  });
+  hit.addEventListener('pointerleave', () => { cross.setAttribute('visibility', 'hidden'); hideTT(); });
+}
+function hstack(box, rows, {onPick} = {}) {
+  box.replaceChildren(); const w = W(box), rh = 30, pad = {l: 116, r: 8, t: 4}, h = pad.t + rows.length * rh + 4;
+  const svg = el('svg', {viewBox: `0 0 ${w} ${h}`, height: h, role: 'img', 'aria-label': '价格带结构'}, box);
+  const iw = w - pad.l - pad.r;
+  rows.forEach((row, i) => {
+    const y = pad.t + i * rh, t = sum(row.parts.map(p => p.value)) || 1;
+    txt(svg, 0, y + 19, row.label, {class: 'lbl'});
+    let x = pad.l;
+    row.parts.forEach(p => {
+      const ww = p.value / t * iw; if (ww <= 0) return;
+      const r = el('rect', {x, y: y + 4, width: Math.max(0, ww - 1.5), height: rh - 10, fill: p.color, 'fill-opacity': p.dim ? .25 : 1}, svg);
+      if (ww > 34) txt(svg, x + ww / 2, y + 19, pct(p.value / t, 0), {'text-anchor': 'middle', style: `font-size:10.5px;fill:${p.ink}`});
+      r.style.cursor = onPick ? 'pointer' : 'default';
+      r.addEventListener('pointermove', ev => showTT(ev, `${row.label} · ${p.name}`, [['占比', pct(p.value / t)], ['GMV', money(p.value)]]));
+      r.addEventListener('pointerleave', hideTT);
+      if (onPick) r.addEventListener('click', () => onPick(p.name));
+      x += ww;
+    });
+  });
+}
+function spark(values, color = 'var(--accent)') {
+  const w = 120, h = 28, v = values.map(x => (x == null || !isFinite(x)) ? null : x), ok = v.filter(x => x != null); if (ok.length < 2) return '';
+  const mn = Math.min(...ok), mx = Math.max(...ok), r = mx - mn || 1;
+  const pts = v.map((x, i) => x == null ? null : [i / (v.length - 1) * (w - 4) + 2, h - 3 - (x - mn) / r * (h - 6)]).filter(Boolean);
+  const d = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(''), last = pts[pts.length - 1];
+  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}L${last[0]},${h}L${pts[0][0]},${h}Z" fill="${color}" fill-opacity=".10"/><path d="${d}" fill="none" stroke="${color}" stroke-width="1.6" vector-effect="non-scaling-stroke"/><circle cx="${last[0]}" cy="${last[1]}" r="2.4" fill="${color}"/></svg>`;
+}
+const bandColor = (i, n) => `var(--b${Math.round(i * 9 / Math.max(1, n - 1))})`;
+const bandInk = (i, n) => Math.round(i * 9 / Math.max(1, n - 1)) >= 5 ? 'var(--band-ink)' : 'var(--fg)';
+const mlabel = s => s.slice(2).replace('-', '.');
+
+/* ================= 5. 通用计算 ================= */
+function brandRank(c, P, extra) {   // 未识别品牌计入合计，但不参与排名
+  const m = agg(c, P, r => r[3], extra), all = tot(m), ids = [...m].filter(([b]) => b !== c.ind.unknown).sort((a, b) => b[1][0] - a[1][0]);
+  const rank = new Map(ids.map(([b], i) => [b, i + 1]));
+  return {m, all, ids, rank};
+}
+function shownBrands(c, cur) {   // 吹风机固定 9 个；其他行业取所选时段前 10
+  if (c.ind.focus) return c.ind.focus.map(n => c.ind.brands.indexOf(n)).filter(b => b >= 0).sort((a, b) => (cur.m.get(b) || [0])[0] < (cur.m.get(a) || [0])[0] ? -1 : 1);
+  return cur.ids.slice(0, 10).map(x => x[0]);
+}
+function cr5(r) { return r.all[0] ? sum(r.ids.slice(0, 5).map(x => x[1][0])) / r.all[0] : null; }
+const bname = (c, b) => (c.srcKey === 'pf' && b === c.ind.unknown ? '榜单外品牌' : c.ind.brands[b]);
+
+/* ================= 6. 页面 ================= */
+function render() {
+  for (const k in EXP) delete EXP[k]; hideTT();
+  const c = ctx();
+  NOQ = (c.src.noqty || []).some(i => c.pIdx.has(i)); NOBAND = !c.hasBand;
+  const main = document.getElementById('main');
+  document.querySelectorAll('#tabs a').forEach(a => { a.setAttribute('aria-current', a.dataset.view === S.view); a.classList.toggle('off', a.dataset.view === 'price' && !c.hasBand); });
+  const v = S.view;
+  main.innerHTML = pfDayMode(c) && v !== 'method' ? vPfDaily(c) : v === 'overview' ? vOverview(c) : v === 'price' ? vPrice(c) : v === 'compete' ? vCompete(c) : v === 'brand' ? vBrand(c) : vMethod(c);
+  if (v !== 'method') labelGmvFields(main);
+  main.insertAdjacentHTML('afterbegin', sourceNotes(c));
+  renderBar(c);
+  pfDailyBar(c);
+  requestAnimationFrame(() => pfDayMode(c) && v !== 'method' ? drawPfDaily(c) : (AFTER[v] || (() => {}))(c));
+}
+const AFTER = {};
+
+function renderBar(c) {
+  const ind = c.ind;
+  document.getElementById('indSeg').innerHTML = Object.entries(D.ind).map(([k, x]) => `<button type="button" data-ind="${k}" aria-pressed="${k === S.ind}">${x.name}</button>`).join('');
+  const sg = document.getElementById('srcSeg'); sg.hidden = S.ind !== 'hd' || !D.cube['hd|pf'];
+  sg.innerHTML = ['jq', 'pf'].filter(k => D.sources[k]).map(k => `<button type="button" data-src="${k}" aria-pressed="${k === c.srcKey}">${D.sources[k].name}（${D.sources[k].amt}）<small>${D.sources[k].plats.length === 3 ? '天猫·京东·抖音' : '天猫·抖音'}</small></button>`).join('');
+  const es = document.getElementById('endSel');
+  es.innerHTML = c.months.map((m, i) => `<option value="${m}" ${i === c.endIdx ? 'selected' : ''}>${m}${c.src.partial[m] ? `（至${c.src.partial[m][0]}日）` : ''}</option>`).reverse().join('');
+  document.getElementById('modeSeg').innerHTML = MODES.map(([k, n]) => `<button type="button" data-mode="${k}" aria-pressed="${k === S.mode}">${n}</button>`).join('');
+  // 起始月：快捷时段下显示自动算出的起点；手动改起始月即进入「自定义」
+  const startIdx = S.mode === 'years' ? 0 : curP(c).s;
+  document.getElementById('csSel').innerHTML = c.months.slice(0, c.endIdx + 1).map((m, i) => `<option value="${m}" ${i === startIdx ? 'selected' : ''}>${m}</option>`).reverse().join('');
+  // 快选：整年 / 整季度，选中后把起止月份填成该时段（数据只到一半的标「至 X 月」）
+  const M = c.months, pk = [], cp = curP(c);
+  const addPk = (key, label, ms) => { const ix = ms.map(m => M.indexOf(m)).filter(i => i >= 0); if (!ix.length) return; const a = ix[0], b = ix[ix.length - 1];
+    pk.push({key, a, b, label: label + (b - a + 1 < ms.length ? `（至${+M[b].slice(5)}月）` : '')}); };
+  const yrs = [...new Set(M.map(m => m.slice(0, 4)))].reverse();
+  yrs.forEach(y => addPk(y, y + ' 年', Array.from({length: 12}, (_, i) => `${y}-${String(i + 1).padStart(2, '0')}`)));
+  const qs = [];
+  yrs.forEach(y => [4, 3, 2, 1].forEach(q => { const n = pk.length; addPk(`${y}Q${q}`, `${y} Q${q}`, [1, 2, 3].map(i => `${y}-${String(q * 3 - 3 + i).padStart(2, '0')}`)); if (pk.length > n) qs.push(pk.pop()); }));
+  const hit = [...pk, ...qs].find(o => S.mode !== 'years' && o.a === cp.s && o.b === c.endIdx);
+  const opt = o => `<option value="${o.a}|${o.b}" ${o === hit ? 'selected' : ''}>${o.label}</option>`;
+  document.getElementById('pickSel').innerHTML = `<option value="" ${hit ? '' : 'selected'}>快选年 / 季度</option><optgroup label="年">${pk.map(opt).join('')}</optgroup><optgroup label="季度">${qs.map(opt).join('')}</optgroup>`;
+  document.getElementById('customTag').hidden = S.mode !== 'custom' || !!hit;
+  document.getElementById('platChips').innerHTML = c.src.plats.map((p, i) => `<button class="chip" type="button" data-plat="${p}" aria-pressed="${c.pIdx.has(i)}">${p}</button>`).join('');
+  const fs = document.getElementById('fSub'); fs.hidden = ind.subs.length < 2;
+  document.getElementById('subChips').innerHTML = ind.subs.map((n, i) => `<button class="chip" type="button" data-sub="${i}" aria-pressed="${c.subs.has(i)}">${n}</button>`).join('');
+  document.getElementById('pinBox').innerHTML = S.band != null && c.hasBand ? `<span class="pin">只看 ${esc(S.band)} 元<button type="button" data-unpin="1" aria-label="取消价格带筛选">×</button></span>` : '';
+  const src = c.src, P = lastP(c);
+  const who = S.view === 'brand' && S.brand ? `<span class="who"><span class="dot" style="background:${brandCol(c, c.ind.brands.indexOf(S.brand))}"></span>当前品牌 ${esc(S.brand)} · 对比 ${S.cmp === '__ind' ? '行业整体' : esc(S.cmp)}</span>` : '';
+  document.getElementById('range').innerHTML = who + `<span>数据源 <span class="src">${src.name}</span>（${src.grain}，${src.amt} GMV）</span><span>可用日期 <b>${src.range}</b></span><span>${c.srcKey === 'pf' ? '采集 ' + (src.collected_at || src.loaded) : '入库 ' + src.loaded} · 看板生成 ${D.meta.built}</span><span>当前统计 <b>${P.label}</b>${P.prev ? ` 对比 ${P.prev.label}` : '（无上年同期）'}</span>`;
+  const demo = document.getElementById('demo'); demo.hidden = !D.meta.demo;
+  demo.innerHTML = '<b>Demo：</b>所有数字均为模拟数据，只用于确认页面结构和交互。吹风机商品标题和系列名取自人工系列清单；平台后台为GMV（退前），与久谦GMV（退后） 不能直接比较。';
+}
+
+/* ---------- 行业大盘 ---------- */
+function vOverview(c) {
+  const ps = periods(c), P = ps[ps.length - 1], Q = P.prev;
+  const cur = agg(c, P, () => 0), prv = agg(c, Q, () => 0), [g, q] = tot(cur), [g0, q0] = tot(prv);
+  const pc = agg(c, P, r => r[1]), pp = agg(c, Q, r => r[1]);
+  const br = brandRank(c, P), brq = brandRank(c, Q), cr = cr5(br), cr0 = cr5(brq);
+  const top = br.ids[0], topS = top ? top[1][0] / br.all[0] : null, topS0 = top && brq.all[0] ? (brq.m.get(top[0]) || [0])[0] / brq.all[0] : null;
+  // 结论
+  const platRows = c.src.plats.map((n, i) => ({i, n, g: (pc.get(i) || [0])[0], g0: (pp.get(i) || [0])[0]})).filter(r => c.pIdx.has(r.i));
+  const fastest = platRows.filter(r => r.g0 > 0).sort((a, b) => yoy(b.g, b.g0) - yoy(a.g, a.g0))[0];
+  let s = `${c.ind.name}${S.band ? `（${S.band} 元）` : ''} ${P.label} GMV <b>${money(g)}</b>，同比 <b>${dtext(yoy(g, g0))}</b>`;
+  if (fastest && platRows.length > 1) s += `；${fastest.n}增长最快（${dtext(yoy(fastest.g, fastest.g0))}），占比 ${pct(fastest.g / g)}（${dtext(div(fastest.g, g) - div(fastest.g0, g0), 'pp')}）`;
+  s += NOQ ? '。' : `；件均价 ${yuan(avg(g, q))}（${dtext(yoy(avg(g, q), avg(g0, q0)))}）。`;
+  if (top) s += ` 第一品牌 ${bname(c, top[0])}，市占率 ${pct(topS)}。`;
+  // 指标卡 13 个月迷你走势
+  const mon = monthly(c, () => 0).get(0) || {g: new Float64Array(c.months.length), q: new Float64Array(c.months.length)};
+  const idx13 = Array.from({length: 13}, (_, j) => P.e - 12 + j).filter(i => i >= 0);
+  // 月度 CR5、第一品牌份额走势（未识别品牌不参与排名，但计入分母）
+  const mb = monthly(c, r => r[3]);
+  const crAt = i => { const t = mon.g[i]; if (!t) return null; const v = [...mb].filter(([b]) => b !== c.ind.unknown).map(([, a]) => a.g[i]).sort((x, y) => y - x); return sum(v.slice(0, 5)) / t; };
+  const topAt = i => top && mon.g[i] ? ((mb.get(top[0]) || {g: []}).g[i] || 0) / mon.g[i] : null;
+  const kpi = (k, v, d, sp) => `<div class="kpi"><div class="k">${k}</div><div class="v">${v}</div><div class="d">${d}</div>${sp}</div>`;
+  const kpis = [
+    kpi(`GMV（${c.src.amt}）`, money(g), `同比 ${delta(yoy(g, g0))}`, spark(idx13.map(i => mon.g[i]))),
+    // 平台后台含抖音时没有件数：销量、件均价两张卡换成各平台 GMV
+    ...(NOQ ? platRows.slice(0, 2).map(r => { const mp = monthly(c, x => x[1]).get(r.i); return kpi(`${r.n} GMV`, money(r.g), `占比 ${pct(r.g / g)} · 同比 ${delta(yoy(r.g, r.g0))}`, spark(idx13.map(i => mp ? mp.g[i] : null), PLAT_COL[r.n])); }) : [
+    kpi('销量', cntq(q), `同比 ${delta(yoy(q, q0))}`, spark(idx13.map(i => mon.q[i]))),
+    kpi('件均价', yuan(avg(g, q)), `同比 ${delta(yoy(avg(g, q), avg(g0, q0)))}`, spark(idx13.map(i => avg(mon.g[i], mon.q[i])), 'var(--s7)'))]),
+    kpi('CR5' + tip('前 5 个已识别品牌的市占率之和；未识别品牌计入分母、不参与排名。迷你图为近 13 个月逐月 CR5。'), pct(cr), `变化 ${delta(dpp(cr, cr0), 'pp')}`, spark(idx13.map(crAt), 'var(--s1)')),
+    kpi('第一品牌', top ? `${esc(bname(c, top[0]))} <small>${pct(topS)}</small>` : '—', `份额 ${delta(dpp(topS, topS0), 'pp')}`, top ? spark(idx13.map(topAt), brandCol(c, top[0])) : ''),
+  ].join('');
+  // 平台结构 / 细分品类结构表
+  const structTable = (id, title, keyFn, names, colorOf) => {
+    if (ps.length === 1) {
+      const cm = agg(c, P, keyFn), qm = agg(c, Q, keyFn);
+      const data = names.map((n, i) => ({n, i, g: (cm.get(i) || [0, 0])[0], q: (cm.get(i) || [0, 0])[1], g0: (qm.get(i) || [0, 0])[0], q0: (qm.get(i) || [0, 0])[1]})).filter(r => r.g > 0 || r.g0 > 0);
+      const foot = [{n: '合计', g, q, g0, q0, foot: 1}];
+      return tbl(id, title, P.prev ? `${P.label}，对比 ${Q.label}` : P.label, [
+        {h: title.replace('结构', ''), l: 1, html: r => r.foot ? '合计' : `<span class="dot" style="background:${colorOf(r.i)}"></span>${esc(r.n)}`, v: r => r.n},
+        {h: 'GMV', html: r => money(r.g), v: r => Math.round(r.g)}, {h: '同比', html: r => delta(yoy(r.g, r.g0)), v: r => p2(yoy(r.g, r.g0)), xh: '同比(%)'},
+        {h: '占比', html: r => pct(r.g / g), v: r => p2(r.g / g), xh: '占比(%)'}, {h: '占比变化', html: r => r.foot ? '' : delta(dpp(r.g / g, div(r.g0, g0)), 'pp'), v: r => r.foot ? null : p2(dpp(r.g / g, div(r.g0, g0))), xh: '占比变化(pp)'},
+        {h: '销量', html: r => cntq(r.q), v: r => (NOQ ? null : Math.round(r.q))}, {h: '件均价', html: r => yuan(avg(r.g, r.q)), v: r => r2(avg(r.g, r.q))}, {h: '件均价同比', html: r => delta(yoy(avg(r.g, r.q), avg(r.g0, r.q0))), v: r => p2(yoy(avg(r.g, r.q), avg(r.g0, r.q0))), xh: '件均价同比(%)'},
+      ], data, {foot, period: P.label});
+    }
+    // 历年：每年一组列
+    const per = ps.map(p => ({p, m: agg(c, p, keyFn), q: agg(c, p.prev, keyFn), t: tot(agg(c, p, keyFn))}));
+    const data = names.map((n, i) => ({n, i})).filter(r => per.some(x => x.m.has(r.i)));
+    data.push({n: '合计', i: -1, foot: 1});
+    const val = (x, r) => r.foot ? x.t : (x.m.get(r.i) || [0, 0]);
+    const pv = (x, r) => r.foot ? tot(x.q) : (x.q.get(r.i) || [0, 0]);
+    const cols = [{h: title.replace('结构', ''), l: 1, html: r => r.foot ? '合计' : `<span class="dot" style="background:${colorOf(r.i)}"></span>${esc(r.n)}`, v: r => r.n}];
+    per.forEach(x => cols.push(
+      {h: 'GMV', xh: x.p.label + ' GMV', html: r => money(val(x, r)[0]), v: r => Math.round(val(x, r)[0])},
+      {h: '同比', xh: x.p.label + ' 同比(%)', html: r => x.p.prev ? delta(yoy(val(x, r)[0], pv(x, r)[0])) : '—', v: r => p2(yoy(val(x, r)[0], pv(x, r)[0]))},
+      {h: '占比', xh: x.p.label + ' 占比(%)', html: r => pct(val(x, r)[0] / x.t[0]), v: r => p2(val(x, r)[0] / x.t[0])},
+      {h: '件均价', xh: x.p.label + ' 件均价', html: r => yuan(avg(val(x, r)[0], val(x, r)[1])), v: r => r2(avg(val(x, r)[0], val(x, r)[1]))}));
+    return tbl(id, title, '历年对比，当年为年累计', cols, data.filter(r => !r.foot), {foot: data.filter(r => r.foot), groups: [{h: '', n: 1, cls: ''}, ...per.map(x => ({h: x.p.label, n: 4}))], period: '历年'});
+  };
+  const platT = structTable('t_plat', '平台结构', r => r[1], c.src.plats, i => PLAT_COL[c.src.plats[i]]);
+  const subT = c.ind.subs.length > 1 ? structTable('t_sub', '细分品类结构', r => r[2], c.ind.subs, i => `var(--s${i + 1})`) : '';
+  const segOf = (label, key, opts) => `<div class="seg" role="group" aria-label="${label}">${opts.map(([k, n]) => `<button type="button" data-set="${key}" data-val="${k}" aria-pressed="${S[key] === k}">${n}</button>`).join('')}</div>`;
+  const trendSeg = segOf('时间粒度', 'gran', [['m', '月度'], ['q', '季度'], ['y', '年度']]) + segOf('指标', 'trendVal', [['gmv', gmvText('GMV')], ['share', gmvText('GMV 占比')]])
+    + (c.ind.subs.length > 1 ? segOf('堆叠方式', 'trendBy', [['plat', '按平台'], ['sub', '按细分品类']]) : '');
+  const granTxt = {m: '近 36 个月', q: '近 12 个季度', y: '各年'}[S.gran];
+  return concl(s) + `<div class="kpis">${kpis}</div>
+    <section class="mod"><div class="mh"><h2>销售趋势</h2><div class="ctl" style="margin:0">${trendSeg}</div></div>
+      <div class="card"><div class="ct">${S.trendVal === 'share' ? 'GMV 占比' : 'GMV'}<span class="cs">${granTxt}，截至 ${c.months[c.endIdx]}${c.src.partial[c.months[c.endIdx]] ? '（当月未满）' : ''}；最后一个${S.gran === 'q' ? '季度' : S.gran === 'y' ? '年度' : '月'}未满时只算已有月份；鼠标移到柱上看各${S.trendBy === 'sub' && c.ind.subs.length > 1 ? '细分品类' : '平台'}金额和占比</span></div><div id="lg1"></div><div class="chart" id="ch1"></div>
+      <div class="ct" style="margin-top:12px">GMV 同比<span class="cs">和上一年相同月份比</span></div><div class="chart" id="ch2"></div></div></section>
+    <section class="mod"><div class="mh"><h2>结构</h2></div><div class="stack">${platT}${subT}</div></section>`;
+}
+// 时间桶：月 / 季 / 年；未满的最后一个桶只含已有月份
+function buckets(c, gran) {
+  const M = c.months, e = c.endIdx;
+  if (gran === 'm') return Array.from({length: 36}, (_, j) => e - 35 + j).filter(i => i >= 0).map(i => ({label: mlabel(M[i]), head: M[i] + (c.src.partial[M[i]] ? `（至${c.src.partial[M[i]][0]}日）` : ''), idx: [i]}));
+  const out = [];
+  for (let i = 0; i <= e; i++) {
+    const y = M[i].slice(0, 4), mo = +M[i].slice(5), key = gran === 'q' ? `${y}Q${Math.ceil(mo / 3)}` : y;
+    let b = out[out.length - 1]; if (!b || b.key !== key) { b = {key, idx: []}; out.push(b); } b.idx.push(i);
+  }
+  out.forEach(b => {
+    const full = gran === 'q' ? 3 : 12, m0 = +M[b.idx[0]].slice(5), m1 = +M[b.idx[b.idx.length - 1]].slice(5), part = b.idx.length < full;
+    b.label = (gran === 'q' ? b.key.slice(2) : b.key) + (part ? '*' : '');
+    b.head = (gran === 'q' ? b.key.replace('Q', ' Q') : b.key + '年') + (part || gran === 'q' ? `（${m0 === m1 ? m0 : m0 + '-' + m1}月${part ? '，未满' : ''}）` : '');
+  });
+  return gran === 'q' ? out.slice(-12) : out;
+}
+AFTER.overview = c => {
+  const by = c.ind.subs.length > 1 && S.trendBy === 'sub' ? 'sub' : 'plat';
+  const mm = monthly(c, r => by === 'sub' ? r[2] : r[1]), tm = monthly(c, () => 0).get(0);
+  const bk = buckets(c, S.gran);
+  const keys = by === 'sub' ? c.ind.subs.map((_, i) => i).filter(i => c.subs.has(i)) : c.src.plats.map((_, i) => i).filter(i => c.pIdx.has(i));
+  const series = keys.map(k => ({name: by === 'sub' ? c.ind.subs[k] : c.src.plats[k], color: by === 'sub' ? `var(--s${k + 1})` : PLAT_COL[c.src.plats[k]], values: bk.map(b => sum(b.idx.map(i => (mm.get(k) || {g: []}).g[i] || 0)))}));
+  document.getElementById('lg1').innerHTML = legend(series.map(s => [s.name, s.color]));
+  stackedBars(document.getElementById('ch1'), {labels: bk.map(b => b.label), series, pct: S.trendVal === 'share', tipHead: i => bk[i].head});
+  const yo = bk.map(b => {
+    if (!tm || b.idx[0] - 12 < 0) return null;
+    const cur = sum(b.idx.map(i => tm.g[i])), prev = sum(b.idx.map(i => { const part = c.src.partial[c.months[i]]; return tm.g[i - 12] * (part ? part[0] / part[1] : 1); }));
+    return yoy(cur, prev);
+  });
+  signedBars(document.getElementById('ch2'), {labels: bk.map(b => b.head), values: yo});
+};
+
+/* ---------- 价格带 ---------- */
+function naCard(title, why) { return `<div class="empty"><h3>${title}</h3><p>${why}</p>${S.ind === 'hd' ? '<button type="button" data-src="jq">切回久谦数据源</button>' : ''}</div>`; }
+function vPrice(c) {
+  if (!c.hasBand) return naCard('平台后台没有价格带', '天猫、抖音后台的这两张表是品牌级数据，没有商品件均价，没法划分价格带。价格带只在久谦数据源下展示。');
+  const ps = periods(c), P = ps[ps.length - 1], Q = P.prev, B = c.B, o = {noBand: true};
+  const cm = agg(c, P, r => B.of(r[4]), null, o), qm = agg(c, Q, r => B.of(r[4]), null, o), [g, q] = tot(cm), [g0] = tot(qm);
+  const rows = B.names.map((n, i) => ({n, i, g: (cm.get(n) || [0, 0])[0], q: (cm.get(n) || [0, 0])[1], g0: (qm.get(n) || [0, 0])[0], q0: (qm.get(n) || [0, 0])[1]}));
+  rows.forEach(r => { r.sh = div(r.g, g); r.sh0 = div(r.g0, g0); r.dpp = r.sh0 == null ? null : r.sh - r.sh0; });
+  const ok = rows.filter(r => r.dpp != null), up = [...ok].sort((a, b) => b.dpp - a.dpp)[0], dn = [...ok].sort((a, b) => a.dpp - b.dpp)[0];
+  const main = [...rows].sort((a, b) => b.g - a.g)[0];
+  let s = `${P.label} 销售额最集中的价位是 <b>${main.n} 元</b>（占 ${pct(main.sh)}）。`;
+  if (up && Q) s += ` 钱在往 <b>${up.n} 元</b>走：占比 ${dtext(up.dpp, 'pp')}，是扩容最快的价位；<b>${dn.n} 元</b>流失最多（${dtext(dn.dpp, 'pp')}）。`;
+  s += ` 行业件均价 ${yuan(avg(g, q))}。点任一价格带，其他页签也会只看这个价位。`;
+  // 每个价格带里的品牌第一、第二
+  const bb = agg(c, P, r => B.of(r[4]) + '|' + r[3], r => r[3] !== c.ind.unknown, o);
+  const leaders = n => [...bb].filter(([k]) => k.startsWith(n + '|')).sort((a, b) => b[1][0] - a[1][0]).slice(0, 2).map(([k, v]) => ({b: +k.split('|')[1], sh: v[0] / ((cm.get(n) || [1])[0])}));
+  rows.forEach(r => r.lead = leaders(r.n));
+  const seg = c.ind.band3 ? `<div class="seg" role="group" aria-label="价格带粒度"><button type="button" data-b3="0" aria-pressed="${!S.band3}">细分档</button><button type="button" data-b3="1" aria-pressed="${S.band3}">三段汇总</button></div>` : '';
+  const lb = (r, k) => r.lead[k] ? `<span class="dot" style="background:${brandCol(c, r.lead[k].b)}"></span>${esc(bname(c, r.lead[k].b))} ${pct(r.lead[k].sh, 0)}` : '—';
+  const table = tbl('t_band', '价格带分布', `${P.label}${Q ? '，对比 ' + Q.label : ''}；点一行只看该价位`, [
+    {h: '价格带（元）', l: 1, html: r => r.foot ? '合计' : `<span class="dot" style="background:${bandColor(r.i, B.names.length)}"></span>${r.n}`, v: r => r.n},
+    {h: 'GMV', html: r => money(r.g), v: r => Math.round(r.g)}, {h: '同比', html: r => delta(yoy(r.g, r.g0)), v: r => p2(yoy(r.g, r.g0)), xh: '同比(%)'},
+    {h: '占比', html: r => pct(r.sh), v: r => p2(r.sh), xh: '占比(%)'}, {h: '占比变化', html: r => r.foot ? '' : delta(r.dpp, 'pp'), v: r => p2(r.dpp), xh: '占比变化(pp)'},
+    {h: '件均价', html: r => yuan(avg(r.g, r.q)), v: r => r2(avg(r.g, r.q))},
+    {h: '第一品牌', l: 1, html: r => r.foot ? '' : lb(r, 0), v: r => r.lead?.[0] ? `${bname(c, r.lead[0].b)} ${pct(r.lead[0].sh)}` : ''},
+    {h: '第二品牌', l: 1, html: r => r.foot ? '' : lb(r, 1), v: r => r.lead?.[1] ? `${bname(c, r.lead[1].b)} ${pct(r.lead[1].sh)}` : ''},
+  ], rows.filter(r => r.g > 0 || r.g0 > 0), {foot: [{n: '合计', g, q, g0, q0: tot(qm)[1], sh: 1, foot: 1}], rowCls: r => r.foot ? '' : 'click' + (S.band === r.n ? ' sel' : ''), rowAttr: r => r.foot ? '' : `data-band="${esc(r.n)}" tabindex="0"`, period: P.label});
+  // 价格带 × 品牌份额矩阵
+  const brs = brandRank(c, P, null), show = shownBrands(c, brs).slice(0, 9);
+  const heat = (() => {
+    const hv = S.heatVal, tot = n => (cm.get(n) || [0, 0]);
+    const cell = (n, b) => { const v = bb.get(n + '|' + b) || [0, 0]; return hv === 'share' ? (tot(n)[0] ? v[0] / tot(n)[0] : 0) : hv === 'gmv' ? v[0] : v[1]; };
+    const all = show.flatMap(b => B.names.map(n => cell(n, b))), mx = Math.max(...all, 1e-9);
+    const shown = v => hv === 'share' ? (v >= .005 ? pct(v, 0) : '') : (v > mx * .002 ? (hv === 'gmv' ? money(v) : cnt(v)) : '');
+    const inten = v => hv === 'share' ? Math.min(1, v / .5) : Math.sqrt(v / mx);
+    const head = `<tr><th class="l">品牌</th>${B.names.map(n => `<th>${n}</th>`).join('')}</tr>`;
+    const tb = show.map(b => `<tr><td class="l"><span class="dot" style="background:${brandCol(c, b)}"></span>${esc(bname(c, b))}</td>${B.names.map(n => { const v = cell(n, b); return `<td class="n h" style="background:color-mix(in srgb, var(--s1) ${Math.round(inten(v) * 55)}%, transparent)">${shown(v)}</td>`; }).join('')}</tr>`).join('');
+    const unit = {share: '(%)', gmv: '(元)', qty: '(件)'}[hv];
+    EXP.t_heat = {name: `${c.ind.name}_价格带品牌${{share: '份额', gmv: '销售额', qty: '销量'}[hv]}_${P.label}`, header: ['品牌', ...B.names.map(n => n + unit)], rows: show.map(b => [bname(c, b), ...B.names.map(n => { const v = cell(n, b); return hv === 'share' ? p2(v) : Math.round(v); })])};
+    const sub = {share: '每列是该价位内的市占率', gmv: '各品牌在每个价位的 GMV', qty: '各品牌在每个价位的销量'}[hv];
+    const tg = `<div class="seg" role="group" aria-label="矩阵指标">${[['share', '市占率'], ['gmv', gmvText('GMV')], ['qty', '销量']].map(([k, n]) => `<button type="button" data-set="heatVal" data-val="${k}" aria-pressed="${hv === k}">${n}</button>`).join('')}</div>`;
+    return `<div class="card"><div class="ct">各价格带里的品牌${{share: '份额', gmv: '销售额', qty: '销量'}[hv]}<span class="cs">${P.label}，${sub}，颜色越深数值越高</span>${tg}<button class="xbtn" type="button" data-x="t_heat">导出 Excel</button></div><div class="tw"><table class="heat"><thead>${head}</thead><tbody>${tb}</tbody></table></div></div>`;
+  })();
+  return concl(s) + `<div class="ctl">${seg}</div>
+    <section class="mod"><div class="mh"><h2>价格带占比迁移</h2></div><div class="card"><div class="ct">各年同期的价格带结构<span class="cs">100% 堆叠，从浅到深价格由低到高</span></div><div id="lg3"></div><div class="chart" id="ch3"></div></div></section>
+    <section class="mod"><div class="stack">${table}${heat}</div></section>`;
+}
+AFTER.price = c => {
+  if (!c.hasBand) return;
+  const B = c.B, base = curP(c), rows = [];
+  for (let k = 0; k < 4; k++) { const s = base.s - 12 * k, e = base.e - 12 * k; if (s < 0) break; const P = mkP(c, s, e); const m = agg(c, P, r => B.of(r[4]), null, {noBand: true}); rows.unshift({label: P.label, parts: B.names.map((n, i) => ({name: n, value: (m.get(n) || [0])[0], color: bandColor(i, B.names.length), ink: bandInk(i, B.names.length), dim: S.band != null && S.band !== n}))}); }
+  document.getElementById('lg3').innerHTML = legend(B.names.map((n, i) => [n, bandColor(i, B.names.length)]));
+  hstack(document.getElementById('ch3'), rows, {onPick: n => { S.band = S.band === n ? null : n; render(); }});
+};
+
+/* ---------- 竞品格局 ---------- */
+function vCompete(c) {
+  const lv = (S.lvl === 'series' && !c.hasSeries) || (S.lvl === 'item' && !c.hasItems) ? 'brand' : S.lvl;
+  const seg = `<div class="seg" role="group" aria-label="层级">${[['brand', '品牌', true], ['series', '系列', c.hasSeries], ['item', '商品', c.hasItems]].map(([k, n, ok]) => `<button type="button" data-lvl="${k}" aria-pressed="${lv === k}" ${ok ? '' : 'disabled title="当前数据源没有这一层级"'}>${n}</button>`).join('')}</div>`;
+  const why = !c.hasItems ? `<span class="note">平台后台只有品牌级数据，系列和商品层级请切回久谦。</span>` : !c.hasSeries && S.ind !== 'hd' ? '<span class="note">系列只在吹风机下有。</span>' : '';
+  const body = lv === 'brand' ? compBrand(c) : lv === 'series' ? compSeries(c) : compItems(c);
+  return body.concl + `<div class="ctl">${seg}${why}</div>` + body.html;
+}
+function compBrand(c) {
+  const ps = periods(c), P = ps[ps.length - 1], Q = P.prev, cur = brandRank(c, P), prv = brandRank(c, Q), show = shownBrands(c, cur);
+  const sh = (r, b) => r.all[0] ? (r.m.get(b) || [0])[0] / r.all[0] : 0;
+  const top10 = cur.ids.slice(0, 10).map(x => x[0]).filter(b => Q && prv.all[0]);
+  const moves = top10.map(b => ({b, d: sh(cur, b) - sh(prv, b)})).sort((a, b) => b.d - a.d);
+  const lead = cur.ids[0];
+  let s = lead ? `${P.label} <b>${esc(bname(c, lead[0]))}</b> 以 ${pct(sh(cur, lead[0]))} 的市占率排第一${Q ? `（${dtext(sh(cur, lead[0]) - sh(prv, lead[0]), 'pp')}）` : ''}` : '暂无数据';
+  if (moves.length > 1) s += `；前十里份额提升最多的是 <b>${esc(bname(c, moves[0].b))}</b>（${dtext(moves[0].d, 'pp')}），下滑最多的是 <b>${esc(bname(c, moves[moves.length - 1].b))}</b>（${dtext(moves[moves.length - 1].d, 'pp')}）`;
+  s += `；CR5 ${pct(cr5(cur))}${Q ? `（${dtext(cr5(cur) - cr5(prv), 'pp')}）` : ''}。`;
+  let html;
+  if (ps.length === 1) {
+    const B = c.B, bandM = c.hasBand ? agg(c, P, r => r[3] + '|' + B.of(r[4])) : new Map(), platM = agg(c, P, r => r[3] + '|' + r[1]);
+    const mainBand = b => { let best = null, bv = 0; for (const n of B.names) { const v = (bandM.get(b + '|' + n) || [0])[0]; if (v > bv) { bv = v; best = n; } } return best; };
+    const mix = b => { const t = (cur.m.get(b) || [0])[0] || 1; return `<span class="mix" title="${c.src.plats.map((p, i) => `${p} ${pct((platM.get(b + '|' + i) || [0])[0] / t, 0)}`).join(' / ')}">${c.src.plats.map((p, i) => `<i style="width:${((platM.get(b + '|' + i) || [0])[0] / t * 100).toFixed(1)}%;background:${PLAT_COL[p]}"></i>`).join('')}</span>`; };
+    const data = show.map(b => { const v = cur.m.get(b) || [0, 0], v0 = prv.m.get(b) || [0, 0]; return {b, n: bname(c, b), g: v[0], q: v[1], g0: v0[0], rk: cur.rank.get(b), rk0: prv.rank.get(b), sh: sh(cur, b), sh0: Q ? sh(prv, b) : null}; });
+    const shownSet = new Set(show), other = [0, 0], other0 = [0, 0];
+    cur.ids.forEach(([b, v]) => { if (!shownSet.has(b)) { other[0] += v[0]; other[1] += v[1]; } }); prv.ids.forEach(([b, v]) => { if (!shownSet.has(b)) other0[0] += v[0]; });
+    const unk = cur.m.get(c.ind.unknown) || [0, 0], unk0 = prv.m.get(c.ind.unknown) || [0, 0];
+    data.push({n: '其他品牌', g: other[0], q: other[1], g0: other0[0], sh: div(other[0], cur.all[0]), sh0: Q ? div(other0[0], prv.all[0]) : null, dim: 1});
+    data.push({n: c.srcKey === 'pf' ? '榜单外品牌' : '未识别品牌', g: unk[0], q: unk[1], g0: unk0[0], sh: div(unk[0], cur.all[0]), sh0: Q ? div(unk0[0], prv.all[0]) : null, dim: 1, unk: c.srcKey === 'pf' ? 0 : 1});
+    const foot = [{n: '行业合计', g: cur.all[0], q: cur.all[1], g0: prv.all[0], sh: 1, foot: 1}];
+    const rkc = r => r.rk && r.rk0 ? (r.rk0 > r.rk ? `<span class="rkc up">↑${r.rk0 - r.rk}</span>` : r.rk0 < r.rk ? `<span class="rkc down">↓${r.rk - r.rk0}</span>` : '') : '';
+    html = `<section class="mod"><div class="stack">` + tbl('t_brand', '品牌格局', `${P.label}${Q ? '，对比 ' + Q.label : ''}${c.ind.focus ? '；固定看 9 个核心品牌' : '；所选时段 GMV 前 10'}`, [
+      {h: '排名', html: r => r.rk ? `<span class="rk">${r.rk}</span>${rkc(r)}` : '', v: r => r.rk || null},
+      {h: '品牌', l: 1, html: r => r.foot || r.dim ? esc(r.n) + (r.unk ? tip('久谦品牌为「其他 Other」的商品：计入行业合计，不参与排名、Top N 和集中度。') : '') : `<span class="dot" style="background:${brandCol(c, r.b)}"></span>${esc(r.n)}`, v: r => r.n},
+      {h: 'GMV', html: r => money(r.g), v: r => Math.round(r.g)}, {h: '同比', html: r => delta(yoy(r.g, r.g0)), v: r => p2(yoy(r.g, r.g0)), xh: '同比(%)'},
+      {h: '市占率', html: r => pct(r.sh), v: r => p2(r.sh), xh: '市占率(%)'}, {h: '份额变化', html: r => r.foot ? '' : delta(r.sh0 == null ? null : r.sh - r.sh0, 'pp'), v: r => r.sh0 == null ? null : p2(r.sh - r.sh0), xh: '份额变化(pp)'},
+      {h: '件均价', html: r => yuan(avg(r.g, r.q)), v: r => r2(avg(r.g, r.q))},
+      ...(c.hasBand ? [{h: '主力价格带', html: r => r.b != null ? (mainBand(r.b) || '—') : '', v: r => r.b != null ? mainBand(r.b) : ''}] : []),
+      {h: '平台构成', html: r => r.b != null ? mix(r.b) : '', v: r => r.b != null ? c.src.plats.map((p, i) => `${p} ${pct((platM.get(r.b + '|' + i) || [0])[0] / (r.g || 1), 0)}`).join(' / ') : ''},
+    ], data, {foot, rowCls: r => r.dim ? 'dim' : '', period: P.label}) + `<div class="card"><div class="ct">月度市占率<span class="cs">近 24 个月；分母为当前筛选下的行业合计${S.cmpChart === 'bar' ? '；柱顶数字为这些品牌的合计市占率' : ''}</span><div class="seg" role="group" aria-label="图形">${[['line', '折线图'], ['bar', '堆积柱状图']].map(([k, n]) => `<button type="button" data-set="cmpChart" data-val="${k}" aria-pressed="${S.cmpChart === k}">${n}</button>`).join('')}</div></div><div id="lg4"></div><div class="chart" id="ch4"></div></div></div></section>`;
+  } else {
+    const per = ps.map(p => ({p, r: brandRank(c, p), q: brandRank(c, p.prev)}));
+    html = `<section class="mod"><div class="mh"><h2>历年品牌 Top 10</h2></div><div class="yr">${per.map(x => `<div class="card"><div class="ct">${x.p.label}</div><ol>${x.r.ids.slice(0, 10).map(([b, v], i) => { const r0 = x.q.rank.get(b); const ch = r0 && x.p.prev ? (r0 > i + 1 ? `<span class="rkc up">↑${r0 - i - 1}</span>` : r0 < i + 1 ? `<span class="rkc down">↓${i + 1 - r0}</span>` : '') : (x.p.prev ? '<span class="tag new">新</span>' : ''); return `<li><span class="rk">${i + 1}</span><span class="t"><span class="dot" style="background:${brandCol(c, b)}"></span>${esc(bname(c, b))}${ch}</span><b>${pct(v[0] / x.r.all[0])}</b></li>`; }).join('')}</ol></div>`).join('')}</div>`;
+    const allB = [...new Set(per.flatMap(x => x.r.ids.slice(0, 10).map(y => y[0])))];
+    const cols = [{h: '品牌', l: 1, html: r => esc(r.n), v: r => r.n}];
+    per.forEach(x => cols.push({h: '排名', xh: x.p.label + ' 排名', html: r => x.r.rank.get(r.b) || '—', v: r => x.r.rank.get(r.b) || null}, {h: 'GMV', xh: x.p.label + ' GMV', html: r => money((x.r.m.get(r.b) || [0])[0]), v: r => Math.round((x.r.m.get(r.b) || [0])[0])}, {h: '市占率', xh: x.p.label + ' 市占率(%)', html: r => pct((x.r.m.get(r.b) || [0])[0] / x.r.all[0]), v: r => p2((x.r.m.get(r.b) || [0])[0] / x.r.all[0])}, {h: '变化', xh: x.p.label + ' 份额变化(pp)', html: r => x.p.prev ? delta((x.r.m.get(r.b) || [0])[0] / x.r.all[0] - (x.q.m.get(r.b) || [0])[0] / x.q.all[0], 'pp') : '—', v: r => x.p.prev ? p2((x.r.m.get(r.b) || [0])[0] / x.r.all[0] - (x.q.m.get(r.b) || [0])[0] / x.q.all[0]) : null}));
+    html += `<section class="mod">` + tbl('t_brand_y', '品牌格局变动', '历年 Top 10 品牌合集', cols, allB.map(b => ({b, n: bname(c, b)})), {groups: [{h: '', n: 1, cls: ''}, ...per.map(x => ({h: x.p.label, n: 4}))], period: '历年'}) + `</section>`;
+  }
+  return {concl: concl(s), html};
+}
+AFTER.compete = c => {
+  const box = document.getElementById('ch4'); if (!box) return;
+  const P = lastP(c), cur = brandRank(c, P), show = shownBrands(c, cur).slice(0, 9);
+  const mb = monthly(c, r => r[3]), mt = monthly(c, () => 0).get(0);
+  const idx = Array.from({length: 24}, (_, j) => c.endIdx - 23 + j).filter(i => i >= 0);
+  const series = show.map(b => ({name: bname(c, b), color: brandCol(c, b), values: idx.map(i => mt && mt.g[i] ? ((mb.get(b) || {g: []}).g[i] || 0) / mt.g[i] : null)}));
+  const bar = S.cmpChart === 'bar';
+  document.getElementById('lg4').innerHTML = legend(series.map(s => [s.name, s.color]), !bar);
+  if (bar) stackedBars(box, {labels: idx.map(i => mlabel(c.months[i])), series, height: 320, fmt: v => pct(v), share: false, top: v => pct(v, 0), tipHead: i => c.months[idx[i]] + ' 市占率'});
+  else lineChart(box, {labels: idx.map(i => mlabel(c.months[i])), series, height: 280});
+};
+function seriesAgg(c, P) {
+  const out = new Map();
+  for (const it of c.items) {
+    if (!itemIn(c, it)) continue; const [g, q] = itemAgg(c, it, P); if (!(g > 0)) continue;
+    const k = it.b + '|' + (it.s || '未归类'); let o = out.get(k);
+    if (!o) { o = {b: it.b, s: it.s || '未归类', g: 0, q: 0, n: 0, vers: new Map(), items: []}; out.set(k, o); }
+    o.g += g; o.q += q; o.n++; const vk = it.v || '标准'; o.vers.set(vk, (o.vers.get(vk) || 0) + g); o.items.push({it, g, q});
+  }
+  return out;
+}
+function compSeries(c) {
+  const ps = periods(c), P = ps[ps.length - 1], Q = P.prev, all = tot(agg(c, P, () => 0))[0], all0 = tot(agg(c, Q, () => 0))[0];
+  if (ps.length > 1) {
+    const per = ps.map(p => ({p, m: [...seriesAgg(c, p).values()].sort((a, b) => b.g - a.g), t: tot(agg(c, p, () => 0))[0]}));
+    return {concl: concl(`历年 Top 10 系列并列。系列名在各年统一，例如徕芬 SE 2 在各年都叫「SE 2」，礼盒、套装等算作版本，不拆系列。`),
+      html: `<section class="mod"><div class="yr">${per.map(x => `<div class="card"><div class="ct">${x.p.label}</div><ol>${x.m.slice(0, 10).map((o, i) => `<li><span class="rk">${i + 1}</span><span class="t"><span class="dot" style="background:${brandCol(c, o.b)}"></span>${esc(bname(c, o.b))} ${esc(o.s)}</span><b>${pct(o.g / x.t)}</b></li>`).join('')}</ol></div>`).join('')}</div></section>`};
+  }
+  const cur = seriesAgg(c, P), prv = seriesAgg(c, Q);
+  const list = [...cur.values()].sort((a, b) => b.g - a.g), top = list.slice(0, 20), prevTop = new Set([...prv.values()].sort((a, b) => b.g - a.g).slice(0, 20).map(o => o.b + '|' + o.s));
+  const fast = top.filter(o => (prv.get(o.b + '|' + o.s) || {g: 0}).g > 0).sort((a, b) => yoy(b.g, prv.get(b.b + '|' + b.s).g) - yoy(a.g, prv.get(a.b + '|' + a.s).g))[0];
+  const news = Q ? top.filter(o => !prevTop.has(o.b + '|' + o.s)).slice(0, 3) : [];
+  let s = top[0] ? `${P.label} 第一大系列是 <b>${esc(bname(c, top[0].b))} ${esc(top[0].s)}</b>，市占率 ${pct(top[0].g / all)}` : '暂无数据';
+  if (fast) s += `；Top20 里同比增长最快的是 <b>${esc(bname(c, fast.b))} ${esc(fast.s)}</b>（${dtext(yoy(fast.g, prv.get(fast.b + '|' + fast.s).g))}）`;
+  if (news.length) s += `；新进 Top20：${news.map(o => esc(bname(c, o.b) + ' ' + o.s)).join('、')}`;
+  s += '。';
+  const html = `<section class="mod">` + tbl('t_series', '系列 Top 20', `${P.label}；点一行展开版本和链接`, [
+    {h: '排名', html: r => `<span class="rk">${r.rk}</span>`, v: r => r.rk},
+    {h: '系列', l: 1, html: r => `<span class="dot" style="background:${brandCol(c, r.b)}"></span>${esc(bname(c, r.b))} <b>${esc(r.s)}</b>${Q && !prevTop.has(r.b + '|' + r.s) ? '<span class="tag new">新进榜</span>' : ''}`, v: r => `${bname(c, r.b)} ${r.s}`},
+    {h: 'GMV', html: r => money(r.g), v: r => Math.round(r.g)}, {h: '同比', html: r => delta(yoy(r.g, (prv.get(r.b + '|' + r.s) || {g: 0}).g)), v: r => p2(yoy(r.g, (prv.get(r.b + '|' + r.s) || {g: 0}).g)), xh: '同比(%)'},
+    {h: '市占率', html: r => pct(r.g / all), v: r => p2(r.g / all), xh: '市占率(%)'},
+    {h: '份额变化', html: r => Q ? delta(r.g / all - (prv.get(r.b + '|' + r.s) || {g: 0}).g / all0, 'pp') : '—', v: r => Q ? p2(r.g / all - (prv.get(r.b + '|' + r.s) || {g: 0}).g / all0) : null, xh: '份额变化(pp)'},
+    {h: '件均价', html: r => yuan(avg(r.g, r.q)), v: r => r2(avg(r.g, r.q))}, {h: '链接数', html: r => r.n, v: r => r.n},
+    {h: '版本构成', l: 1, html: r => [...r.vers].sort((a, b) => b[1] - a[1]).map(([v, g]) => `${esc(v)} ${pct(g / r.g, 0)}`).join(' · '), v: r => [...r.vers].map(([v, g]) => `${v} ${pct(g / r.g, 0)}`).join(' / ')},
+  ], top.map((o, i) => ({...o, rk: i + 1})), {rowCls: () => 'click', rowAttr: r => `data-open="${esc(r.b + '|' + r.s)}" tabindex="0"`, after: r => OPEN.has(r.b + '|' + r.s) ? r.items.sort((a, b) => b.g - a.g).map(x => `<tr class="subrow"><td></td><td class="l" colspan="2"><span class="nm" title="${esc(x.it.t)}">${esc(x.it.t)}</span></td><td class="l">${c.src.plats[x.it.p]}</td><td class="n">${money(x.g)}</td><td class="n">${pct(x.g / r.g, 0)}</td><td class="n">${yuan(avg(x.g, x.q))}</td><td></td><td class="l">${esc(x.it.v || '标准')}</td></tr>`).join('') : '', period: P.label,
+    note: '系列先用人工清单，清单没覆盖的按标题规则提炼；礼盒、套装、联名算作「版本」，不拆成新系列，所以同一主机在各年可比。'}) + `</section>`;
+  return {concl: concl(s), html};
+}
+const OPEN = new Set();
+function compItems(c) {
+  const ps = periods(c), P = ps[ps.length - 1], Q = P.prev, all = tot(agg(c, P, () => 0))[0];
+  const rank = p => c.items.filter(it => itemIn(c, it)).map(it => { const [g, q] = itemAgg(c, it, p); return {it, g, q}; }).filter(x => x.g > 0).sort((a, b) => b.g - a.g);
+  if (ps.length > 1) {
+    const per = ps.map(p => ({p, l: rank(p).slice(0, 10), t: tot(agg(c, p, () => 0))[0]}));
+    return {concl: concl('历年 Top 10 商品（链接）并列，对应原 Excel 的「Top10 单品」。'), html: `<section class="mod"><div class="yr">${per.map(x => `<div class="card"><div class="ct">${x.p.label}</div><ol>${x.l.map((o, i) => `<li><span class="rk">${i + 1}</span><span class="t" title="${esc(o.it.t)}"><span class="dot" style="background:${brandCol(c, o.it.b)}"></span>${esc(o.it.t)}</span><b>${pct(o.g / x.t)}</b></li>`).join('')}</ol></div>`).join('')}</div></section>`};
+  }
+  const cur = rank(P).slice(0, 20), prevL = Q ? rank(Q) : [], prevTop = new Set(prevL.slice(0, 20).map(x => x.it.id)), prevG = new Map(prevL.map(x => [x.it.id, x.g]));
+  const news = Q ? cur.filter(x => !prevTop.has(x.it.id)) : [];
+  let s = cur[0] ? `${P.label} 第一名是 <b>${esc(cur[0].it.t)}</b>（${c.src.plats[cur[0].it.p]}），GMV ${money(cur[0].g)}，占行业 ${pct(cur[0].g / all)}` : '暂无数据';
+  if (Q) s += `；Top20 中有 <b>${news.length}</b> 个新进榜链接${news[0] ? `，最高的是 ${esc(bname(c, news[0].it.b))}${news[0].it.s ? ' ' + esc(news[0].it.s) : ''}` : ''}`;
+  s += '。';
+  const html = `<section class="mod">` + tbl('t_item', '商品 Top 20', `${P.label}；按链接（平台 + 商品 ID）统计`, [
+    {h: '排名', html: r => `<span class="rk">${r.rk}</span>`, v: r => r.rk},
+    {h: '商品', l: 1, html: r => `<span class="nm" title="${esc(r.it.t)}">${esc(r.it.t)}</span>${Q && !prevTop.has(r.it.id) ? '<span class="tag new">新进榜</span>' : ''}`, v: r => r.it.t},
+    {h: '平台', l: 1, html: r => c.src.plats[r.it.p], v: r => c.src.plats[r.it.p]},
+    {h: '品牌', l: 1, html: r => `<span class="dot" style="background:${brandCol(c, r.it.b)}"></span>${esc(bname(c, r.it.b))}`, v: r => bname(c, r.it.b)},
+    ...(c.hasSeries ? [{h: '系列', l: 1, html: r => esc(r.it.s) + (r.it.v ? ` <span class="rk">${esc(r.it.v)}</span>` : ''), v: r => r.it.s + (r.it.v ? ' ' + r.it.v : '')}] : [{h: '细分品类', l: 1, html: r => c.ind.subs[r.it.sub], v: r => c.ind.subs[r.it.sub]}]),
+    {h: 'GMV', html: r => money(r.g), v: r => Math.round(r.g)}, {h: '同比', html: r => delta(yoy(r.g, prevG.get(r.it.id) || 0)), v: r => p2(yoy(r.g, prevG.get(r.it.id) || 0)), xh: '同比(%)'},
+    {h: '市占率', html: r => pct(r.g / all, 2), v: r => p2(r.g / all), xh: '市占率(%)'}, {h: '件均价', html: r => yuan(avg(r.g, r.q)), v: r => r2(avg(r.g, r.q))},
+    {h: '近 6 月件均价', html: r => spark(Array.from({length: 6}, (_, j) => { const m = P.e - 5 + j; return m >= 0 && r.it.q[m] ? r.it.g[m] / r.it.q[m] : null; }), 'var(--s7)'), v: () => null},
+  ], cur.map((x, i) => ({...x, rk: i + 1})), {period: P.label}) + `</section>`;
+  return {concl: concl(s), html};
+}
+
+/* ---------- 品牌深挖 ---------- */
+function vBrand(c) {
+  const ps = periods(c), P = ps[ps.length - 1], Q = P.prev, cur = brandRank(c, P), prv = brandRank(c, Q);
+  const opts = cur.ids.map(x => x[0]);
+  if (!opts.length) return concl('暂无数据');
+  let b = c.ind.brands.indexOf(S.brand); if (b < 0 || !cur.m.has(b)) { b = c.ind.focus ? c.ind.brands.indexOf(c.ind.focus[0]) : opts[0]; S.brand = bname(c, b); }
+  const cb = S.cmp === '__ind' ? null : c.ind.brands.indexOf(S.cmp);
+  const v = cur.m.get(b) || [0, 0], v0 = prv.m.get(b) || [0, 0], sh = div(v[0], cur.all[0]), sh0 = Q ? div(v0[0], prv.all[0]) : null, rk = cur.rank.get(b), rk0 = prv.rank.get(b);
+  const pm = agg(c, P, r => r[1], r => r[3] === b), pm0 = agg(c, Q, r => r[1], r => r[3] === b);
+  const pl = c.src.plats.map((n, i) => ({n, d: (pm.get(i) || [0])[0] - (pm0.get(i) || [0])[0]})).filter((x, i) => c.pIdx.has(i)).sort((a, b) => b.d - a.d);
+  const bandM = c.hasBand ? agg(c, P, r => c.B.of(r[4]), r => r[3] === b) : new Map();
+  const mb = [...bandM].sort((a, b) => b[1][0] - a[1][0])[0];
+  let s = `<b>${esc(bname(c, b))}</b> ${P.label} GMV ${money(v[0])}，同比 <b>${dtext(yoy(v[0], v0[0]))}</b>；市占率 ${pct(sh)}${sh0 != null ? `（${dtext(sh - sh0, 'pp')}）` : ''}，排名第 ${rk}${rk0 && rk0 !== rk ? `（${rk0 > rk ? '上升' : '下降'} ${Math.abs(rk0 - rk)} 位）` : ''}`;
+  if (Q && pl.length > 1) s += `；${pl[0].d >= 0 ? '增量主要来自' : '降幅最小的是'} ${pl[0].n}（${pl[0].d >= 0 ? '+' : '−'}${money(Math.abs(pl[0].d))}）`;
+  if (mb) s += `；主力价格带 ${mb[0]} 元（占品牌 ${pct(mb[1][0] / v[0], 0)}）`;
+  s += '。';
+  const sel = `<div class="focus" style="--fc:${brandCol(c, b)}"><div><span class="lab">正在看的品牌</span><select id="brandSel" aria-label="品牌">${opts.map(x => `<option ${x === b ? 'selected' : ''}>${esc(bname(c, x))}</option>`).join('')}</select></div>
+    <span class="vs">对比</span><div><span class="lab">对比对象</span><select id="cmpSel" class="cmp" aria-label="对比对象"><option value="__ind" ${cb == null ? 'selected' : ''}>行业整体</option>${opts.filter(x => x !== b).map(x => `<option ${x === cb ? 'selected' : ''}>${esc(bname(c, x))}</option>`).join('')}</select></div>
+    <span class="hint">${P.label} · ${c.src.name} · ${c.allPlats ? '全平台' : c.src.plats.filter((p, i) => c.pIdx.has(i)).join('、')}</span></div>`;
+  const kpi = (k, val, d) => `<div class="kpi"><div class="k">${k}</div><div class="v">${val}</div><div class="d">${d}</div></div>`;
+  const kpis = `<div class="kpis">${kpi('GMV', money(v[0]), '同比 ' + delta(yoy(v[0], v0[0])))}${kpi('市占率', pct(sh), '变化 ' + delta(sh0 == null ? null : sh - sh0, 'pp'))}${kpi('排名', rk ? '第 ' + rk : '—', rk0 ? `上年同期第 ${rk0}` : '—')}${NOQ ? (() => { const bp = agg(c, P, r => r[1], r => r[3] === b), bp0 = P.prev ? agg(c, P.prev, r => r[1], r => r[3] === b) : new Map(); return c.src.plats.map((n, i) => ({n, i})).filter(x => c.pIdx.has(x.i)).slice(0, 2).map(x => { const gg = (bp.get(x.i) || [0])[0], g0 = (bp0.get(x.i) || [0])[0]; return kpi(`${x.n} GMV`, money(gg), `占品牌 ${pct(div(gg, v[0]))} · 同比 ${delta(yoy(gg, g0))}`); }).join(''); })() : kpi('件均价', yuan(avg(v[0], v[1])), '同比 ' + delta(yoy(avg(v[0], v[1]), avg(v0[0], v0[1])))) + kpi('销量', cntq(v[1]), '同比 ' + delta(yoy(v[1], v0[1])))}</div>`;
+  // 平台分布：年度（原 Excel「品牌销售分布」）或当前统计时段；占比用数据条
+  const plats = c.src.plats.map((n, i) => i).filter(i => c.pIdx.has(i));
+  const dbar = (v, col) => v == null || !isFinite(v) ? '—' : `<span class="bar"><u><i style="width:${Math.max(0, Math.min(100, v * 100)).toFixed(1)}%;background:${col}"></i></u><b>${pct(v)}</b></span>`;
+  const pvSeg = `<div class="seg" role="group" aria-label="平台分布口径">${[['year', '年度'], ['period', '当前统计时段']].map(([k, n]) => `<button type="button" data-set="platView" data-val="${k}" aria-pressed="${S.platView === k}">${n}</button>`).join('')}</div>`;
+  let platTable;
+  if (S.platView === 'period') {
+    const t = tot(pm), t0 = tot(pm0);
+    const rows = plats.map(i => ({n: c.src.plats[i], i, v: pm.get(i) || [0, 0], v0: pm0.get(i) || [0, 0]}));
+    platTable = tbl('t_bplat', `${bname(c, b)}平台分布`, `${P.label}${Q ? '，对比 ' + Q.label : ''}`, [
+      {h: '平台', l: 1, html: r => r.foot ? '合计' : `<span class="dot" style="background:${PLAT_COL[r.n]}"></span>${r.n}`, v: r => r.n},
+      {h: 'GMV', html: r => money(r.v[0]), v: r => Math.round(r.v[0])}, {h: '同比', html: r => delta(yoy(r.v[0], r.v0[0])), v: r => p2(yoy(r.v[0], r.v0[0])), xh: '同比(%)'},
+      {h: '占比', html: r => r.foot ? pct(1) : dbar(div(r.v[0], t[0]), PLAT_COL[r.n]), v: r => p2(div(r.v[0], t[0])), xh: '占比(%)'},
+      {h: '占比变化', html: r => r.foot ? '' : delta(dpp(div(r.v[0], t[0]), div(r.v0[0], t0[0])), 'pp'), v: r => r.foot ? null : p2(dpp(div(r.v[0], t[0]), div(r.v0[0], t0[0]))), xh: '占比变化(pp)'},
+      {h: '件均价', html: r => yuan(avg(r.v[0], r.v[1])), v: r => r2(avg(r.v[0], r.v[1]))}, {h: '件均价同比', html: r => delta(yoy(avg(r.v[0], r.v[1]), avg(r.v0[0], r.v0[1]))), v: r => p2(yoy(avg(r.v[0], r.v[1]), avg(r.v0[0], r.v0[1]))), xh: '件均价同比(%)'},
+    ], rows, {foot: [{n: '合计', v: t, v0: t0, foot: 1}], period: P.label, tools: pvSeg});
+  } else {
+    const yrsP = (() => { const save = S.mode; S.mode = 'years'; const r = periods(c); S.mode = save; return r; })();
+    const per = yrsP.map(p => ({p, m: agg(c, p, r => r[1], r => r[3] === b), q: agg(c, p.prev, r => r[1], r => r[3] === b)}));
+    const cols = [{h: '年份', l: 1, html: r => r.x.p.label, v: r => r.x.p.label}];
+    const cell = (r, i) => i < 0 ? tot(r.x.m) : (r.x.m.get(i) || [0, 0]), cell0 = (r, i) => i < 0 ? tot(r.x.q) : (r.x.q.get(i) || [0, 0]);
+    [...plats, -1].forEach(i => { const n = i < 0 ? '合计' : c.src.plats[i]; cols.push(
+      {h: 'GMV', xh: n + ' GMV', html: r => money(cell(r, i)[0]), v: r => Math.round(cell(r, i)[0])},
+      {h: '同比', xh: n + ' 同比(%)', html: r => r.x.p.prev ? delta(yoy(cell(r, i)[0], cell0(r, i)[0])) : '—', v: r => p2(yoy(cell(r, i)[0], cell0(r, i)[0]))},
+      ...(i >= 0 ? [{h: '占比', xh: n + ' 占比(%)', html: r => dbar(div(cell(r, i)[0], tot(r.x.m)[0]), PLAT_COL[n]), v: r => p2(div(cell(r, i)[0], tot(r.x.m)[0]))}] : []),
+      {h: '件均价', xh: n + ' 件均价', html: r => yuan(avg(cell(r, i)[0], cell(r, i)[1])), v: r => r2(avg(cell(r, i)[0], cell(r, i)[1]))}); });
+    platTable = tbl('t_bplat', `${bname(c, b)}平台分布`, '按年，当年为年累计', cols, per.map(x => ({x})).reverse(), {groups: [{h: '', n: 1, cls: ''}, ...plats.map(i => ({h: c.src.plats[i], n: 4})), {h: '合计', n: 3}], period: '历年', tools: pvSeg});
+  }
+  // Top 系列 / 商品
+  let topT = '';
+  if (c.hasItems) {
+    if (c.hasSeries) {
+      const sa = [...seriesAgg(c, P).values()].filter(o => o.b === b).sort((a, b2) => b2.g - a.g).slice(0, 10), sp = seriesAgg(c, Q);
+      topT = tbl('t_bseries', `${bname(c, b)}系列 Top 10`, P.label, [
+        {h: '系列', l: 1, html: r => `<b>${esc(r.s)}</b>`, v: r => r.s}, {h: 'GMV', html: r => money(r.g), v: r => Math.round(r.g)},
+        {h: '同比', html: r => delta(yoy(r.g, (sp.get(r.b + '|' + r.s) || {g: 0}).g)), v: r => p2(yoy(r.g, (sp.get(r.b + '|' + r.s) || {g: 0}).g)), xh: '同比(%)'},
+        {h: '占品牌', html: r => pct(r.g / v[0]), v: r => p2(r.g / v[0]), xh: '占品牌(%)'}, {h: '件均价', html: r => yuan(avg(r.g, r.q)), v: r => r2(avg(r.g, r.q))},
+        {h: '近 6 月件均价', html: r => spark(Array.from({length: 6}, (_, j) => { const m = P.e - 5 + j; if (m < 0) return null; let g = 0, q = 0; r.items.forEach(x => { g += x.it.g[m]; q += x.it.q[m]; }); return q ? g / q : null; }), brandCol(c, b)), v: () => null},
+      ], sa, {period: P.label});
+    } else {
+      const its = c.items.filter(it => it.b === b && itemIn(c, it)).map(it => { const [g, q] = itemAgg(c, it, P); const [g0] = itemAgg(c, it, Q); return {it, g, q, g0}; }).filter(x => x.g > 0).sort((a, b2) => b2.g - a.g).slice(0, 10);
+      topT = tbl('t_bitem', `${bname(c, b)}商品 Top 10`, P.label, [
+        {h: '商品', l: 1, html: r => `<span class="nm">${esc(r.it.t)}</span>`, v: r => r.it.t}, {h: '平台', l: 1, html: r => c.src.plats[r.it.p], v: r => c.src.plats[r.it.p]},
+        {h: 'GMV', html: r => money(r.g), v: r => Math.round(r.g)}, {h: '同比', html: r => delta(yoy(r.g, r.g0)), v: r => p2(yoy(r.g, r.g0)), xh: '同比(%)'},
+        {h: '件均价', html: r => yuan(avg(r.g, r.q)), v: r => r2(avg(r.g, r.q))},
+        {h: '近 6 月件均价', html: r => spark(Array.from({length: 6}, (_, j) => { const m = P.e - 5 + j; return m >= 0 && r.it.q[m] ? r.it.g[m] / r.it.q[m] : null; }), brandCol(c, b)), v: () => null},
+      ], its, {period: P.label});
+    }
+  }
+  return sel + concl(s) + kpis + `<section class="mod"><div class="stack">${platTable}
+    <div class="grid2e"><div class="card"><div class="ct">月度 GMV<span class="cs">近 24 个月，按平台</span></div><div id="lg5"></div><div class="chart" id="ch5"></div></div>
+    <div class="card"><div class="ct">月度市占率<span class="cs">对比${cb == null ? '：行业里排第一的其他品牌' : ''}</span></div><div id="lg6"></div><div class="chart" id="ch6"></div></div></div>
+    ${c.hasBand ? `<div class="card"><div class="ct">价格带结构<span class="cs">${P.label}，${esc(bname(c, b))} 对比${cb == null ? '行业整体' : esc(bname(c, cb))}</span></div><div id="lg7"></div><div class="chart" id="ch7"></div></div>` : `<div class="note">平台后台没有商品件均价，价格带结构和商品榜只在久谦数据源下展示。</div>`}
+    ${topT}</div></section>`;
+}
+AFTER.brand = c => {
+  const box = document.getElementById('ch5'); if (!box) return;
+  const b = c.ind.brands.indexOf(S.brand), cb0 = S.cmp === '__ind' ? null : c.ind.brands.indexOf(S.cmp);
+  const idx = Array.from({length: 24}, (_, j) => c.endIdx - 23 + j).filter(i => i >= 0);
+  const mp = monthly(c, r => r[1], r => r[3] === b);
+  const ser = c.src.plats.map((p, i) => i).filter(i => c.pIdx.has(i)).map(i => ({name: c.src.plats[i], color: PLAT_COL[c.src.plats[i]], values: idx.map(m => (mp.get(i) || {g: []}).g[m] || 0)}));
+  document.getElementById('lg5').innerHTML = legend(ser.map(s => [s.name, s.color]));
+  stackedBars(box, {labels: idx.map(i => mlabel(c.months[i])), series: ser, height: 220, tipHead: i => c.months[idx[i]]});
+  const mb = monthly(c, r => r[3]), mt = monthly(c, () => 0).get(0);
+  let cb = cb0; if (cb == null) { const cur = brandRank(c, lastP(c)); cb = (cur.ids.find(x => x[0] !== b) || [null])[0]; }
+  const shareOf = x => idx.map(i => mt && mt.g[i] ? (mb.get(x) || {g: []}).g[i] / mt.g[i] : null);
+  const ss = [{name: bname(c, b), color: brandCol(c, b), bold: true, values: shareOf(b)}];
+  if (cb != null) ss.push({name: bname(c, cb), color: brandCol(c, cb) === brandCol(c, b) ? 'var(--s0)' : brandCol(c, cb), dash: true, values: shareOf(cb)});
+  document.getElementById('lg6').innerHTML = legend(ss.map(s => [s.name, s.color]), true);
+  lineChart(document.getElementById('ch6'), {labels: idx.map(i => mlabel(c.months[i])), series: ss, height: 220});
+  const b7 = document.getElementById('ch7');
+  if (b7) {
+    const P = lastP(c), B = c.B, row = (label, extra) => { const m = agg(c, P, r => B.of(r[4]), extra); return {label, parts: B.names.map((n, i) => ({name: n, value: (m.get(n) || [0])[0], color: bandColor(i, B.names.length), ink: bandInk(i, B.names.length)}))}; };
+    document.getElementById('lg7').innerHTML = legend(B.names.map((n, i) => [n, bandColor(i, B.names.length)]));
+    hstack(b7, [row(bname(c, b), r => r[3] === b), cb0 == null ? row('行业整体', null) : row(bname(c, cb0), r => r[3] === cb0)]);
+  }
+};
+
+/* ---------- 口径与数据 ---------- */
+function vMethod(c) {
+  const ind = c.ind, jq = D.sources.jq, pf = D.sources.pf;
+  const scope = {
+    hd: '久谦「个护仪器-美发仪器-吹风机」全部商品；加上「其他仪器」里标题含「吹风机」或「速干/护发…电吹风」、且不含直发器、直发梳、造型梳、滚梳、卷发器的商品。',
+    hl: '按商品标题关键词打标（沿用 CASE 规则，按顺序判断，先命中先生效）：生发仪、生发梳、头皮上药器、米诺地尔药剂、防脱洗发水、防脱精华。医用药品数据库里没有，不接入，所以「米诺地尔药剂」只含非药品类目的商品。',
+    oil: '与防脱固发同一次打标：控油洗发水、控油精华、免洗清洁。防脱类规则在前，一个商品只归一个细分品类。',
+  }[S.ind];
+  const srcRows = [['久谦', jq.plats.join('、'), jq.table, jq.grain, jq.range, 'GMV（退后）（gmv 字段）；默认重拉最近 3 个月，历史月份使用缓存；全量刷新时重拉历史数据', '全部页面']];
+  if (S.ind === 'hd' && pf) srcRows.push(['平台后台', pf.plats.join('、'), pf.table, pf.grain, pf.range, 'GMV（退前）（含之后退款的订单），与久谦GMV（退后） 不能直接比', '行业大盘、竞品格局（品牌）、品牌深挖；价格带、系列、商品不展示']);
+  const srcT = `<div class="card"><div class="ct">数据源与可用日期</div><div class="tw"><table><thead><tr><th class="l">数据源</th><th class="l">平台</th><th class="l">表</th><th class="l">粒度</th><th class="l">可用日期</th><th class="l">金额口径</th><th class="l">能看的页面</th></tr></thead><tbody>${srcRows.map(r => `<tr>${r.map(x => `<td class="l" style="white-space:normal;min-width:90px">${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
+
+  const coverageRows = pf ? sourceCoverage('pf') : [];
+  const pfNotes = pf ? `<div class="card"><div class="ct">平台后台来源、实际覆盖与金额口径</div>
+    <p>平台后台均为 <b>GMV（退前）</b>；久谦为 <b>GMV（退后）</b>。两者不能互相替代，差异也不能直接解释为退款。</p>
+    <div class="tw"><table><thead><tr><th class="l">平台</th><th class="l">数据来源</th><th class="l">金额字段</th><th class="l">实际有数范围</th></tr></thead><tbody>
+    ${coverageRows.map(x => `<tr><td class="l">${esc(x.platform)}</td><td class="l">${x.platform === '天猫' ? '生意参谋品牌榜' : '罗盘策略品牌榜'}</td><td class="l">${x.platform === '天猫' ? '预估交易金额 · GMV（退前）' : '测算成交金额 · GMV（退前）'}</td><td class="l">${esc(x.range)}</td></tr>`).join('')}</tbody></table></div>
+    <p class="note">合并可用日期：${esc(pf.range)}。有数月份：${coverageRows.map(x => `${esc(x.platform)} ${x.months.join('、')}`).join('；')}。未列月份无已采集数据，不能视为真实交易额为零。日度数据记录逐平台的实际有数日期；来源缺日与未进榜记录不补零。日视图仅在本期和上年同期均覆盖全部所选日期与平台时计算同比，不按天数折算。</p>
+    <p class="note">统计按当前筛选时段累计已入库金额；月中截止按实际截止日展示，不外推整月。年累计和近 12 个月如超出来源覆盖范围，仅累计已有数据。天猫按日期 × 类目 × 品牌取最大值去重；行业占比可用时推算榜单外金额。抖音同维度取最大值去重，只累计已采集榜单品牌，不提供真实销量；覆盖天数及榜单范围可能不足，不能视为完整大盘。</p></div>` : '';
+
+  const bandsT = `<div class="card"><div class="ct">价格带档位<span class="cs">一律按久谦原始件均价划分，不做价格校正；每个行业一套</span></div><div class="tw"><table><thead><tr><th class="l">行业</th><th class="l">档位（元）</th><th class="l">汇总视图</th></tr></thead><tbody>${Object.values(D.ind).map(x => `<tr><td class="l">${x.name}</td><td class="l" style="white-space:normal">${x.bands.join('、')}</td><td class="l">${x.band3 ? Object.keys(x.band3).join(' / ') : '—'}</td></tr>`).join('')}</tbody></table></div></div>`;
+  const checks = D.checks || [['行业月表对数', 'ok', '吹风机 2025 年各平台 GMV 与原 Excel 偏差 < 1%'], ['月度波动', 'ok', '各行业环比都在 ±60% 以内，没有平台为 0'], ['系列覆盖', 'warn', '吹风机未归类链接占 GMV 6.8%（目标 ≤ 5%），复核清单见下表'], ['平台后台接入', 'na', '金额为GMV（退前）；类目字段和品牌覆盖范围待字段核对后确认（Demo 为模拟）']];
+  const tagOf = s => s === 'ok' ? '<span class="tag ok">通过</span>' : s === 'warn' ? '<span class="tag warn">需处理</span>' : '<span class="tag na">待确认</span>';
+  const review = D.review || [
+    ['天猫', '徕芬', '徕芬吹风机家用负离子护发速干', '¥222', 'SE Lite', '标题无型号，按价位和店铺判断', '待确认'],
+    ['抖音', '飞科', '飞科高速负离子吹风机FH6350便携速干恒温', '¥144', 'FH6350', '人工清单为「星环 H6」，规则按型号判为 FH6350', '规则与清单不一致'],
+    ['京东', '飞科', '飞科负离子电吹风机家用便携出游速干 FH6276', '¥69', 'FH6276', '人工清单为「星环 H6」，价位不符', '规则与清单不一致'],
+    ['天猫', '小米', '小米米家高速吹风机负离子大风力速干护发', '¥1,599', '未归类', '价位异常（同系列约 ¥250），疑似套装', '待确认'],
+    ['京东', '康夫', '康夫电吹风机2300W大功率家用速干', '¥83', 'KF-8926', '清单写法「8926」与「KF-8926」合并', '已合并'],
+    ['抖音', '追觅', '追觅吹风机P10Ultra升级负离子护发速干', '¥409', 'P10 Ultra', '规则先长后短：P10 Ultra 先于 P10', '通过'],
+  ];
+  EXP.t_review = {name: '吹风机_系列复核清单', header: ['平台', '品牌', '商品标题', '件均价', '规则结果', '说明', '状态'], rows: review};
+  const steps = `<ol>
+    <li>每天北京时间 17:30 独立更新天猫、抖音至前一日；久谦保留最近一次通过校验的月度版本，不阻塞平台日更。</li>
+    <li>平台日更只读来源表，按日期、类目、品牌去重；核验近30日连续性与日月汇总一致性。失败保留上一成功版本。</li>
+    <li>按系列词典给吹风机新链接归类，新出现的未归类链接写进「系列复核清单.xlsx」，在 WPS 里改完保存，下次运行自动生效。</li>
+    <li>生成一致的候选版本，提交后等待 GitHub Pages 部署，并核对线上网页内容。数据无实质变化时不创建新版本。</li>
+    <li>本机每日 17:30 更新成功后同步至 GitHub Pages；电脑需开机、登录并联网，线上保留最后成功发布版本。</li></ol>`;
+  return `<div class="method"><section class="mod"><div class="stack">${srcT}${pfNotes}
+    <div class="card"><h3>${ind.name}的取数范围与指标</h3><dl>
+      <dt>行业范围</dt><dd>${scope}</dd>
+      <dt>GMV</dt><dd>久谦 <code>jq_sale_item_m.gmv</code>，即GMV（退后）；吹风机平台后台为GMV（退前）。</dd>
+      <dt>件均价</dt><dd>GMV ÷ 销量，先汇总再相除。</dd>
+      <dt>同比</dt><dd>只和上一年的相同月份比；上一年没有数据显示「—」。平台后台日视图按上年相同日期逐日比较，任一平台缺日时不计算；原月视图未满月同比仍为按天数折算的估算。</dd>
+      <dt>市占率</dt><dd>品牌（系列、商品）GMV ÷ 当前筛选下的行业合计；合计包含未识别品牌。</dd>
+      <dt>份额变化</dt><dd>本期市占率 − 上年同期市占率，单位 pp。</dd>
+      <dt>未识别品牌</dt><dd>久谦品牌为「其他 Other」的商品：计入行业合计，不参与品牌排名、Top N 和 CR5。</dd>
+      <dt>核心竞品</dt><dd>${ind.focus ? '吹风机固定看 ' + ind.focus.join('、') + '，颜色固定跟品牌走。' : '所选时段 GMV 排名前 10 的已识别品牌。'}</dd>
+      <dt>统计时段</dt><dd>年累计 = 当年 1 月至截止月；单月 = 截止月；近 12 个月 = 截止月往前 12 个月；历年 = 各年并列（当年为年累计）；自定义 = 任选起止月。平台后台还可切换按日，选择昨日、近7日、近30日或自定义日期；“昨日”按北京时间计算。</dd>
+    </dl></div>
+    ${bandsT}
+    <div class="card"><div class="ct">本次刷新自检</div><div class="tw"><table><tbody>${checks.map(x => `<tr><td class="l">${x[0]}</td><td class="l">${tagOf(x[1])}</td><td class="l" style="white-space:normal">${x[2]}</td></tr>`).join('')}</tbody></table></div></div>
+    ${S.ind === 'hd' ? `<div class="card"><div class="ct">系列复核清单${D.meta.demo ? '（示例）' : ''}<span class="cs">规则判不准、或与人工清单不一致的链接，按 GMV 取前 100 条</span><button class="xbtn" type="button" data-x="t_review">导出 Excel</button></div><div class="tw"><table><thead><tr>${EXP.t_review.header.map((h, i) => `<th class="${i === 3 ? '' : 'l'}">${h}</th>`).join('')}</tr></thead><tbody>${review.map(r => `<tr>${r.map((x, i) => `<td class="${i === 3 ? 'n' : 'l'}">${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>` : ''}
+    ${S.ind === 'hd' ? twoSource() : ''}
+    <div class="card"><h3>数据怎么更新</h3>${steps}</div>
+  </div></section></div>`;
+}
+function twoSource() {   // 两个数据源同口径（天猫 + 抖音）对照，帮助理解差异
+  if (!D.sources.pf || !D.cube['hd|pf']) return '';
+  const m = D.sources.jq.months.filter(x => D.sources.pf.months.includes(x) && !D.sources.pf.partial[x]).pop(), ji = D.sources.jq.months.indexOf(m), pi = D.sources.pf.months.indexOf(m), ind = D.ind.hd;
+  const a = new Map(), b = new Map();
+  for (const r of D.cube['hd|jq']) if (r[0] === ji && r[1] !== 1) a.set(r[3], (a.get(r[3]) || 0) + r[5]);
+  for (const r of D.cube['hd|pf']) if (r[0] === pi) b.set(r[3], (b.get(r[3]) || 0) + r[5]);
+  const rows = ind.focus.map(n => ind.brands.indexOf(n)).map(x => ({n: ind.brands[x], a: a.get(x) || 0, b: b.get(x) || 0}));
+  EXP.t_two = {name: '吹风机_两个数据源对照_' + m, header: ['品牌', '久谦 GMV（退后，天猫+抖音）', '平台后台 GMV（退前，天猫+抖音）', '差异(%)'], rows: rows.map(r => [r.n, Math.round(r.a), Math.round(r.b), p2(yoy(r.b, r.a))])};
+  return `<div class="card"><div class="ct">两个数据源对照<span class="cs">${m}，只比天猫 + 抖音；差异 = 平台后台 ÷ 久谦 − 1</span><button class="xbtn" type="button" data-x="t_two">导出 Excel</button></div><div class="tw"><table><thead><tr><th class="l">品牌</th><th>久谦 GMV（退后）</th><th>平台后台 GMV（退前）</th><th>差异</th></tr></thead><tbody>${rows.map(r => `<tr><td class="l"><span class="dot" style="background:var(--s${BRAND_COL[r.n]})"></span>${r.n}</td><td class="n">${money(r.a)}</td><td class="n">${money(r.b)}</td><td class="n">${dtext(yoy(r.b, r.a))}</td></tr>`).join('')}</tbody></table></div><div class="note">平台后台是GMV（退前），久谦是GMV（退后），差异包含退款、估算方法、榜单覆盖和类目范围，不能直接认定为退款；数字不能互相替代，看板切换数据源时整页一起换，不混用。</div></div>`;
+}
+
+/* ================= 7. 交互 ================= */
+document.addEventListener('click', e => {
+  const t = e.target.closest('button, tr[data-band], tr[data-open]'); if (!t) return;
+  const d = t.dataset;
+  if (d.x) { exportTable(d.x); return; }
+  if (d.ind) { if (S.ind !== d.ind) { S.ind = d.ind; S.subs = null; S.brand = null; S.cmp = '__ind'; S.band = null; S.band3 = false; } }
+  else if (d.src) { S.src = d.src; S.band = d.src === 'pf' ? null : S.band; }
+  else if (d.mode) S.mode = d.mode;
+  else if (d.plat) { const c = ctx(); const cur = new Set(c.src.plats.filter((p, i) => c.pIdx.has(i))); if (cur.has(d.plat) && cur.size > 1) cur.delete(d.plat); else cur.add(d.plat); S.plats = new Set([...(S.plats || []), ...cur].filter(p => cur.has(p) || !c.src.plats.includes(p))); }
+  else if (d.sub != null) { const c = ctx(); const cur = new Set(c.subs); const i = +d.sub; if (cur.has(i) && cur.size > 1) cur.delete(i); else cur.add(i); S.subs = cur; }
+  else if (d.unpin) S.band = null;
+  else if (d.band) S.band = S.band === d.band ? null : d.band;
+  else if (d.b3 != null) { S.band3 = d.b3 === '1'; S.band = null; }
+  else if (d.lvl) S.lvl = d.lvl;
+  else if (d.set) S[d.set] = d.val;
+  else if (d.open) { OPEN.has(d.open) ? OPEN.delete(d.open) : OPEN.add(d.open); }
+  else return;
+  render();
+});
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('tr[data-band], tr[data-open]')) { e.preventDefault(); e.target.click(); } });
+document.addEventListener('change', e => {
+  const id = e.target.id;
+  if (id === 'endSel') { S.end = e.target.value; if (S.mode === 'custom' && S.cs > S.end) S.cs = S.end; }
+  else if (id === 'csSel') { S.cs = e.target.value; S.mode = 'custom'; }
+  else if (id === 'pickSel') { if (!e.target.value) return; const [a, b] = e.target.value.split('|').map(Number), M = ctx().months; S.mode = 'custom'; S.cs = M[a]; S.end = M[b]; }
+  else if (id === 'brandSel') S.brand = e.target.value;
+  else if (id === 'cmpSel') S.cmp = e.target.value === '行业整体' ? '__ind' : e.target.value;
+  else return;
+  render();
+});
+function route() { const h = location.hash.slice(1); S.view = VIEWS.includes(h) ? h : 'overview'; render(); }
+addEventListener('hashchange', route);
+let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => (pfDayMode(ctx()) && S.view !== 'method' ? drawPfDaily : AFTER[S.view] || (() => {}))(ctx()), 150); });
+const sticky = document.getElementById('sticky');
+new IntersectionObserver(([en]) => sticky.classList.toggle('stuck', en.intersectionRatio < 1), {threshold: [1], rootMargin: '-1px 0px 0px 0px'}).observe(sticky);
+/* PLATFORM_DAILY_UI */
+route();
+</script>
