@@ -1,6 +1,7 @@
+<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>行业竞品情报看板 V5</title>
+<title>吹风机-行业竞品情报看板 V5.1</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* Layout：极简投研画廊（Swiss Editorial Research）
@@ -21,27 +22,27 @@
   --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#0A0D12; --surface:#12161F; --surface-2:#171C27; --fg:#F1F5F9; --muted:#94A3B8; --faint:#64748B; --line:#232A38; --chip:#1C2230;
+  --bg:#0D1117; --surface:#151B24; --surface-2:#1A212D; --fg:#CBD5E1; --muted:#8492A6; --faint:#64748B; --line:#263040; --chip:#1D2533;
   --accent:#60A5FA; --accent-soft:rgba(96,165,250,.15);
-  --amber:#F59E0B; --amber-soft:rgba(245,158,11,.15);
-  --own:#FB7185; --own-soft:rgba(251,113,133,.13); --own-border:rgba(251,113,133,.62);
-  --up:#34D399; --down:#F87171; --warn:#FBBF24; --warn-soft:rgba(245,158,11,.16); --ok-soft:rgba(52,211,153,.14);
-  --grid:#1E2533; --axis:#334155; --hover:rgba(255,255,255,.04); --band-ink:#0A0D12;
+  --amber:#E5A032; --amber-soft:rgba(229,160,50,.15);
+  --own:#F4728A; --own-soft:rgba(244,114,138,.12); --own-border:rgba(244,114,138,.55);
+  --up:#34D399; --down:#F87171; --warn:#E5A032; --warn-soft:rgba(229,160,50,.16); --ok-soft:rgba(52,211,153,.14);
+  --grid:#212A38; --axis:#364254; --hover:rgba(203,213,225,.05); --band-ink:#0D1117;
   --shadow:0 1px 3px rgba(0,0,0,.35);
   --s1:#60A5FA; --s2:#FB923C; --s3:#2DD4BF; --s4:#FBBF24; --s5:#F472B6; --s6:#4ADE80; --s7:#A78BFA; --s8:#F87171; --s9:#CBD5E1; --s0:#64748B;
-  --p0:#F87171; --p1:#60A5FA; --p2:#22D3EE;
+  --p0:#E86A6A; --p1:#60A5FA; --p2:#22D3EE;
   --b0:#172554; --b1:#1e3a8a; --b2:#1e40af; --b3:#1d4ed8; --b4:#2563eb; --b5:#3b82f6; --b6:#60a5fa; --b7:#93c5fd; --b8:#bfdbfe; --b9:#dbeafe;
   color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#0A0D12; --surface:#12161F; --surface-2:#171C27; --fg:#F1F5F9; --muted:#94A3B8; --faint:#64748B; --line:#232A38; --chip:#1C2230;
+  --bg:#0D1117; --surface:#151B24; --surface-2:#1A212D; --fg:#CBD5E1; --muted:#8492A6; --faint:#64748B; --line:#263040; --chip:#1D2533;
   --accent:#60A5FA; --accent-soft:rgba(96,165,250,.15);
-  --amber:#F59E0B; --amber-soft:rgba(245,158,11,.15);
-  --own:#FB7185; --own-soft:rgba(251,113,133,.13); --own-border:rgba(251,113,133,.62);
-  --up:#34D399; --down:#F87171; --warn:#FBBF24; --warn-soft:rgba(245,158,11,.16); --ok-soft:rgba(52,211,153,.14);
-  --grid:#1E2533; --axis:#334155; --hover:rgba(255,255,255,.04); --band-ink:#0A0D12;
+  --amber:#E5A032; --amber-soft:rgba(229,160,50,.15);
+  --own:#F4728A; --own-soft:rgba(244,114,138,.12); --own-border:rgba(244,114,138,.55);
+  --up:#34D399; --down:#F87171; --warn:#E5A032; --warn-soft:rgba(229,160,50,.16); --ok-soft:rgba(52,211,153,.14);
+  --grid:#212A38; --axis:#364254; --hover:rgba(203,213,225,.05); --band-ink:#0D1117;
   --shadow:0 1px 3px rgba(0,0,0,.35);
   --s1:#60A5FA; --s2:#FB923C; --s3:#2DD4BF; --s4:#FBBF24; --s5:#F472B6; --s6:#4ADE80; --s7:#A78BFA; --s8:#F87171; --s9:#CBD5E1; --s0:#64748B;
-  --p0:#F87171; --p1:#60A5FA; --p2:#22D3EE;
+  --p0:#E86A6A; --p1:#60A5FA; --p2:#22D3EE;
   --b0:#172554; --b1:#1e3a8a; --b2:#1e40af; --b3:#1d4ed8; --b4:#2563eb; --b5:#3b82f6; --b6:#60a5fa; --b7:#93c5fd; --b8:#bfdbfe; --b9:#dbeafe;
   color-scheme:dark}
 *{box-sizing:border-box}
@@ -75,7 +76,54 @@ tbody tr.own-row td{font-weight:600}
 .pf-date-box.cmp{border-color:color-mix(in srgb,var(--amber) 45%,var(--line))}
 .pf-date-box input{border:0;background:transparent;font-family:var(--mono);font-size:11.5px;padding:2px 0;outline:none;color-scheme:light dark;width:106px}
 .pf-warn-pill{font-size:11px;color:var(--amber);background:var(--amber-soft);padding:2px 7px;border-radius:4px;font-weight:600}
-.pf-matrix .tw{max-height:440px}
+.pf-matrix .tw{max-height:452px}
+/* V5.1：显眼主导航、单行自适应铺满筛选栏、三层级联动工作台、按年新品时间轴 */
+.tabs{display:flex;gap:5px;flex-wrap:wrap}
+.tabs a{font-size:15px;font-weight:700;color:var(--muted);text-decoration:none;padding:7px 17px;border-radius:8px;transition:all .15s}
+.tabs a:hover{color:var(--fg);background:var(--surface)}
+.tabs a[aria-current=true]{color:#FFFFFF;background:var(--accent);box-shadow:0 2px 8px color-mix(in srgb,var(--accent) 28%,transparent)}
+:root[data-theme="dark"] .tabs a[aria-current=true]{color:#0D1117}
+.sticky.pf-mode .tabs a[aria-current=true]{background:var(--amber);color:#FFFFFF;box-shadow:0 2px 8px color-mix(in srgb,var(--amber) 28%,transparent)}
+:root[data-theme="dark"] .sticky.pf-mode .tabs a[aria-current=true]{color:#0D1117}
+.cat-sel{border:1.5px solid var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:13px;border-radius:7px;padding:4px 10px;cursor:pointer}
+.sticky.pf-mode .cat-sel{border-color:var(--amber);background:var(--amber-soft);color:var(--amber)}
+.filters{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:8px 10px;padding-block:8px;border-top:1px solid var(--line);overflow-x:auto}
+.filters .f{flex:0 1 auto;flex-wrap:nowrap;white-space:nowrap}
+.combo-date{display:inline-flex;align-items:center;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:2px 6px}
+.combo-date.cur{border-color:color-mix(in srgb,var(--own) 42%,var(--line))}
+.combo-date.cmp{border-color:color-mix(in srgb,var(--amber) 48%,var(--line))}
+.combo-date select{border:0;background:var(--chip);border-radius:5px;padding:2px 5px;font-size:11.5px;font-weight:700;cursor:pointer;outline:none}
+.combo-date input{border:0;background:transparent;font-family:var(--mono);font-size:11.5px;width:98px;padding:2px 0;outline:none;color-scheme:light dark}
+.pf-cockpit{display:grid;grid-template-columns:minmax(0,0.45fr) minmax(0,0.55fr);gap:14px;align-items:stretch}
+@media(max-width:960px){.pf-cockpit{grid-template-columns:1fr}.filters{flex-wrap:wrap}}
+.pf-cockpit>.card{height:620px;display:flex;flex-direction:column}
+@media(max-width:960px){.pf-cockpit>.card{height:auto}}
+.filter-chip{display:inline-flex;align-items:center;gap:4px;background:var(--amber-soft);color:var(--amber);font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px}
+.filter-chip button{border:0;background:none;color:inherit;cursor:pointer;font-weight:700;padding:0 2px}
+.lvl-badge{font-size:11px;font-weight:700;padding:1px 7px;border-radius:4px;background:var(--accent-soft);color:var(--accent);margin-right:6px}
+/* 按年折行 S 曲线 & 年份大节点里程碑 */
+.yr-snake{display:flex;flex-direction:column;padding:4px 2px}
+.yr-track{position:relative;display:flex;align-items:stretch;gap:12px;padding:14px 12px 14px 14px}
+.yr-track::before{content:"";position:absolute;left:82px;right:32px;top:33px;height:3px;background:linear-gradient(90deg,var(--accent),var(--amber));border-radius:2px;z-index:0;opacity:.65}
+.yr-track.rev{flex-direction:row-reverse;padding:14px 14px 14px 12px}
+.yr-track.rev::before{left:32px;right:82px;background:linear-gradient(270deg,var(--accent),var(--amber))}
+.yr-track.next-r::after{content:"";position:absolute;right:6px;top:33px;bottom:-33px;width:26px;border:3px solid var(--amber);border-left:0;border-radius:0 22px 22px 0;z-index:0;opacity:.65}
+.yr-track.next-l::after{content:"";position:absolute;left:6px;top:33px;bottom:-33px;width:26px;border:3px solid var(--accent);border-right:0;border-radius:22px 0 0 22px;z-index:0;opacity:.65}
+.yr-pill{position:relative;z-index:2;flex:0 0 66px;display:flex;flex-direction:column;align-items:center;padding-top:4px}
+.yr-pill strong{background:var(--accent);color:#fff;font-family:var(--mono);font-size:13.5px;padding:3px 9px;border-radius:7px;box-shadow:var(--shadow)}
+:root[data-theme="dark"] .yr-pill strong{color:#0D1117}
+.yr-pill span{font-size:10.5px;color:var(--muted);margin-top:4px}
+.yr-nodes{position:relative;z-index:1;flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.yr-track.rev .yr-nodes{direction:rtl}
+.yr-track.rev .yr-nodes>*{direction:ltr}
+@media(max-width:820px){.yr-track,.yr-track.rev{flex-direction:column}.yr-track::before,.yr-track::after{display:none}}
+.yr-mile-list{display:flex;flex-direction:column;gap:12px;position:relative;padding-left:20px}
+.yr-mile-list::before{content:"";position:absolute;left:8px;top:14px;bottom:14px;width:3px;background:linear-gradient(180deg,var(--accent),var(--amber));border-radius:2px;opacity:.55}
+.yr-mile{position:relative;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:11px 13px}
+.yr-mile::before{content:"";position:absolute;left:-18px;top:15px;width:12px;height:12px;border-radius:50%;background:var(--surface);border:3px solid var(--amber)}
+.yr-mile-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:9px;padding-bottom:6px;border-bottom:1px dashed var(--line)}
+.yr-mile-head b{font-family:var(--mono);font-size:15px;color:var(--accent)}
+.yr-mile-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
 .pf-matrix th{padding:5px 7px;font-size:11.5px}
 .pf-matrix tr.grp-head th{top:0;z-index:3;text-align:center;font-weight:700;color:var(--fg);border-left:2px solid var(--surface);padding:6px 8px}
 .pf-matrix tr.grp-head th.g-all{background:color-mix(in srgb,var(--accent) 12%,var(--chip))}
@@ -287,8 +335,8 @@ section.mod{margin-top:26px}
 .pf-products td:nth-child(2){width:100%}
 @media(max-width:980px){.pf-rank-grid{grid-template-columns:minmax(0,1fr)}.pf-rank-grid .card{display:block;height:auto}.pf-rank-grid .tw{height:auto;max-height:620px}.pf-rank-grid .note{min-height:0}.pf-product-name{max-width:480px}}
 @media(max-width:850px){.pf-trend-grid{grid-template-columns:minmax(0,1fr)}#pfTrends,#pfRankings{scroll-margin-top:12px}}
-table{border-collapse:collapse;width:100%;font-size:13px}
-th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:13px;color:var(--fg)}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;color:var(--fg)}
 th{font-size:12px;color:var(--muted);font-weight:600;background:var(--chip);position:sticky;top:0;z-index:3;box-shadow:inset 0 -1px 0 var(--line)}
 thead tr:nth-child(2) th{top:29px;z-index:2}
 th.g{text-align:center;border-left:2px solid var(--surface)}
@@ -381,33 +429,19 @@ code{font-family:var(--mono);font-size:12px;background:var(--chip);border-radius
   <header>
     <div>
       <div class="brand-head">
-        <h1>行业竞品情报看板</h1>
-        <span class="ver-badge">V5</span>
+        <h1 id="boardTitle">吹风机-行业竞品情报看板</h1>
+        <span class="ver-badge">V5.1</span>
       </div>
-      <div class="sub">吹风机 · 防脱固发 · 控油蓬松 | 久谦按月趋势（退后）· 平台后台每日更新（退前）| 金额单位：元（亿 / 万）</div>
+      <div class="sub">平台后台每日更新（退前）· 久谦按月趋势（退后）| 金额单位：元（亿 / 万）</div>
     </div>
     <div class="head-tools">
-      <button class="icon-btn" id="guideBtn" type="button" title="展开/收起快速上手导览">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
-        <span>使用导览</span>
-      </button>
+      <div class="seg" id="srcSeg" role="group" aria-label="数据源"></div>
       <button class="icon-btn" id="themeBtn" type="button" title="切换白天 / 暗夜模式">
         <svg id="themeIcon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         <span id="themeLbl">暗夜模式</span>
       </button>
     </div>
   </header>
-  <div class="guide-strip" id="guideStrip" hidden>
-    <div class="guide-head">
-      <b>首次使用快速导览 · 三步获取核心决策信息</b>
-      <button class="xbtn" type="button" id="guideCloseBtn">我知道了 · 不再显示</button>
-    </div>
-    <div class="guide-grid">
-      <div class="guide-item"><strong>1. 双数据源清晰分轨</strong>日常盯盘看<b>「平台后台（退前）」</b>（支持按日/近7日/14日/30日/自定义日期）；看大盘趋势、价格带、卖点结构与防脱/控油类目切<b>「久谦（退后）」</b>。</div>
-      <div class="guide-item"><strong>2. 行业卖点与两两交叉下钻</strong>在<b>「行业大盘」</b>查看三层商品卖点/形态/礼盒套组走势，点击任意卖点即时下钻主推品牌与价位；在<b>「价格带」</b>支持价格带 × 品牌 / 卖点 / 平台两两交叉。</div>
-      <div class="guide-item"><strong>3. 动态 TOP20 竞品与策略推演</strong>在<b>「竞品格局」</b>查看当前时段真实 TOP20 品牌，点击任意品牌名一键直达<b>「品牌深挖」</b>，获取年度新品上市轴与四维策略结论。</div>
-    </div>
-  </div>
   <div class="demo" id="demo" hidden></div>
   <div class="sticky" id="sticky">
     <div class="navrow">
@@ -419,27 +453,24 @@ code{font-family:var(--mono);font-size:12px;background:var(--chip);border-radius
         <a href="#method" data-view="method">口径与数据</a>
       </nav>
       <div class="indrow">
-        <div class="seg" id="indSeg" role="group" aria-label="行业"></div>
-        <div class="seg" id="srcSeg" role="group" aria-label="数据源"></div>
-        <button class="xbtn" id="filterToggleBtn" type="button" aria-expanded="true" title="折叠/展开筛选栏，减少页面遮挡">收起筛选</button>
+        <button class="xbtn" id="filterToggleBtn" type="button" aria-expanded="true" title="折叠/展开筛选栏">收起筛选</button>
       </div>
     </div>
     <div class="filters" id="filterBar">
-      <div class="f" id="fGrain" hidden><span>日期维度</span><div class="seg" id="grainSeg" role="group" aria-label="日期维度"></div></div>
+      <div class="f"><span>类目</span><select id="indSel" class="cat-sel" aria-label="选择类目"></select></div>
+      <div class="f" id="fGrain" hidden><div class="seg" id="grainSeg" role="group" aria-label="日期维度"></div></div>
       <div class="f pf-dates" id="fDates" hidden>
-        <span>选择时段</span>
-        <div class="seg" id="dayPresets" role="group" aria-label="日度快捷日期"></div>
-        <div class="pf-date-box cur"><input id="dayStart" type="date" min="2023-01-01" aria-label="选择开始日期"><span>~</span><input id="dayEnd" type="date" min="2023-01-01" aria-label="选择结束日期"></div>
-        <span style="margin-left:6px">对比时段</span>
-        <div class="seg" id="cmpPresets" role="group" aria-label="对比时段快捷"></div>
-        <div class="pf-date-box cmp"><input id="cmpStart" type="date" min="2023-01-01" aria-label="对比开始日期"><span>~</span><input id="cmpEnd" type="date" min="2023-01-01" aria-label="对比结束日期"></div>
+        <span>选择</span>
+        <div class="combo-date cur"><select id="presetSel" aria-label="选择时段快捷"></select><input id="dayStart" type="date" min="2023-01-01" aria-label="选择开始日期"><span>~</span><input id="dayEnd" type="date" min="2023-01-01" aria-label="选择结束日期"></div>
+        <span>对比</span>
+        <div class="combo-date cmp"><select id="cmpPresetSel" aria-label="对比时段快捷"></select><input id="cmpStart" type="date" min="2023-01-01" aria-label="对比开始日期"><span>~</span><input id="cmpEnd" type="date" min="2023-01-01" aria-label="对比结束日期"></div>
         <span id="cmpDayWarn" class="pf-warn-pill" hidden></span>
         <span id="dayError" class="pf-alert" role="alert" hidden></span>
       </div>
-      <div class="f" id="fMonthMode"><span>统计时段</span><div class="seg" id="modeSeg" role="group" aria-label="快捷时段"></div></div>
-      <div class="f" id="fMonths"><span>时段</span><select id="csSel" aria-label="起始月份"></select><span class="to">至</span><select id="endSel" aria-label="截止月份"></select><select id="pickSel" aria-label="快选年或季度"></select><span class="tag na" id="customTag" hidden>自定义</span></div>
+      <div class="f" id="fMonthMode"><span>时段</span><div class="seg" id="modeSeg" role="group" aria-label="快捷时段"></div></div>
+      <div class="f" id="fMonths"><select id="csSel" aria-label="起始月份"></select><span class="to">~</span><select id="endSel" aria-label="截止月份"></select><select id="pickSel" aria-label="快选年或季度"></select><span class="tag na" id="customTag" hidden>自定义</span></div>
       <div class="f"><span>平台</span><div class="chips" id="platChips"></div></div>
-      <div class="f" id="fSub"><span>细分品类</span><div class="chips" id="subChips"></div></div>
+      <div class="f" id="fSub"><span>细分</span><div class="chips" id="subChips"></div></div>
       <div id="pinBox"></div>
     </div>
     <div class="range" id="range"></div>
@@ -609,7 +640,7 @@ const BRAND_COL = {'戴森': 1, '徕芬': 2, '追觅': 3, '小米': 4, '飞科':
 const PLAT_COL = {'天猫': 'var(--p0)', '京东': 'var(--p1)', '抖音': 'var(--p2)'};
 const MODES = [['ytd', '年累计'], ['m', '单月'], ['mat', '近 12 个月'], ['years', '历年']];
 const VIEWS = ['overview', 'price', 'compete', 'brand', 'method'];
-const S = {view: 'overview', ind: 'hd', src: 'jq', plats: null, subs: null, end: null, mode: 'ytd', cs: null, band: null, band3: false, lvl: 'brand', brand: null, cmp: '__ind', trendBy: 'plat', gran: 'm', trendVal: 'gmv', cmpChart: 'line', heatVal: 'share', platView: 'year', featLayer: 'func', featPick: null, matrixMode: 'band_brand', matrixLayer: 'bundle', brandSearch: '', brandTopN: 20, filtersCollapsed: false, npView: 'snake', pfPreset: 'yesterday', pfCmpMode: 'yoy', pfShowValues: true, pfChartType: 'stack'};
+const S = {view: 'overview', ind: 'hd', src: D.cube?.['hd|pf'] ? 'pf' : 'jq', plats: null, subs: null, end: null, mode: 'ytd', cs: null, band: null, band3: false, lvl: 'brand', brand: null, cmp: '__ind', trendBy: 'plat', gran: 'm', trendVal: 'gmv', cmpChart: 'line', heatVal: 'share', platView: 'year', featLayer: 'func', featPick: null, matrixMode: 'band_brand', matrixLayer: 'bundle', brandSearch: '', brandTopN: 20, filtersCollapsed: false, npView: 'snake', pfPreset: 'yesterday', pfCmpMode: 'yoy', pfShowValues: true, pfChartType: 'stack', pfCpDim: 'brand', pfTrendKind: 'brand', pfTrendTarget: null};
 const isOwnBrand = name => String(name || '').trim().toLowerCase() === 'ulike';
 const brandGoHtml = (name, extra = '') => `<button type="button" class="brand-go" data-jump-brand="${esc(name)}" title="点击直达「${esc(name)}」品牌深挖">${esc(name)}</button>${isOwnBrand(name) ? '<span class="own-badge">自有</span>' : ''}${extra}`;
 const EXP = {};
@@ -717,44 +748,67 @@ function analyzeFeatures(c, P, Q, layer = S.featLayer, brandFilter = null) {
   return {list, totG, totG0, totM};
 }
 function brandNewProducts(c, b, P) {
-  // 按商品首次出现有效销售额月份（≥10万 且 ≥品牌当月1%，避免刷单或旧链误判）归类上市月；基于久谦退后 GMV
+  // 按「具体品（系列）」聚合去重，拉长至 2023 起全期：同品新开链接不重复计入，只看该品最早出现有效销售额的月份
   const bm = new Float64Array(c.months.length);
   for (const it of c.items) { if (it.b === b && itemIn(c, it)) for (let m = 0; m < c.months.length; m++) bm[m] += it.g[m] || 0; }
-  const imgMap = D.pf_products?.images || {};
-  const platMap = {0: '0', 2: '1'};
-  const out = [];
+  const imgMap = D.pf_products?.images || {}, platMap = {0: '0', 2: '1'};
+  // 也从已加载的平台商品缓存中建立「品牌|系列 -> 真实主图」映射，极大提高实拍图命中率
+  const serImgMap = new Map();
+  if (typeof PF_PRODUCT_CACHE !== 'undefined') {
+    for (const v of PF_PRODUCT_CACHE.values()) {
+      if (!v?.data?.items) continue;
+      for (const pit of v.data.items) {
+        if (!pit.s || pit.s === '未归类') continue;
+        const k = pit.b + '|' + pit.s;
+        if (!serImgMap.has(k) && imgMap[pit.p + '|' + pit.id]) serImgMap.set(k, imgMap[pit.p + '|' + pit.id]);
+      }
+    }
+  }
+  const bName = bname(c, b);
+  const groups = new Map();
   for (const it of c.items) {
     if (it.b !== b || !itemIn(c, it)) continue;
+    let key = (it.s && it.s !== '未归类') ? it.s : '';
+    if (!key) {
+      if (c.hasSeries) continue; // 吹风机排除「未归类」兜底桶
+      key = String(it.t || '').replace(/【[^】]*】|\[[^\]]*\]/g, '').replace(new RegExp(bName, 'gi'), '').trim().slice(0, 10);
+      if (!key) continue;
+    }
+    let grp = groups.get(key);
+    if (!grp) { grp = {name: key, gArr: new Float64Array(c.months.length), cumG: 0, cumQ: 0, curG: 0, items: []}; groups.set(key, grp); }
+    for (let m = 0; m <= c.endIdx; m++) { grp.gArr[m] += it.g[m] || 0; grp.cumG += it.g[m] || 0; grp.cumQ += it.q[m] || 0; }
+    if (P) grp.curG += itemAgg(c, it, P)[0];
+    grp.items.push(it);
+  }
+  const out = [];
+  for (const grp of groups.values()) {
     let firstM = -1;
     for (let m = 0; m <= c.endIdx; m++) {
-      const gv = it.g[m] || 0;
+      const gv = grp.gArr[m];
       if (gv >= 100000 && gv >= bm[m] * 0.01) { firstM = m; break; }
     }
-    if (firstM <= 0) continue; // 第 0 月已有销售视为老品
-    if (firstM < c.endIdx - 23) continue; // 聚焦近 24 个月上市新品
-    let cumG = 0, cumQ = 0, g3m = 0, g12m = 0;
-    for (let m = firstM; m <= c.endIdx; m++) {
-      const gv = it.g[m] || 0;
-      cumG += gv; cumQ += it.q[m] || 0;
-      if (m < firstM + 3) g3m += gv;
-      if (m < firstM + 12) g12m += gv;
+    if (firstM <= 0) continue; // 2023-01 首月已有有效销售的属于存量老品，不计入新品轴
+    if (grp.cumG < 500000) continue;
+    // 找真实产品图：先查该系列所有链接在 pf_products.images 的精确匹配，再查同品牌+同系列映射
+    let imgUrl = null;
+    for (const it of grp.items) {
+      const rawId = String(it.id || '').split('|').pop();
+      const cand = platMap[it.p] != null ? imgMap[platMap[it.p] + '|' + rawId] : null;
+      if (cand) { imgUrl = cand; break; }
     }
-    const [curG] = P ? itemAgg(c, it, P) : [0];
-    if (cumG < 300000) continue;
-    const f = itemFeats(S.ind, it), R = FEAT_RULES[S.ind] || FEAT_RULES.hd;
+    if (!imgUrl) imgUrl = serImgMap.get(bName + '|' + grp.name) || null;
+    // 提取该系列代表商品的核心特点
+    const topIt = [...grp.items].sort((a, b2) => sum(b2.g) - sum(a.g))[0];
+    const f = itemFeats(S.ind, topIt), R = FEAT_RULES[S.ind] || FEAT_RULES.hd;
     const tags = [
       ...f.func.slice(0, 2).map(id => R.func.find(x => x.id === id)?.name),
       ...f.bundle.filter(id => id !== 'single').map(id => R.bundle.find(x => x.id === id)?.name),
       ...f.form.slice(0, 1).map(id => R.form.find(x => x.id === id)?.name),
     ].filter(Boolean);
-    const asp = div(cumG, cumQ);
+    const asp = div(grp.cumG, grp.cumQ);
     const band = c.hasBand && asp ? c.B.of(bandOf(asp, c.ind.cuts)) : '—';
-    const rawId = String(it.id || '').split('|').pop();
-    const imgUrl = (platMap[it.p] != null ? imgMap[platMap[it.p] + '|' + rawId] : null) || null;
-    const cleanTitle = String(it.t || '').replace(/【[^】]*】|\[[^\]]*\]/g, '').replace(new RegExp(bname(c, b), 'gi'), '').trim();
-    const shortName = (it.s && it.s !== '未归类') ? it.s : (cleanTitle.slice(0, 11) || it.id);
     const shortDesc = tags.slice(0, 2).map(t => t.split('·')[0]).join(' · ') || '常规标准款';
-    out.push({it, firstM, month: c.months[firstM], cumG, g3m, full3m: firstM + 2 <= c.endIdx, g12m, full12m: firstM + 11 <= c.endIdx, curG, asp, band, tags, imgUrl, shortName, shortDesc});
+    out.push({it: topIt, firstM, month: c.months[firstM], year: +c.months[firstM].slice(0, 4), cumG: grp.cumG, curG: grp.curG, asp, band, tags, imgUrl, shortName: grp.name, shortDesc, linkCount: grp.items.length});
   }
   return out.sort((a, b2) => a.firstM - b2.firstM || b2.cumG - a.cumG);
 }
@@ -762,43 +816,53 @@ function renderNewProductSnake(c, b, P, opts = {}) {
   const nps = brandNewProducts(c, b, P);
   const bName = bname(c, b), col = brandCol(c, b);
   EXP.t_bnp = {
-    name: `${bName}_新品上市时间轴_久谦退后GMV`,
-    header: ['上市月', '产品名称', '完整标题', '平台', '具体系列', '价格带', '件均价', '卖点简介', '上市3月GMV(退后)', '上市12月GMV(退后)', '上市至今累计GMV(退后)'],
-    rows: nps.map(r => [r.month, r.shortName, r.it.t, c.src.plats[r.it.p], r.it.s || '未归类', r.band, r2(r.asp), r.shortDesc, Math.round(r.g3m), Math.round(r.g12m), Math.round(r.cumG)])
+    name: `${bName}_新品上市时间轴_2023起按品去重_久谦退后GMV`,
+    header: ['上市年份', '上市月', '产品名称（具体系列）', '件均价', '产品特点', '关联链接数', '上市至今累计GMV(退后)'],
+    rows: nps.map(r => [r.year, r.month, r.shortName, r2(r.asp), r.shortDesc, r.linkCount, Math.round(r.cumG)])
   };
   const svgIcon = `<svg width="34" height="34" viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect x="7" y="9" width="21" height="11" rx="5.5" fill="${col}" opacity=".85"/><rect x="27" y="11" width="5" height="7" rx="1.5" fill="${col}" opacity=".4"/><rect x="15" y="19" width="6" height="15" rx="3" fill="${col}" opacity=".8"/><circle cx="13" cy="14.5" r="2.2" fill="#fff" opacity=".8"/></svg>`;
   const viewMode = S.npView || 'snake';
-  const tools = `<div class="seg" role="group" aria-label="新品展示方式">${[['snake', '弯曲时间线'], ['table', '明细表']].map(([k, n]) => `<button type="button" data-set="npView" data-val="${k}" aria-pressed="${viewMode === k}">${n}</button>`).join('')}</div><button class="xbtn" type="button" data-x="t_bnp">导出 Excel</button>`;
+  const tools = `<div class="seg" role="group" aria-label="新品展示方式">${[['snake', '按年折行S曲线'], ['milestone', '年份大节点'], ['table', '明细表']].map(([k, n]) => `<button type="button" data-set="npView" data-val="${k}" aria-pressed="${viewMode === k}">${n}</button>`).join('')}</div><button class="xbtn" type="button" data-x="t_bnp">导出 Excel</button>`;
+  const years = [...new Set(c.months.map(m => +m.slice(0, 4)))].sort((a, b2) => a - b2);
+  const byYear = years.map(y => ({year: y, items: nps.filter(x => x.year === y)}));
   let body = '';
   if (!nps.length) {
-    body = `<p class="note">近 24 个月内暂无达到有效放量阈值（单月 ≥10万且 ≥品牌当月1%，累计 ≥30万）的新品记录。</p>`;
+    body = `<p class="note">2023 年以来暂无达到有效放量阈值（按具体系列聚合，单月 ≥10万且 ≥品牌当月1%，累计 ≥50万）的新上市主力品。</p>`;
   } else if (viewMode === 'snake') {
-    const showNps = nps.slice(-12);
-    const rows = [];
-    for (let i = 0; i < showNps.length; i += 4) rows.push(showNps.slice(i, i + 4));
-    body = `<div class="snake-wrap">${rows.map((row, rIdx) => {
-      const isRev = rIdx % 2 === 1, hasNext = rIdx < rows.length - 1;
-      const conn = hasNext ? (isRev ? 'has-next-l' : 'has-next-r') : '';
-      return `<div class="snake-row ${isRev ? 'rev' : ''} ${conn}">${row.map(item => `<div class="np-node">
-        <div class="np-dot">${item.month}</div>
-        <div class="np-card" title="${esc(item.it.t)}">
-          <div class="np-img">${item.imgUrl ? `<img src="${esc(item.imgUrl)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : svgIcon}</div>
-          <div class="np-info">
-            <div class="np-top"><span class="np-name">${esc(item.shortName)}</span><span class="np-price">${yuan(item.asp)}</span></div>
-            <div class="np-desc">${esc(item.shortDesc)}</div>
-            <div class="np-stats">
-              <span>3M <b>${money(item.g3m)}</b>${item.full3m ? '' : '*'}</span>
-              <span>12M <b>${item.full12m ? money(item.g12m) : money(item.g12m) + '*'}</b></span>
-              <span>累计 <b>${money(item.cumG)}</b></span>
+    body = `<div class="yr-snake">${byYear.map((yg, idx) => {
+      const isRev = idx % 2 === 1, hasNext = idx < byYear.length - 1;
+      const conn = hasNext ? (isRev ? 'next-l' : 'next-r') : '';
+      return `<div class="yr-track ${isRev ? 'rev' : ''} ${conn}">
+        <div class="yr-pill"><strong>${yg.year}</strong><span>${yg.items.length} 款</span></div>
+        <div class="yr-nodes">${yg.items.length ? yg.items.map(item => `<div class="np-node">
+          <div class="np-dot">${item.month}</div>
+          <div class="np-card" title="${esc(item.it.t)}（共聚合 ${item.linkCount} 条链接）">
+            <div class="np-img">${item.imgUrl ? `<img src="${esc(item.imgUrl)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : svgIcon}</div>
+            <div class="np-info">
+              <div class="np-top"><span class="np-name">${esc(item.shortName)}</span><span class="np-price">${yuan(item.asp)}</span></div>
+              <div class="np-desc">${esc(item.shortDesc)}</div>
+              <div class="np-stats"><span>累计 <b>${money(item.cumG)}</b></span><span>${item.linkCount} 链</span></div>
             </div>
           </div>
-        </div>
-      </div>`).join('')}</div>`;
+        </div>`).join('') : `<div class="np-node"><div class="np-dot">${yg.year}</div><div class="np-card" style="justify-content:center;color:var(--muted);font-size:12px">当年无新上市主力品</div></div>`}</div>
+      </div>`;
     }).join('')}</div>`;
+  } else if (viewMode === 'milestone') {
+    body = `<div class="yr-mile-list">${byYear.map(yg => `<div class="yr-mile">
+      <div class="yr-mile-head"><div><b>${yg.year} 年</b> <span class="note" style="margin:0 0 0 8px">新上市 ${yg.items.length} 款主力品${yg.items.length ? ` · 累计 ${money(sum(yg.items.map(x => x.cumG)))}` : ''}</span></div></div>
+      ${yg.items.length ? `<div class="yr-mile-grid">${yg.items.map(item => `<div class="np-card" title="${esc(item.it.t)}">
+        <div class="np-img">${item.imgUrl ? `<img src="${esc(item.imgUrl)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : svgIcon}</div>
+        <div class="np-info">
+          <div class="np-top"><span class="np-name">${esc(item.shortName)}</span><span class="np-price">${yuan(item.asp)}</span></div>
+          <div class="np-desc">${item.month} 上市 · ${esc(item.shortDesc)}</div>
+          <div class="np-stats"><span>累计 <b>${money(item.cumG)}</b></span></div>
+        </div>
+      </div>`).join('')}</div>` : '<div class="note" style="margin:0">当年无新上市主力品</div>'}
+    </div>`).join('')}</div>`;
   } else {
-    body = `<div class="tw"><table><thead><tr><th class="l">上市月</th><th class="l">产品名称</th><th class="l">平台</th><th class="l">具体系列</th><th>件均价</th><th class="l">简介</th><th>上市3M</th><th>上市12M</th><th>累计 GMV</th></tr></thead><tbody>${[...nps].reverse().map(r => `<tr><td class="l num">${r.month}</td><td class="l"><span class="nm" title="${esc(r.it.t)}"><b>${esc(r.shortName)}</b></span></td><td class="l">${c.src.plats[r.it.p]}</td><td class="l">${esc(r.it.s || '未归类')}</td><td class="n">${yuan(r.asp)}</td><td class="l muted">${esc(r.shortDesc)}</td><td class="n">${money(r.g3m)}${r.full3m ? '' : '*'}</td><td class="n">${money(r.g12m)}${r.full12m ? '' : '*'}</td><td class="n"><b>${money(r.cumG)}</b></td></tr>`).join('')}</tbody></table></div>`;
+    body = `<div class="tw"><table><thead><tr><th class="l">上市月</th><th class="l">具体系列</th><th>定价（均价）</th><th class="l">产品特点</th><th>聚合链接数</th><th>累计 GMV（退后）</th></tr></thead><tbody>${[...nps].reverse().map(r => `<tr><td class="l num">${r.month}</td><td class="l"><b>${esc(r.shortName)}</b></td><td class="n" style="color:var(--own);font-weight:700">${yuan(r.asp)}</td><td class="l muted">${esc(r.shortDesc)}</td><td class="n">${r.linkCount}</td><td class="n"><b>${money(r.cumG)}</b></td></tr>`).join('')}</tbody></table></div>`;
   }
-  return `<div class="card"><div class="ct">${esc(bName)} · 新品上市时间轴（近24个月，共 ${nps.length} 款）<span class="cs">按首次有效销售月排列 · 含上市 3M / 12M / 累计销售</span>${tools}</div>${body}<div class="note"><b>数据来源：久谦（退后 GMV）</b>，基于 2023-01 起全量月度商品序列按首次有效销售月（≥10万且≥品牌当月1%）归类；3M / 12M 为上市起前 3 个月 / 前 12 个月累计退后 GMV，带 * 表示上市尚未满对应月数（按已满月累计，不外推）。${opts.fromPf ? '当前页面其余模块为平台后台退前口径，本新品轴独立取自久谦退后数据，不混用口径。' : ''}</div></div>`;
+  return `<div class="card"><div class="ct">${esc(bName)} · 新品上市时间轴（2023–${years.at(-1)}，共 ${nps.length} 款主力新品）<span class="cs">按具体品（系列）聚合去重，同品新开链接不重复计入</span>${tools}</div>${body}<div class="note"><b>数据来源：久谦（退后 GMV）</b>，基于 2023-01 起全量月度商品序列按「具体系列」聚合（剔除 2023-01 存量老品与未归类），取首个有效销售月（≥10万且≥品牌当月1%）作为上市月；卡片展示该品定价、特点及上市至今累计退后 GMV。${opts.fromPf ? '当前页面其余模块为平台后台退前口径，本新品轴独立取自久谦退后数据。' : ''}</div></div>`;
 }
 
 // 每个行业的品牌固定配色：吹风机按截图里的 9 个品牌；其他行业按全期 GMV 前 8 固定
@@ -1155,9 +1219,21 @@ const AFTER = {};
 
 function renderBar(c) {
   const ind = c.ind;
-  document.getElementById('indSeg').innerHTML = Object.entries(D.ind).map(([k, x]) => `<button type="button" data-ind="${k}" aria-pressed="${k === S.ind}">${x.name}</button>`).join('');
-  const sg = document.getElementById('srcSeg'); sg.hidden = S.ind !== 'hd' || !D.cube['hd|pf'];
-  sg.innerHTML = ['jq', 'pf'].filter(k => D.sources[k]).map(k => `<button type="button" data-src="${k}" aria-pressed="${k === c.srcKey}">${D.sources[k].name}（${D.sources[k].amt}）<small>${D.sources[k].plats.length === 3 ? '天猫·京东·抖音' : '天猫·抖音'}</small></button>`).join('');
+  const bt = document.getElementById('boardTitle');
+  if (bt) bt.textContent = `${ind.name}-行业竞品情报看板`;
+  document.title = `${ind.name}-行业竞品情报看板 V5.1`;
+  // 类目下拉框：平台后台下仅展示吹风机（不露防脱/控油）；久谦下展示全部类目
+  const indSel = document.getElementById('indSel');
+  if (indSel) {
+    const entries = c.srcKey === 'pf' ? [['hd', D.ind.hd]] : Object.entries(D.ind);
+    indSel.innerHTML = entries.map(([k, x]) => `<option value="${k}" ${k === S.ind ? 'selected' : ''}>${x.name}</option>`).join('');
+  }
+  // 页头右上角数据源切换：平台后台（退前）放前面
+  const sg = document.getElementById('srcSeg');
+  if (sg) {
+    sg.hidden = !D.cube['hd|pf'];
+    sg.innerHTML = ['pf', 'jq'].filter(k => D.sources[k]).map(k => `<button type="button" data-src="${k}" aria-pressed="${k === c.srcKey}">${D.sources[k].name}（${D.sources[k].amt}）</button>`).join('');
+  }
   const es = document.getElementById('endSel');
   es.innerHTML = c.months.map((m, i) => `<option value="${m}" ${i === c.endIdx ? 'selected' : ''}>${m}${c.src.partial[m] ? `（至${c.src.partial[m][0]}日）` : ''}</option>`).reverse().join('');
   document.getElementById('modeSeg').innerHTML = MODES.map(([k, n]) => `<button type="button" data-mode="${k}" aria-pressed="${k === S.mode}">${n}</button>`).join('');
@@ -1847,7 +1923,7 @@ document.addEventListener('click', e => {
   if (d.featLayer) { S.featLayer = d.featLayer; S.featPick = null; }
   else if (d.featPick) { S.featPick = d.featPick; }
   else if (d.ind) { if (S.ind !== d.ind) { S.ind = d.ind; S.subs = null; S.brand = null; S.cmp = '__ind'; S.band = null; S.band3 = false; S.featPick = null; } }
-  else if (d.src) { S.src = d.src; S.band = d.src === 'pf' ? null : S.band; }
+  else if (d.src) { S.src = d.src; if (d.src === 'pf') { S.ind = 'hd'; S.subs = null; S.band = null; } }
   else if (d.mode) S.mode = d.mode;
   else if (d.plat) { const c = ctx(); const cur = new Set(c.src.plats.filter((p, i) => c.pIdx.has(i))); if (cur.has(d.plat) && cur.size > 1) cur.delete(d.plat); else cur.add(d.plat); S.plats = new Set([...(S.plats || []), ...cur].filter(p => cur.has(p) || !c.src.plats.includes(p))); }
   else if (d.sub != null) { const c = ctx(); const cur = new Set(c.subs); const i = +d.sub; if (cur.has(i) && cur.size > 1) cur.delete(i); else cur.add(i); S.subs = cur; }
@@ -1866,7 +1942,8 @@ document.addEventListener('input', e => {
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('tr[data-band], tr[data-open]')) { e.preventDefault(); e.target.click(); } });
 document.addEventListener('change', e => {
   const id = e.target.id;
-  if (id === 'endSel') { S.end = e.target.value; if (S.mode === 'custom' && S.cs > S.end) S.cs = S.end; }
+  if (id === 'indSel') { if (S.ind !== e.target.value) { S.ind = e.target.value; S.subs = null; S.brand = null; S.cmp = '__ind'; S.band = null; S.band3 = false; S.featPick = null; } }
+  else if (id === 'endSel') { S.end = e.target.value; if (S.mode === 'custom' && S.cs > S.end) S.cs = S.end; }
   else if (id === 'csSel') { S.cs = e.target.value; S.mode = 'custom'; }
   else if (id === 'pickSel') { if (!e.target.value) return; const [a, b] = e.target.value.split('|').map(Number), M = ctx().months; S.mode = 'custom'; S.cs = M[a]; S.end = M[b]; }
   else if (id === 'brandSel') S.brand = e.target.value;
@@ -1961,12 +2038,13 @@ function pfDailyBar(c) {
   }
   const range=pfRange(), preset=S.pfPreset||'yesterday', cmpR=pfCmpRange(range), cmpMode=S.pfCmpMode||'yoy';
   const sel=pfSelection(c,range);
-  document.getElementById('dayPresets').innerHTML=[['yesterday','昨日'],['7','近7日'],['14','近14日'],['week','本周'],['month','本月']].map(([key,name])=>`<button type="button" data-pf-preset="${key}" aria-pressed="${preset===key}">${name}</button>`).join('');
+  const ps=document.getElementById('presetSel');
+  if(ps) ps.innerHTML=[['yesterday','昨日'],['7','近7日'],['14','近14日'],['week','本周'],['month','本月'],['custom','自定义']].map(([k,n])=>`<option value="${k}" ${preset===k?'selected':''}>${n}</option>`).join('');
   for(const [id,value] of [['dayStart',range.start],['dayEnd',range.end]]) {
     const input=document.getElementById(id); if(input){ input.value=value; input.max=pfYesterday(); }
   }
-  const cp=document.getElementById('cmpPresets');
-  if(cp) cp.innerHTML=[['yoy','去年同期'],['prev','上个周期']].map(([k,n])=>`<button type="button" data-pf-cmp="${k}" aria-pressed="${cmpMode===k}">${n}</button>`).join('');
+  const cp=document.getElementById('cmpPresetSel');
+  if(cp) cp.innerHTML=[['yoy','去年同期'],['prev','上个周期'],['custom','自定义']].map(([k,n])=>`<option value="${k}" ${cmpMode===k?'selected':''}>${n}</option>`).join('');
   for(const [id,value] of [['cmpStart',cmpR.start],['cmpEnd',cmpR.end]]) {
     const input=document.getElementById(id); if(input){ input.value=value; input.max=pfYesterday(); }
   }
@@ -2229,17 +2307,65 @@ function vPfDaily(c) {
       + `<details class="mod pf-market-detail"><summary>平台逐日明细与导出</summary>${pfDailyTable(c,all,null)}</details>`;
   }
 
-  /* 2. 竞品格局：上方跨平台并列大表（全平台/天猫/抖音）+ 下方左右等高（选中品牌走势 + 关联 TOP20 商品） */
+  /* 2. 竞品格局：上方跨平台并列大表（TOP10 高度）+ 下方图3式三层级全联动工作台（品牌/系列/商品 TOP20 + 实时联动趋势 + 关联商品） */
   if(S.view==='compete') {
     const matrix=pfCrossMatrix(c,range,cmp);
-    const selB=S.pfLinkedBrand!=null?c.ind.brands[S.pfLinkedBrand]:(ranked[0]?c.ind.brands[ranked[0][0]]:null);
-    const selG=S.pfLinkedBrand!=null?(all.byBrand.get(S.pfLinkedBrand)||[0])[0]:0;
-    const prodCard=pfCompactProducts(c,range,selB,null,{title:`${selB||'全行业'} · 关联 TOP20 商品`,sub:'由顶部平台统一筛选',denom:selG||totG});
-    return concl(`<b>${pfPeriodLabel(range)}</b> 对比 <b>${esc(pfCmpLabel(cmp.cmpR))}</b>：下方跨平台总表并列展示全平台 / 天猫 / 抖音 TOP20 排名与市占，点击品牌名直达深挖，点击行联动下方走势与商品。`)
+    const dim=S.pfCpDim||'brand';
+    const filterBrand=S.pfCpFilterBrand!=null?c.ind.brands[S.pfCpFilterBrand]:null;
+    const loaded=pfLoadedProducts(range), eligible=pfTopBrandNames(c,all);
+    // 同步当前右侧趋势锁定目标
+    if(!S.pfTrendTarget) {
+      const defB=filterBrand||(ranked[0]?c.ind.brands[ranked[0][0]]:null);
+      if(defB){ S.pfTrendKind='brand'; S.pfTrendTarget={b:defB,label:defB}; }
+    }
+    const tk=S.pfTrendKind||'brand', tt=S.pfTrendTarget||{};
+    const kindLbl={brand:'品牌走势',series:'系列走势',product:'单品走势'}[tk]||'走势';
+    // 左侧三切一榜单（品牌 / 系列 / 商品）
+    let leftTbl='';
+    if(dim==='brand') {
+      const maxG=ranked[0]?.[1][0]||1;
+      leftTbl=`<div class="tw" style="flex:1"><table><thead><tr><th style="width:30px;text-align:center">#</th><th class="l">品牌</th><th>GMV（退前）</th><th>占比</th><th>较对比</th></tr></thead><tbody>${ranked.slice(0,20).map(([b,v],i)=>{
+        const bn=c.ind.brands[b], g0=(cmp.old.byBrand.get(b)||[0])[0];
+        return `<tr class="click ${isOwnBrand(bn)?'own-row':''} ${tk==='brand'&&tt.b===bn?'sel':''}" data-pf-pick-brand="${b}"><td class="n muted" style="text-align:center">${i+1}</td><td class="l">${brandGoHtml(bn)}</td><td class="n">${pfGmvBar(v[0],maxG)}</td><td class="n">${pct(div(v[0],totG))}</td><td class="n">${delta(yoy(v[0],g0))}</td></tr>`;
+      }).join('')}</tbody></table></div>`;
+    } else if(dim==='series') {
+      if(loaded.loading||loaded.error) leftTbl=`<p class="note">${loaded.error?'系列数据加载失败':'正在加载系列数据…'}</p>`;
+      else {
+        const sr=pfSeriesRank(loaded.chunks,range,c.pIdx,filterBrand?[...new Set([...eligible,filterBrand])]:eligible,filterBrand);
+        const rows=sr.rows.slice(0,20), maxG=rows[0]?.g||1;
+        leftTbl=rows.length?`<div class="tw" style="flex:1"><table><thead><tr><th style="width:30px;text-align:center">#</th><th class="l">具体系列</th><th class="l">品牌</th><th>GMV（退前）</th></tr></thead><tbody>${rows.map((r,i)=>`<tr class="click ${tk==='series'&&tt.key===r.key?'sel':''}" data-pf-pick-series="${encodeURIComponent(r.key)}"><td class="n muted" style="text-align:center">${i+1}</td><td class="l"><b>${esc(r.s)}</b></td><td class="l muted">${esc(r.b)}${isOwnBrand(r.b)?'<span class="own-badge">自有</span>':''}</td><td class="n">${pfGmvBar(r.g,maxG)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="note">当前范围暂无已识别具体系列。</p>';
+      }
+    } else {
+      if(loaded.loading||loaded.error) leftTbl=`<p class="note">${loaded.error?'商品数据加载失败':'正在加载商品数据…'}</p>`;
+      else {
+        const rows=pfMergedProducts(loaded.chunks,range,[...c.pIdx],filterBrand,null).slice(0,20);
+        leftTbl=rows.length?`<div class="tw" style="flex:1"><table><thead><tr><th style="width:30px;text-align:center">#</th><th class="l">商品标题（点击看单品走势）</th><th>GMV（退前）</th></tr></thead><tbody>${rows.map(r=>`<tr class="click ${tk==='product'&&tt.id===r.id&&tt.p===r.pi?'sel':''}" data-pf-pick-prod="${encodeURIComponent(JSON.stringify({p:r.pi,id:r.id,t:r.t,b:r.b,s:r.s}))}"><td class="n muted" style="text-align:center">${r.rank}</td><td class="l"><div class="pf-product-cell">${pfProductThumb(r.pi,r)}<div class="pf-product-name"><span class="pf-product-link" title="${esc(r.t)}">${esc(r.t||r.id)}</span><small>${esc(c.src.plats[r.pi])} · ${esc(r.b)} · ${esc(r.s||'未归类')}</small></div></div></td><td class="n"><b>${money(r.g)}</b></td></tr>`).join('')}</tbody></table></div>`:'<p class="note">当前范围暂无商品榜记录。</p>';
+      }
+    }
+    // 右下关联商品（跟随所选品牌或系列，点击任一商品可切上方单品走势）
+    const linkBrand=tk==='series'?tt.b:(filterBrand||(tk==='brand'?tt.b:null));
+    const linkSeries=tk==='series'?tt.key:null;
+    const subRows=loaded.chunks.length?pfMergedProducts(loaded.chunks,range,[...c.pIdx],linkBrand,linkSeries).slice(0,20):[];
+    const subProdHtml=loaded.loading?'<p class="note">正在加载关联商品…</p>':subRows.length?`<div class="tw" style="flex:1"><table><thead><tr><th style="width:30px;text-align:center">#</th><th class="l">关联 TOP20 商品（点行看单品趋势）</th><th class="l">具体系列</th><th>GMV</th></tr></thead><tbody>${subRows.map(r=>`<tr class="click ${tk==='product'&&tt.id===r.id&&tt.p===r.pi?'sel':''}" data-pf-pick-prod="${encodeURIComponent(JSON.stringify({p:r.pi,id:r.id,t:r.t,b:r.b,s:r.s}))}"><td class="n muted" style="text-align:center">${r.rank}</td><td class="l"><div class="pf-product-cell">${pfProductThumb(r.pi,r)}<div class="pf-product-name"><span class="pf-product-link" title="${esc(r.t)}">${esc(r.t||r.id)}</span><small>${esc(c.src.plats[r.pi])} · ${esc(r.b)}</small></div></div></td><td class="l"><b>${esc(r.s||'未归类')}</b></td><td class="n"><b>${money(r.g)}</b></td></tr>`).join('')}</tbody></table></div>`:'<p class="note">当前筛选条件下暂无关联商品。</p>';
+
+    return concl(`<b>${pfPeriodLabel(range)}</b> 对比 <b>${esc(pfCmpLabel(cmp.cmpR))}</b>：上方跨平台总表默认展示 TOP10 高度，点击品牌名↗直达深挖、点行联动下方；下方支持 <b>品牌 / 系列 / 商品</b> 三层级全联动趋势。`)
       + `<section class="mod">${matrix}</section>`
-      + `<section class="mod"><div class="grid2e">
-        <div class="card"><div class="ct">${esc(selB||'行业')} · 分平台走势<span class="cs">${range.start===range.end&&!monthly?'单日自动展示近 7 日脉冲并高亮当日★':pfPeriodLabel(range)}</span>${pfChartTools()}</div><div class="pf-trend-legend">${[...c.pIdx].map(pi=>`<span><i style="background:${PLAT_COL[c.src.plats[pi]]}"></i>${c.src.plats[pi]}</span>`).join('')}</div><div class="chart" id="pfMainChart"></div></div>
-        ${prodCard}
+      + `<section class="mod"><div class="pf-cockpit">
+        <div class="card pf-compact">
+          <div class="ct"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><span>TOP20 榜单</span>${filterBrand?`<span class="filter-chip">仅看：${esc(filterBrand)}<button type="button" data-pf-clear-filter>✕</button></span>`:''}</div><div class="seg" role="group" aria-label="竞品榜单维度">${[['brand','品牌'],['series','系列'],['product','商品']].map(([k,n])=>`<button type="button" data-pf-cp-dim="${k}" aria-pressed="${dim===k}">${n}</button>`).join('')}</div></div>
+          ${leftTbl}
+        </div>
+        <div class="card pf-compact">
+          <div style="flex:none;padding-bottom:10px;border-bottom:1px dashed var(--line)">
+            <div class="ct"><div style="min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><span class="lvl-badge">${kindLbl}</span>${esc(tt.label||'行业')}</div>${pfChartTools()}</div>
+            <div class="pf-trend-legend">${[...c.pIdx].map(pi=>`<span><i style="background:${PLAT_COL[c.src.plats[pi]]}"></i>${c.src.plats[pi]}</span>`).join('')}</div>
+            <div class="chart" id="pfMainChart"></div>
+          </div>
+          <div style="flex:1;min-height:0;display:flex;flex-direction:column;margin-top:10px">
+            <div class="ct" style="margin-bottom:6px">${esc(linkBrand||'全行业')} · 关联 TOP20 商品<span class="cs">点击任意商品行查看该单品趋势</span></div>
+            ${subProdHtml}
+          </div>
+        </div>
       </div></section>`
       + `<details class="mod pf-market-detail"><summary>平台逐日明细与导出</summary>${pfDailyTable(c,all,null)}</details>`;
   }
@@ -2292,8 +2418,9 @@ function drawPfDaily(c) {
   const range=pfViewRange(c), monthly=!pfDayMode(c);
   if(S.view==='overview') pfDrawSingleChart('pfMainChart',c,'platform',{t:'行业'},range,monthly,225);
   else if(S.view==='compete') {
-    const bName=S.pfLinkedBrand!=null?c.ind.brands[S.pfLinkedBrand]:null;
-    pfDrawSingleChart('pfMainChart',c,bName?'brand':'platform',bName?{b:bName}:{t:'行业'},range,monthly,225);
+    const tk=S.pfTrendKind||'brand', tt=S.pfTrendTarget;
+    if(tt) pfDrawSingleChart('pfMainChart',c,tk,tt,range,monthly,195);
+    else pfDrawSingleChart('pfMainChart',c,'platform',{t:'行业'},range,monthly,195);
   } else if(S.view==='brand') {
     pfDrawSingleChart('pfMainChart',c,'brand',{b:S.brand},range,monthly,200);
   }
@@ -2302,7 +2429,24 @@ function drawPfDaily(c) {
 document.addEventListener('click',e=>{
   const rowBrand=e.target.closest('tr[data-pf-row-brand], .own-pin-foot[data-pf-row-brand]');
   if(rowBrand && !e.target.closest('button')) {
-    S.pfLinkedBrand=+rowBrand.dataset.pfRowBrand; S.pfLinkedSeries=null; render(); return;
+    const bid=+rowBrand.dataset.pfRowBrand, bn=ctx().ind.brands[bid];
+    S.pfLinkedBrand=bid; S.pfCpFilterBrand=S.pfCpFilterBrand===bid?null:bid;
+    S.pfTrendKind='brand'; S.pfTrendTarget={b:bn,label:bn}; render(); return;
+  }
+  const pickB=e.target.closest('tr[data-pf-pick-brand]');
+  if(pickB && !e.target.closest('button')) {
+    const bid=+pickB.dataset.pfPickBrand, bn=ctx().ind.brands[bid];
+    S.pfLinkedBrand=bid; S.pfTrendKind='brand'; S.pfTrendTarget={b:bn,label:bn}; render(); return;
+  }
+  const pickS=e.target.closest('tr[data-pf-pick-series]');
+  if(pickS) {
+    const key=decodeURIComponent(pickS.dataset.pfPickSeries), [b,s]=JSON.parse(key);
+    S.pfTrendKind='series'; S.pfTrendTarget={key,b,s,label:`${b} · ${s}`}; render(); return;
+  }
+  const pickP=e.target.closest('tr[data-pf-pick-prod]');
+  if(pickP) {
+    const obj=JSON.parse(decodeURIComponent(pickP.dataset.pfPickProd));
+    S.pfTrendKind='product'; S.pfTrendTarget={...obj,label:obj.t||obj.id}; render(); return;
   }
   const serRow=e.target.closest('tr[data-pf-series]');
   if(serRow) {
@@ -2311,8 +2455,8 @@ document.addEventListener('click',e=>{
   }
   const button=e.target.closest('button'); if(!button)return; const d=button.dataset;
   if(d.pfGrain) {S.pfGrain=d.pfGrain;if(d.pfGrain==='month'){S.mode='mat';S.end=ctx().src.months.at(-1);}else{S.pfPreset='yesterday';}}
-  else if(d.pfPreset) { S.pfPreset=d.pfPreset; const r=pfRange(); S.pfStart=r.start; S.pfEnd=r.end; }
-  else if(d.pfCmp) { S.pfCmpMode=d.pfCmp; }
+  else if(d.pfCpDim) { S.pfCpDim=d.pfCpDim; }
+  else if(d.pfClearFilter!==undefined) { S.pfCpFilterBrand=null; }
   else if(d.pfPlat) {
     const c=ctx(); S.plats=d.pfPlat==='all'?new Set(c.src.plats):new Set([d.pfPlat==='tm'?c.src.plats[0]:c.src.plats[1]]);
   }
@@ -2325,6 +2469,8 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{
   const id=e.target.id;
+  if(id==='presetSel') { S.pfPreset=e.target.value; if(S.pfPreset!=='custom'){ const r=pfRange(); S.pfStart=r.start; S.pfEnd=r.end; } render(); return; }
+  if(id==='cmpPresetSel') { S.pfCmpMode=e.target.value; render(); return; }
   if(['pfBrandLimit','pfProductLimit'].includes(id)){S[id]=e.target.value==='all'?'all':+e.target.value;render();return;}
   if(id==='pfBrandSel') { S.brand=ctx().ind.brands[+e.target.value];S.pfLinkedBrand=+e.target.value;S.pfLinkedSeries=null;render();return; }
   if(['dayStart','dayEnd'].includes(id)) {

@@ -80,12 +80,13 @@ function pfDailyBar(c) {
   }
   const range=pfRange(), preset=S.pfPreset||'yesterday', cmpR=pfCmpRange(range), cmpMode=S.pfCmpMode||'yoy';
   const sel=pfSelection(c,range);
-  document.getElementById('dayPresets').innerHTML=[['yesterday','昨日'],['7','近7日'],['14','近14日'],['week','本周'],['month','本月']].map(([key,name])=>`<button type="button" data-pf-preset="${key}" aria-pressed="${preset===key}">${name}</button>`).join('');
+  const ps=document.getElementById('presetSel');
+  if(ps) ps.innerHTML=[['yesterday','昨日'],['7','近7日'],['14','近14日'],['week','本周'],['month','本月'],['custom','自定义']].map(([k,n])=>`<option value="${k}" ${preset===k?'selected':''}>${n}</option>`).join('');
   for(const [id,value] of [['dayStart',range.start],['dayEnd',range.end]]) {
     const input=document.getElementById(id); if(input){ input.value=value; input.max=pfYesterday(); }
   }
-  const cp=document.getElementById('cmpPresets');
-  if(cp) cp.innerHTML=[['yoy','去年同期'],['prev','上个周期']].map(([k,n])=>`<button type="button" data-pf-cmp="${k}" aria-pressed="${cmpMode===k}">${n}</button>`).join('');
+  const cp=document.getElementById('cmpPresetSel');
+  if(cp) cp.innerHTML=[['yoy','去年同期'],['prev','上个周期'],['custom','自定义']].map(([k,n])=>`<option value="${k}" ${cmpMode===k?'selected':''}>${n}</option>`).join('');
   for(const [id,value] of [['cmpStart',cmpR.start],['cmpEnd',cmpR.end]]) {
     const input=document.getElementById(id); if(input){ input.value=value; input.max=pfYesterday(); }
   }
@@ -348,17 +349,65 @@ function vPfDaily(c) {
       + `<details class="mod pf-market-detail"><summary>平台逐日明细与导出</summary>${pfDailyTable(c,all,null)}</details>`;
   }
 
-  /* 2. 竞品格局：上方跨平台并列大表（全平台/天猫/抖音）+ 下方左右等高（选中品牌走势 + 关联 TOP20 商品） */
+  /* 2. 竞品格局：上方跨平台并列大表（TOP10 高度）+ 下方图3式三层级全联动工作台（品牌/系列/商品 TOP20 + 实时联动趋势 + 关联商品） */
   if(S.view==='compete') {
     const matrix=pfCrossMatrix(c,range,cmp);
-    const selB=S.pfLinkedBrand!=null?c.ind.brands[S.pfLinkedBrand]:(ranked[0]?c.ind.brands[ranked[0][0]]:null);
-    const selG=S.pfLinkedBrand!=null?(all.byBrand.get(S.pfLinkedBrand)||[0])[0]:0;
-    const prodCard=pfCompactProducts(c,range,selB,null,{title:`${selB||'全行业'} · 关联 TOP20 商品`,sub:'由顶部平台统一筛选',denom:selG||totG});
-    return concl(`<b>${pfPeriodLabel(range)}</b> 对比 <b>${esc(pfCmpLabel(cmp.cmpR))}</b>：下方跨平台总表并列展示全平台 / 天猫 / 抖音 TOP20 排名与市占，点击品牌名直达深挖，点击行联动下方走势与商品。`)
+    const dim=S.pfCpDim||'brand';
+    const filterBrand=S.pfCpFilterBrand!=null?c.ind.brands[S.pfCpFilterBrand]:null;
+    const loaded=pfLoadedProducts(range), eligible=pfTopBrandNames(c,all);
+    // 同步当前右侧趋势锁定目标
+    if(!S.pfTrendTarget) {
+      const defB=filterBrand||(ranked[0]?c.ind.brands[ranked[0][0]]:null);
+      if(defB){ S.pfTrendKind='brand'; S.pfTrendTarget={b:defB,label:defB}; }
+    }
+    const tk=S.pfTrendKind||'brand', tt=S.pfTrendTarget||{};
+    const kindLbl={brand:'品牌走势',series:'系列走势',product:'单品走势'}[tk]||'走势';
+    // 左侧三切一榜单（品牌 / 系列 / 商品）
+    let leftTbl='';
+    if(dim==='brand') {
+      const maxG=ranked[0]?.[1][0]||1;
+      leftTbl=`<div class="tw" style="flex:1"><table><thead><tr><th style="width:30px;text-align:center">#</th><th class="l">品牌</th><th>GMV（退前）</th><th>占比</th><th>较对比</th></tr></thead><tbody>${ranked.slice(0,20).map(([b,v],i)=>{
+        const bn=c.ind.brands[b], g0=(cmp.old.byBrand.get(b)||[0])[0];
+        return `<tr class="click ${isOwnBrand(bn)?'own-row':''} ${tk==='brand'&&tt.b===bn?'sel':''}" data-pf-pick-brand="${b}"><td class="n muted" style="text-align:center">${i+1}</td><td class="l">${brandGoHtml(bn)}</td><td class="n">${pfGmvBar(v[0],maxG)}</td><td class="n">${pct(div(v[0],totG))}</td><td class="n">${delta(yoy(v[0],g0))}</td></tr>`;
+      }).join('')}</tbody></table></div>`;
+    } else if(dim==='series') {
+      if(loaded.loading||loaded.error) leftTbl=`<p class="note">${loaded.error?'系列数据加载失败':'正在加载系列数据…'}</p>`;
+      else {
+        const sr=pfSeriesRank(loaded.chunks,range,c.pIdx,filterBrand?[...new Set([...eligible,filterBrand])]:eligible,filterBrand);
+        const rows=sr.rows.slice(0,20), maxG=rows[0]?.g||1;
+        leftTbl=rows.length?`<div class="tw" style="flex:1"><table><thead><tr><th style="width:30px;text-align:center">#</th><th class="l">具体系列</th><th class="l">品牌</th><th>GMV（退前）</th></tr></thead><tbody>${rows.map((r,i)=>`<tr class="click ${tk==='series'&&tt.key===r.key?'sel':''}" data-pf-pick-series="${encodeURIComponent(r.key)}"><td class="n muted" style="text-align:center">${i+1}</td><td class="l"><b>${esc(r.s)}</b></td><td class="l muted">${esc(r.b)}${isOwnBrand(r.b)?'<span class="own-badge">自有</span>':''}</td><td class="n">${pfGmvBar(r.g,maxG)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="note">当前范围暂无已识别具体系列。</p>';
+      }
+    } else {
+      if(loaded.loading||loaded.error) leftTbl=`<p class="note">${loaded.error?'商品数据加载失败':'正在加载商品数据…'}</p>`;
+      else {
+        const rows=pfMergedProducts(loaded.chunks,range,[...c.pIdx],filterBrand,null).slice(0,20);
+        leftTbl=rows.length?`<div class="tw" style="flex:1"><table><thead><tr><th style="width:30px;text-align:center">#</th><th class="l">商品标题（点击看单品走势）</th><th>GMV（退前）</th></tr></thead><tbody>${rows.map(r=>`<tr class="click ${tk==='product'&&tt.id===r.id&&tt.p===r.pi?'sel':''}" data-pf-pick-prod="${encodeURIComponent(JSON.stringify({p:r.pi,id:r.id,t:r.t,b:r.b,s:r.s}))}"><td class="n muted" style="text-align:center">${r.rank}</td><td class="l"><div class="pf-product-cell">${pfProductThumb(r.pi,r)}<div class="pf-product-name"><span class="pf-product-link" title="${esc(r.t)}">${esc(r.t||r.id)}</span><small>${esc(c.src.plats[r.pi])} · ${esc(r.b)} · ${esc(r.s||'未归类')}</small></div></div></td><td class="n"><b>${money(r.g)}</b></td></tr>`).join('')}</tbody></table></div>`:'<p class="note">当前范围暂无商品榜记录。</p>';
+      }
+    }
+    // 右下关联商品（跟随所选品牌或系列，点击任一商品可切上方单品走势）
+    const linkBrand=tk==='series'?tt.b:(filterBrand||(tk==='brand'?tt.b:null));
+    const linkSeries=tk==='series'?tt.key:null;
+    const subRows=loaded.chunks.length?pfMergedProducts(loaded.chunks,range,[...c.pIdx],linkBrand,linkSeries).slice(0,20):[];
+    const subProdHtml=loaded.loading?'<p class="note">正在加载关联商品…</p>':subRows.length?`<div class="tw" style="flex:1"><table><thead><tr><th style="width:30px;text-align:center">#</th><th class="l">关联 TOP20 商品（点行看单品趋势）</th><th class="l">具体系列</th><th>GMV</th></tr></thead><tbody>${subRows.map(r=>`<tr class="click ${tk==='product'&&tt.id===r.id&&tt.p===r.pi?'sel':''}" data-pf-pick-prod="${encodeURIComponent(JSON.stringify({p:r.pi,id:r.id,t:r.t,b:r.b,s:r.s}))}"><td class="n muted" style="text-align:center">${r.rank}</td><td class="l"><div class="pf-product-cell">${pfProductThumb(r.pi,r)}<div class="pf-product-name"><span class="pf-product-link" title="${esc(r.t)}">${esc(r.t||r.id)}</span><small>${esc(c.src.plats[r.pi])} · ${esc(r.b)}</small></div></div></td><td class="l"><b>${esc(r.s||'未归类')}</b></td><td class="n"><b>${money(r.g)}</b></td></tr>`).join('')}</tbody></table></div>`:'<p class="note">当前筛选条件下暂无关联商品。</p>';
+
+    return concl(`<b>${pfPeriodLabel(range)}</b> 对比 <b>${esc(pfCmpLabel(cmp.cmpR))}</b>：上方跨平台总表默认展示 TOP10 高度，点击品牌名↗直达深挖、点行联动下方；下方支持 <b>品牌 / 系列 / 商品</b> 三层级全联动趋势。`)
       + `<section class="mod">${matrix}</section>`
-      + `<section class="mod"><div class="grid2e">
-        <div class="card"><div class="ct">${esc(selB||'行业')} · 分平台走势<span class="cs">${range.start===range.end&&!monthly?'单日自动展示近 7 日脉冲并高亮当日★':pfPeriodLabel(range)}</span>${pfChartTools()}</div><div class="pf-trend-legend">${[...c.pIdx].map(pi=>`<span><i style="background:${PLAT_COL[c.src.plats[pi]]}"></i>${c.src.plats[pi]}</span>`).join('')}</div><div class="chart" id="pfMainChart"></div></div>
-        ${prodCard}
+      + `<section class="mod"><div class="pf-cockpit">
+        <div class="card pf-compact">
+          <div class="ct"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><span>TOP20 榜单</span>${filterBrand?`<span class="filter-chip">仅看：${esc(filterBrand)}<button type="button" data-pf-clear-filter>✕</button></span>`:''}</div><div class="seg" role="group" aria-label="竞品榜单维度">${[['brand','品牌'],['series','系列'],['product','商品']].map(([k,n])=>`<button type="button" data-pf-cp-dim="${k}" aria-pressed="${dim===k}">${n}</button>`).join('')}</div></div>
+          ${leftTbl}
+        </div>
+        <div class="card pf-compact">
+          <div style="flex:none;padding-bottom:10px;border-bottom:1px dashed var(--line)">
+            <div class="ct"><div style="min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><span class="lvl-badge">${kindLbl}</span>${esc(tt.label||'行业')}</div>${pfChartTools()}</div>
+            <div class="pf-trend-legend">${[...c.pIdx].map(pi=>`<span><i style="background:${PLAT_COL[c.src.plats[pi]]}"></i>${c.src.plats[pi]}</span>`).join('')}</div>
+            <div class="chart" id="pfMainChart"></div>
+          </div>
+          <div style="flex:1;min-height:0;display:flex;flex-direction:column;margin-top:10px">
+            <div class="ct" style="margin-bottom:6px">${esc(linkBrand||'全行业')} · 关联 TOP20 商品<span class="cs">点击任意商品行查看该单品趋势</span></div>
+            ${subProdHtml}
+          </div>
+        </div>
       </div></section>`
       + `<details class="mod pf-market-detail"><summary>平台逐日明细与导出</summary>${pfDailyTable(c,all,null)}</details>`;
   }
@@ -411,8 +460,9 @@ function drawPfDaily(c) {
   const range=pfViewRange(c), monthly=!pfDayMode(c);
   if(S.view==='overview') pfDrawSingleChart('pfMainChart',c,'platform',{t:'行业'},range,monthly,225);
   else if(S.view==='compete') {
-    const bName=S.pfLinkedBrand!=null?c.ind.brands[S.pfLinkedBrand]:null;
-    pfDrawSingleChart('pfMainChart',c,bName?'brand':'platform',bName?{b:bName}:{t:'行业'},range,monthly,225);
+    const tk=S.pfTrendKind||'brand', tt=S.pfTrendTarget;
+    if(tt) pfDrawSingleChart('pfMainChart',c,tk,tt,range,monthly,195);
+    else pfDrawSingleChart('pfMainChart',c,'platform',{t:'行业'},range,monthly,195);
   } else if(S.view==='brand') {
     pfDrawSingleChart('pfMainChart',c,'brand',{b:S.brand},range,monthly,200);
   }
@@ -421,7 +471,24 @@ function drawPfDaily(c) {
 document.addEventListener('click',e=>{
   const rowBrand=e.target.closest('tr[data-pf-row-brand], .own-pin-foot[data-pf-row-brand]');
   if(rowBrand && !e.target.closest('button')) {
-    S.pfLinkedBrand=+rowBrand.dataset.pfRowBrand; S.pfLinkedSeries=null; render(); return;
+    const bid=+rowBrand.dataset.pfRowBrand, bn=ctx().ind.brands[bid];
+    S.pfLinkedBrand=bid; S.pfCpFilterBrand=S.pfCpFilterBrand===bid?null:bid;
+    S.pfTrendKind='brand'; S.pfTrendTarget={b:bn,label:bn}; render(); return;
+  }
+  const pickB=e.target.closest('tr[data-pf-pick-brand]');
+  if(pickB && !e.target.closest('button')) {
+    const bid=+pickB.dataset.pfPickBrand, bn=ctx().ind.brands[bid];
+    S.pfLinkedBrand=bid; S.pfTrendKind='brand'; S.pfTrendTarget={b:bn,label:bn}; render(); return;
+  }
+  const pickS=e.target.closest('tr[data-pf-pick-series]');
+  if(pickS) {
+    const key=decodeURIComponent(pickS.dataset.pfPickSeries), [b,s]=JSON.parse(key);
+    S.pfTrendKind='series'; S.pfTrendTarget={key,b,s,label:`${b} · ${s}`}; render(); return;
+  }
+  const pickP=e.target.closest('tr[data-pf-pick-prod]');
+  if(pickP) {
+    const obj=JSON.parse(decodeURIComponent(pickP.dataset.pfPickProd));
+    S.pfTrendKind='product'; S.pfTrendTarget={...obj,label:obj.t||obj.id}; render(); return;
   }
   const serRow=e.target.closest('tr[data-pf-series]');
   if(serRow) {
@@ -430,8 +497,8 @@ document.addEventListener('click',e=>{
   }
   const button=e.target.closest('button'); if(!button)return; const d=button.dataset;
   if(d.pfGrain) {S.pfGrain=d.pfGrain;if(d.pfGrain==='month'){S.mode='mat';S.end=ctx().src.months.at(-1);}else{S.pfPreset='yesterday';}}
-  else if(d.pfPreset) { S.pfPreset=d.pfPreset; const r=pfRange(); S.pfStart=r.start; S.pfEnd=r.end; }
-  else if(d.pfCmp) { S.pfCmpMode=d.pfCmp; }
+  else if(d.pfCpDim) { S.pfCpDim=d.pfCpDim; }
+  else if(d.pfClearFilter!==undefined) { S.pfCpFilterBrand=null; }
   else if(d.pfPlat) {
     const c=ctx(); S.plats=d.pfPlat==='all'?new Set(c.src.plats):new Set([d.pfPlat==='tm'?c.src.plats[0]:c.src.plats[1]]);
   }
@@ -444,6 +511,8 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{
   const id=e.target.id;
+  if(id==='presetSel') { S.pfPreset=e.target.value; if(S.pfPreset!=='custom'){ const r=pfRange(); S.pfStart=r.start; S.pfEnd=r.end; } render(); return; }
+  if(id==='cmpPresetSel') { S.pfCmpMode=e.target.value; render(); return; }
   if(['pfBrandLimit','pfProductLimit'].includes(id)){S[id]=e.target.value==='all'?'all':+e.target.value;render();return;}
   if(id==='pfBrandSel') { S.brand=ctx().ind.brands[+e.target.value];S.pfLinkedBrand=+e.target.value;S.pfLinkedSeries=null;render();return; }
   if(['dayStart','dayEnd'].includes(id)) {
