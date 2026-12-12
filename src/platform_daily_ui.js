@@ -246,8 +246,26 @@ function pfDrawSingleChart(boxId,c,kind,target,range,monthly,height=225) {
   else lineChart(box,{labels,series:data.series,height,fmt:money,showValues:!!S.pfShowValues});
 }
 
-/* V6.0 双线竞争走势图（Ulike vs 选中竞品，支持榜单份额 / 排名倒序 / GMV） */
-function pfDrawDualCompare(boxId,c,ownId,peerId,range) {
+/* V6.1 多线竞争走势图（Ulike + 最多 4 个竞品同图对比，支持榜单份额 / 排名倒序 / GMV；未进榜留空不补 0.0%） */
+const PF_PEER_COLS=['var(--s1)','var(--s3)','var(--s4)','var(--s7)'];
+function pfGetPeers(fallbackName) {
+  if(!Array.isArray(S.pfPeerBrands)) S.pfPeerBrands=fallbackName?[fallbackName]:[];
+  S.pfPeerBrands=S.pfPeerBrands.filter(n=>n&&!isOwnBrand(n)).slice(0,4);
+  if(!S.pfPeerBrands.length && fallbackName && !isOwnBrand(fallbackName)) S.pfPeerBrands=[fallbackName];
+  return S.pfPeerBrands;
+}
+function pfTogglePeer(name) {
+  if(!name||isOwnBrand(name)) return;
+  const list=pfGetPeers();
+  const idx=list.indexOf(name);
+  if(idx>=0) { if(list.length>1) list.splice(idx,1); }
+  else {
+    if(list.length>=4){ const dropped=list.shift(); toast(`最多同时对比 4 个竞品 + Ulike，已替换 ${dropped}`); }
+    list.push(name);
+  }
+  S.pfPeerBrands=list;
+}
+function pfDrawDualCompare(boxId,c,ownId,peerNames,range) {
   const box=document.getElementById(boxId); if(!box) return;
   const days=pfDates(pfShift(range.end,-13),range.end), source=D.daily.pf, wanted=new Set(days);
   const byDayTot=new Map(), byDayBrands=new Map();
@@ -261,19 +279,25 @@ function pfDrawDualCompare(boxId,c,ownId,peerId,range) {
   }
   const metric=S.pfDualMetric||'share';
   const valOf=(d,bid)=>{
-    const m=byDayBrands.get(d), t=byDayTot.get(d)||0; if(!m||!t||bid==null) return null;
-    const g=m.get(bid); if(g==null) return null;
+    const m=byDayBrands.get(d), t=byDayTot.get(d)||0; if(!m||!t||bid==null||bid<0) return null;
+    const g=m.get(bid); if(!(g>0)) return null; // 未进榜或无记录留空，不补 0.0%
     if(metric==='gmv') return g;
     if(metric==='share') return g/t;
-    const sorted=[...m].sort((a,b)=>b[1]-a[1]);
+    const sorted=[...m].filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);
     const idx=sorted.findIndex(x=>x[0]===bid);
     return idx>=0?idx+1:null;
   };
   const labels=days.map(d=>d.slice(5));
-  const ownVals=days.map(d=>valOf(d,ownId)), peerVals=days.map(d=>valOf(d,peerId));
+  const series=[];
+  peerNames.forEach((nm,idx)=>{
+    const bid=c.ind.brands.indexOf(nm);
+    if(bid>=0) series.push({name:nm,color:PF_PEER_COLS[idx%PF_PEER_COLS.length],bold:false,values:days.map(d=>valOf(d,bid))});
+  });
+  if(ownId!=null&&ownId>=0) series.push({name:'Ulike',color:'var(--own)',bold:true,values:days.map(d=>valOf(d,ownId))});
+
   const w=Math.max(360,box.clientWidth||460), h=295, pad={l:46,r:16,t:18,b:24};
   const iw=w-pad.l-pad.r, ih=h-pad.t-pad.b;
-  const allV=[...ownVals,...peerVals].filter(v=>v!=null);
+  const allV=series.flatMap(s=>s.values).filter(v=>v!=null);
   if(!allV.length){ box.innerHTML='<p class="note">近 14 日暂无可绘制的对比走势。</p>'; return; }
   const ymax=metric==='rank'?Math.max(12,Math.max(...allV)+2):niceMax(Math.max(...allV,metric==='share'?0.02:10000)*1.15);
   const X=i=>pad.l+(days.length===1?iw/2:i/(days.length-1)*iw);
@@ -285,19 +309,26 @@ function pfDrawDualCompare(boxId,c,ownId,peerId,range) {
     svg+=`<line x1="${pad.l}" x2="${w-pad.r}" y1="${y}" y2="${y}" stroke="${k?'var(--grid)':'var(--axis)'}" stroke-dasharray="${k?'3 3':''}"/>`;
     svg+=`<text x="${pad.l-6}" y="${y+4}" text-anchor="end" fill="var(--muted)" font-size="10.5" font-family="var(--mono)">${fmt(v)}</text>`;
   }
-  const drawLn=(arr,col,off)=>{
+  const usedRects=[];
+  series.forEach(s=>{
     let dStr='';
-    arr.forEach((v,i)=>{ if(v!=null) dStr+=(dStr&&arr[i-1]!=null?'L':'M')+`${X(i).toFixed(1)},${Y(v).toFixed(1)} `; });
-    let out=dStr?`<path d="${dStr}" fill="none" stroke="${col}" stroke-width="2.3" stroke-linejoin="round"/>`:'';
-    arr.forEach((v,i)=>{
+    s.values.forEach((v,i)=>{ if(v!=null) dStr+=(dStr&&s.values[i-1]!=null?'L':'M')+`${X(i).toFixed(1)},${Y(v).toFixed(1)} `; });
+    if(dStr) svg+=`<path d="${dStr}" fill="none" stroke="${s.color}" stroke-width="${s.bold?2.8:2}" stroke-linejoin="round"/>`;
+    s.values.forEach((v,i)=>{
       if(v==null) return;
-      out+=`<circle cx="${X(i)}" cy="${Y(v)}" r="3.2" fill="${col}" stroke="var(--surface)" stroke-width="1.4"/>`;
-      if(S.pfShowValues || i===arr.length-1) out+=`<text x="${X(i)}" y="${Y(v)+off}" text-anchor="middle" fill="${col}" font-size="10" font-weight="600" font-family="var(--mono)">${fmt(v)}</text>`;
+      svg+=`<circle cx="${X(i)}" cy="${Y(v)}" r="${s.bold?3.6:3}" fill="${s.color}" stroke="var(--surface)" stroke-width="1.4"/>`;
+      if(S.pfShowValues || i===s.values.length-1){
+        const lb=fmt(v), lw=lb.length*6+6, cx=X(i);
+        for(const dy of (s.bold?[14,-8]:[-8,14])){
+          const cy=Y(v)+dy, rc={l:cx-lw/2,r:cx+lw/2,t:cy-10,b:cy+2};
+          if(cy<12||cy>h-pad.b-2||usedRects.some(a=>rc.l<a.r&&rc.r>a.l&&rc.t<a.b&&rc.b>a.t)) continue;
+          usedRects.push(rc);
+          svg+=`<text x="${cx}" y="${cy}" text-anchor="middle" fill="${s.color}" font-size="10" font-weight="${s.bold?700:600}" font-family="var(--mono)">${lb}</text>`;
+          break;
+        }
+      }
     });
-    return out;
-  };
-  if(peerId!=null) svg+=drawLn(peerVals,'var(--accent)',-8);
-  if(ownId!=null) svg+=drawLn(ownVals,'var(--own)',14);
+  });
   const step=Math.max(1,Math.ceil(labels.length/6));
   labels.forEach((lb,i)=>{ if(i%step===0||i===labels.length-1) svg+=`<text x="${X(i)}" y="${h-5}" text-anchor="middle" fill="var(--muted)" font-size="10.5" font-family="var(--mono)">${lb}</text>`; });
   box.innerHTML=svg+'</svg>';
@@ -441,15 +472,15 @@ function vPfDaily(c) {
       :S.pfGapTab==='star'?st.ranked.filter(x=>PF_STARS.has(x.name)&&!isOwnBrand(x.name)).slice(0,5)
       :st.ranked.filter(x=>benchNames.has(x.name));
 
-    const peerObj=st.ranked.find(x=>x.name===S.pfPeerBrand)||gapList[0]||st.ranked.find(x=>!isOwnBrand(x.name))||null;
-    if(peerObj) S.pfPeerBrand=peerObj.name;
+    const fallbackPeer=(gapList[0]||st.ranked.find(x=>!isOwnBrand(x.name)))?.name||null;
+    const peers=pfGetPeers(fallbackPeer), peerSet=new Set(peers);
 
-    const gapCard=`<div class="card"><div class="ct">标杆差距<span class="cs">标杆 − Ulike · 份额差单位 pp</span><div class="seg" role="group">${[['bench','行业标杆'],['ahead3','前方三名'],['star','关注']].map(([k,n])=>`<button type="button" data-pf-gap-tab="${k}" aria-pressed="${(S.pfGapTab||'bench')===k}">${n}</button>`).join('')}</div></div>
-      <div class="tw" style="max-height:210px"><table><thead><tr><th class="l">品牌（点击对比走势）</th><th>排名</th><th>GMV 差</th><th>份额差</th><th>差距变化</th></tr></thead><tbody>${gapList.map(x=>{
+    const gapCard=`<div class="card"><div class="ct">标杆差距<span class="cs">标杆 − Ulike · 点击可多选对比（最多4个）</span><div class="seg" role="group">${[['bench','行业标杆'],['ahead3','前方三名'],['star','关注']].map(([k,n])=>`<button type="button" data-pf-gap-tab="${k}" aria-pressed="${(S.pfGapTab||'bench')===k}">${n}</button>`).join('')}</div></div>
+      <div class="tw" style="max-height:210px"><table><thead><tr><th class="l">品牌（点击加入/移出对比）</th><th>排名</th><th>GMV 差</th><th>份额差</th><th>差距变化</th></tr></thead><tbody>${gapList.map(x=>{
         const gDiff=x.gAll-own.gAll, shDiff=(div(x.gAll,st.totAll)-div(own.gAll,st.totAll))*100;
         const shDiff0=st.allOk?(div(x.gAll0,st.totAll0)-div(own.gAll0,st.totAll0))*100:null;
         const chg=shDiff0!=null?(shDiff-shDiff0):null;
-        return `<tr class="click ${peerObj&&x.name===peerObj.name?'sel':''}" data-pf-peer="${esc(x.name)}"><td class="l"><b>${esc(x.name)}</b> ›</td><td class="n">${x.rkAll}</td><td class="n">${gDiff>=0?'+':'−'}${money(Math.abs(gDiff))}</td><td class="n">${shDiff>=0?'+':''}${shDiff.toFixed(2)}</td><td class="n">${chg!=null?`<span class="${chg<0?'up':'down'}">${chg<0?'缩小 '+Math.abs(chg).toFixed(2):'扩大 '+chg.toFixed(2)}</span>`:'—'}</td></tr>`;
+        return `<tr class="click ${peerSet.has(x.name)?'sel':''}" data-pf-peer="${esc(x.name)}"><td class="l"><b>${esc(x.name)}</b> ›</td><td class="n">${x.rkAll}</td><td class="n">${gDiff>=0?'+':'−'}${money(Math.abs(gDiff))}</td><td class="n">${shDiff>=0?'+':''}${shDiff.toFixed(2)}</td><td class="n">${chg!=null?`<span class="${chg<0?'up':'down'}">${chg<0?'缩小 '+Math.abs(chg).toFixed(2):'扩大 '+chg.toFixed(2)}</span>`:'—'}</td></tr>`;
       }).join('')}</tbody></table></div></div>`;
 
     // 4 类真实数据驱动的竞品异动
@@ -486,7 +517,7 @@ function vPfDaily(c) {
         ${showRows.map(r=>{
           const inc=st.allOk?(r.gAll-r.gAll0):null, dppV=pfSafeDpp(r.gAll,st.totAll,r.gAll0,st.totAll0,st.allOk), drk=(r.rkAll&&r.rkAll0)?(r.rkAll0-r.rkAll):null;
           const isSt=PF_STARS.has(r.name);
-          return `<tr class="click ${isOwnBrand(r.name)?'own-pin':''} ${peerObj&&r.name===peerObj.name?'sel':''}" data-pf-peer="${esc(r.name)}">
+          return `<tr class="click ${isOwnBrand(r.name)?'own-pin':''} ${peerSet.has(r.name)?'sel':''}" data-pf-peer="${esc(r.name)}">
             <td class="l fix-l"><button type="button" class="star ${isSt?'on':''}" data-pf-star="${esc(r.name)}" title="关注/取消关注">${isSt?'★':'☆'}</button>${esc(r.name)}${isOwnBrand(r.name)?'<span class="own-badge">自有</span>':''}</td>
             <td class="n">${r.rkAll??'—'}</td><td class="n"><b>${money(r.gAll)}</b></td>
             <td class="n ${inc!=null?(inc>=0?'up':'down'):'flat'}">${inc!=null?(inc>=0?'+':'−')+money(Math.abs(inc)):'—'}</td>
@@ -498,9 +529,10 @@ function vPfDaily(c) {
         }).join('')}
       </tbody></table></div></div>`;
 
-    const dualCard=`<div class="card"><div class="ct"><div>竞争走势<span class="cs" style="margin-left:6px">Ulike vs ${esc(peerObj?peerObj.name:'—')}</span></div>
+    const peerLegend=peers.map((nm,i)=>`<span class="filter-chip" style="background:var(--chip);color:var(--fg)"><i style="background:${PF_PEER_COLS[i%PF_PEER_COLS.length]};width:8px;height:8px;border-radius:50%;display:inline-block"></i>${esc(nm)}${peers.length>1?`<button type="button" data-pf-rm-peer="${esc(nm)}" aria-label="移出${esc(nm)}">×</button>`:''}</span>`).join('');
+    const dualCard=`<div class="card"><div class="ct"><div>竞争走势<span class="cs" style="margin-left:6px">Ulike + 最多 4 个竞品（点击左侧品牌多选）</span></div>
       <div style="display:flex;gap:5px;align-items:center"><div class="seg" role="group">${[['share','榜单份额'],['rank','排名'],['gmv','GMV']].map(([k,n])=>`<button type="button" data-pf-dual-metric="${k}" aria-pressed="${(S.pfDualMetric||'share')===k}">${n}</button>`).join('')}</div><button type="button" class="xbtn" data-pf-show-values aria-pressed="${!!S.pfShowValues}">数值</button></div></div>
-      <div class="pf-trend-legend"><span><i style="background:var(--own)"></i>Ulike（自有）</span><span><i style="background:var(--accent)"></i>${esc(peerObj?peerObj.name:'—')}</span><span style="margin-left:auto">${(S.pfDualMetric||'share')==='rank'?'纵轴倒序：越靠上排名越前':'近 14 日日度追踪'}</span></div>
+      <div class="pf-trend-legend" style="align-items:center;gap:6px 10px"><span><i style="background:var(--own)"></i><b>Ulike（自有）</b></span>${peerLegend}<span style="margin-left:auto">${(S.pfDualMetric||'share')==='rank'?'纵轴倒序：越靠上排名越前':'近 14 日日度追踪'}</span></div>
       <div class="chart" id="pfDualChart"></div></div>`;
 
     return hero + `<section class="mod"><div class="grid2e">${gapCard}${anomCard}</div></section>`
@@ -646,8 +678,7 @@ function drawPfDaily(c) {
   const range=pfViewRange(c), monthly=!pfDayMode(c);
   if(S.view==='ulike') {
     const ownId=c.ind.brands.findIndex(n=>isOwnBrand(n));
-    const peerId=S.pfPeerBrand?c.ind.brands.indexOf(S.pfPeerBrand):-1;
-    pfDrawDualCompare('pfDualChart',c,ownId>=0?ownId:null,peerId>=0?peerId:null,range);
+    pfDrawDualCompare('pfDualChart',c,ownId>=0?ownId:null,pfGetPeers(),range);
   } else if(S.view==='overview') {
     pfDrawSingleChart('pfMainChart',c,'platform',{t:'行业'},range,monthly,225);
   } else if(S.view==='compete') {
@@ -664,14 +695,16 @@ document.addEventListener('click',e=>{
   if(starBtn){ e.stopPropagation(); const n=starBtn.dataset.pfStar; PF_STARS.has(n)?PF_STARS.delete(n):PF_STARS.add(n); pfSaveStars(); render(); return; }
   const sortTh=e.target.closest('th[data-pf-sort]');
   if(sortTh){ const k=sortTh.dataset.pfSort; if(S.pfSortKey===k) S.pfSortDir=-(S.pfSortDir||-1); else {S.pfSortKey=k;S.pfSortDir=-1;} render(); return; }
+  const rmPeer=e.target.closest('button[data-pf-rm-peer]');
+  if(rmPeer){ e.stopPropagation(); pfTogglePeer(rmPeer.dataset.pfRmPeer); render(); return; }
   const peerEl=e.target.closest('[data-pf-peer]');
-  if(peerEl && !e.target.closest('button')){ const n=peerEl.dataset.pfPeer; if(!isOwnBrand(n)){ S.pfPeerBrand=n; render(); } return; }
+  if(peerEl && !e.target.closest('button')){ pfTogglePeer(peerEl.dataset.pfPeer); render(); return; }
   const rowBrand=e.target.closest('tr[data-pf-row-brand], .own-pin-foot[data-pf-row-brand]');
   if(rowBrand && !e.target.closest('button')) {
     const bid=+rowBrand.dataset.pfRowBrand, bn=ctx().ind.brands[bid];
     S.pfLinkedBrand=bid; S.pfCpFilterBrand=S.pfCpFilterBrand===bid?null:bid;
     S.pfTrendKind='brand'; S.pfTrendTarget={b:bn,label:bn};
-    if(!isOwnBrand(bn)) S.pfPeerBrand=bn;
+    if(!isOwnBrand(bn)) pfTogglePeer(bn);
     render(); return;
   }
   const pickB=e.target.closest('tr[data-pf-pick-brand]');
