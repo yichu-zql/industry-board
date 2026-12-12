@@ -1,6 +1,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>行业竞品看板</title>
+<title>行业竞品情报看板 V5</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* Layout：极简投研画廊（Swiss Editorial Research）
@@ -9,6 +9,7 @@
   --bg:#F5F7FA; --surface:#FFFFFF; --surface-2:#F8FAFC; --fg:#0F172A; --muted:#475569; --faint:#94A3B8; --line:#E2E8F0; --chip:#EEF2F6;
   --accent:#0F4C81; --accent-soft:#E8F1FA;
   --amber:#B45309; --amber-soft:#FEF3C7;
+  --own:#E11D48; --own-soft:rgba(225,29,72,.07); --own-border:rgba(225,29,72,.52);
   --up:#059669; --down:#DC2626; --warn:#B45309; --warn-soft:#FEF3C7; --ok-soft:#D1FAE5;
   --grid:#E2E8F0; --axis:#CBD5E1; --hover:rgba(15,23,42,.04); --band-ink:#FFFFFF;
   --shadow:0 1px 3px rgba(15,23,42,.05), 0 1px 2px rgba(15,23,42,.03);
@@ -23,6 +24,7 @@
   --bg:#0A0D12; --surface:#12161F; --surface-2:#171C27; --fg:#F1F5F9; --muted:#94A3B8; --faint:#64748B; --line:#232A38; --chip:#1C2230;
   --accent:#60A5FA; --accent-soft:rgba(96,165,250,.15);
   --amber:#F59E0B; --amber-soft:rgba(245,158,11,.15);
+  --own:#FB7185; --own-soft:rgba(251,113,133,.13); --own-border:rgba(251,113,133,.62);
   --up:#34D399; --down:#F87171; --warn:#FBBF24; --warn-soft:rgba(245,158,11,.16); --ok-soft:rgba(52,211,153,.14);
   --grid:#1E2533; --axis:#334155; --hover:rgba(255,255,255,.04); --band-ink:#0A0D12;
   --shadow:0 1px 3px rgba(0,0,0,.35);
@@ -34,6 +36,7 @@
   --bg:#0A0D12; --surface:#12161F; --surface-2:#171C27; --fg:#F1F5F9; --muted:#94A3B8; --faint:#64748B; --line:#232A38; --chip:#1C2230;
   --accent:#60A5FA; --accent-soft:rgba(96,165,250,.15);
   --amber:#F59E0B; --amber-soft:rgba(245,158,11,.15);
+  --own:#FB7185; --own-soft:rgba(251,113,133,.13); --own-border:rgba(251,113,133,.62);
   --up:#34D399; --down:#F87171; --warn:#FBBF24; --warn-soft:rgba(245,158,11,.16); --ok-soft:rgba(52,211,153,.14);
   --grid:#1E2533; --axis:#334155; --hover:rgba(255,255,255,.04); --band-ink:#0A0D12;
   --shadow:0 1px 3px rgba(0,0,0,.35);
@@ -52,7 +55,71 @@ button,select,input{font:inherit;color:inherit}
 .num,td.n{font-family:var(--mono);font-variant-numeric:tabular-nums}
 
 header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding-bottom:14px}
-.brand-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.brand-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.ver-badge{font-family:var(--mono);font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);letter-spacing:.04em}
+.own-badge{display:inline-block;font-size:10px;font-weight:700;padding:0 5px;border-radius:4px;background:var(--own);color:#fff;margin-left:5px;vertical-align:1px}
+:root[data-theme="dark"] .own-badge{color:#0A0D12}
+tbody tr.own-row{background:var(--own-soft);box-shadow:inset 3px 0 0 var(--own),inset 0 1px 0 var(--own-border),inset 0 -1px 0 var(--own-border)}
+tbody tr.own-row td{font-weight:600}
+.own-pin-foot{margin-top:8px;padding:7px 11px;border-radius:8px;background:var(--own-soft);border:1.5px solid var(--own-border);display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px;cursor:pointer}
+.own-pin-foot:hover{border-color:var(--own)}
+.brand-go{border:0;background:transparent;padding:0;color:var(--fg);font-weight:600;cursor:pointer;text-align:left;border-bottom:1px dashed color-mix(in srgb,var(--accent) 55%,transparent);display:inline-flex;align-items:center;gap:3px;transition:color .15s,border-color .15s}
+.brand-go::after{content:"↗";font-size:10.5px;color:var(--accent);opacity:.65;transition:transform .15s,opacity .15s}
+.brand-go:hover{color:var(--accent);border-bottom-color:var(--accent)}
+.brand-go:hover::after{opacity:1;transform:translate(1px,-1px)}
+.btn-own{border:1px solid var(--own-border);background:var(--own-soft);color:var(--own);border-radius:6px;padding:3px 10px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn-own:hover{border-color:var(--own)}
+/* 平台后台 V5：跨平台大表、双时段筛选、紧凑行高与异动雷达 */
+.pf-date-box{display:inline-flex;align-items:center;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:2px 7px;font-size:12px}
+.pf-date-box.cur{border-color:color-mix(in srgb,var(--own) 40%,var(--line))}
+.pf-date-box.cmp{border-color:color-mix(in srgb,var(--amber) 45%,var(--line))}
+.pf-date-box input{border:0;background:transparent;font-family:var(--mono);font-size:11.5px;padding:2px 0;outline:none;color-scheme:light dark;width:106px}
+.pf-warn-pill{font-size:11px;color:var(--amber);background:var(--amber-soft);padding:2px 7px;border-radius:4px;font-weight:600}
+.pf-matrix .tw{max-height:440px}
+.pf-matrix th{padding:5px 7px;font-size:11.5px}
+.pf-matrix tr.grp-head th{top:0;z-index:3;text-align:center;font-weight:700;color:var(--fg);border-left:2px solid var(--surface);padding:6px 8px}
+.pf-matrix tr.grp-head th.g-all{background:color-mix(in srgb,var(--accent) 12%,var(--chip))}
+.pf-matrix tr.grp-head th.g-tm{background:color-mix(in srgb,var(--p0) 12%,var(--chip))}
+.pf-matrix tr.grp-head th.g-dy{background:color-mix(in srgb,var(--p2) 10%,var(--chip))}
+.pf-matrix tr.sub-head th{top:29px;z-index:2}
+.pf-matrix td{padding:4px 7px;height:35px;font-size:12px}
+.pf-matrix td.sep,.pf-matrix th.sep{border-left:2px solid var(--line)}
+.pf-compact td{padding:4px 7px;height:36px;font-size:12px}
+.pf-compact .pf-product-thumb{width:28px;height:28px;flex:0 0 28px;padding:1px;border-radius:4px}
+.pf-compact .pf-product-name{min-width:100px;max-width:280px;line-height:1.35}
+.pf-compact .pf-product-link{-webkit-line-clamp:1}
+.pf-compact .pf-product-cell{gap:6px;min-width:150px}
+.pf-radar{display:flex;flex-direction:column;gap:7px;flex:1}
+.pf-radar-item{display:flex;justify-content:space-between;align-items:center;padding:8px 11px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2)}
+.pf-radar-item.own{background:var(--own-soft);border-color:var(--own-border)}
+.pf-dpill{font-family:var(--mono);font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px}
+.pf-dpill.up{background:var(--ok-soft);color:var(--up)}
+.pf-dpill.down{background:color-mix(in srgb,var(--down) 14%,transparent);color:var(--down)}
+.ratio-bar{height:5px;background:var(--chip);border-radius:3px;overflow:hidden;display:flex;margin-top:auto;padding-top:0}
+.ratio-bar i{display:block;height:100%}
+/* S 形弯曲新品上市时间线 */
+.snake-wrap{position:relative;padding:8px 4px 2px}
+.snake-row{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding:14px 12px;align-items:stretch}
+.snake-row::before{content:"";position:absolute;left:34px;right:34px;top:33px;height:3px;background:linear-gradient(90deg,var(--accent),var(--amber));border-radius:2px;z-index:0;opacity:.65}
+.snake-row.rev{direction:rtl}
+.snake-row.rev>*{direction:ltr}
+.snake-row.has-next-r::after{content:"";position:absolute;right:6px;top:33px;bottom:-33px;width:26px;border:3px solid var(--amber);border-left:0;border-radius:0 22px 22px 0;z-index:0;opacity:.65}
+.snake-row.has-next-l::after{content:"";position:absolute;left:6px;top:33px;bottom:-33px;width:26px;border:3px solid var(--accent);border-right:0;border-radius:22px 0 0 22px;z-index:0;opacity:.65}
+@media(max-width:920px){.snake-row{grid-template-columns:repeat(2,minmax(0,1fr))}.snake-row::before,.snake-row::after{display:none}}
+@media(max-width:560px){.snake-row{grid-template-columns:1fr}}
+.np-node{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center}
+.np-dot{display:inline-flex;align-items:center;background:var(--surface);border:2px solid var(--amber);color:var(--amber);font-family:var(--mono);font-size:11px;font-weight:700;padding:1px 9px;border-radius:999px;margin-bottom:8px;box-shadow:var(--shadow)}
+.np-card{width:100%;flex:1;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;gap:10px;align-items:flex-start;transition:border-color .15s,transform .15s}
+.np-card:hover{border-color:var(--accent);transform:translateY(-1px)}
+.np-img{width:50px;height:50px;border-radius:8px;flex:none;display:grid;place-items:center;background:var(--surface);border:1px solid var(--line);overflow:hidden}
+.np-img img{width:100%;height:100%;object-fit:contain}
+.np-info{min-width:0;flex:1}
+.np-top{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.np-name{font-weight:700;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.np-price{font-family:var(--mono);font-weight:700;font-size:12px;color:var(--own);flex:none}
+.np-desc{font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.np-stats{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:6px;padding-top:5px;border-top:1px dashed var(--line);font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+.np-stats b{color:var(--fg);font-weight:600}
 h1{font-family:var(--display);font-size:27px;line-height:1.2;margin:0;letter-spacing:.03em;text-wrap:balance;font-weight:700}
 .sub{color:var(--muted);font-size:12.5px;margin-top:4px}
 .head-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -165,7 +232,7 @@ section.mod{margin-top:26px}
 .kpi svg{margin-top:auto;padding-top:4px;width:100%;height:28px;display:block}
 .up{color:var(--up)} .down{color:var(--down)} .flat{color:var(--muted)}
 
-.tw{overflow-x:auto;min-width:0;max-height:640px;overflow-y:auto}
+.tw{overflow:auto;min-width:0;max-height:560px;position:relative}
 .pf-rank-grid{display:grid;grid-template-columns:minmax(0,0.44fr) minmax(0,0.56fr);gap:14px;align-items:stretch}
 .pf-rank-grid>div{min-width:0}
 .pf-rank-grid .card{padding:14px;height:100%;display:grid;grid-template-rows:70px 36px 760px minmax(88px,1fr);align-content:start;row-gap:0}
@@ -222,7 +289,8 @@ section.mod{margin-top:26px}
 @media(max-width:850px){.pf-trend-grid{grid-template-columns:minmax(0,1fr)}#pfTrends,#pfRankings{scroll-margin-top:12px}}
 table{border-collapse:collapse;width:100%;font-size:13px}
 th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
-th{font-size:12px;color:var(--muted);font-weight:600;background:var(--chip);position:sticky;top:0;z-index:1}
+th{font-size:12px;color:var(--muted);font-weight:600;background:var(--chip);position:sticky;top:0;z-index:3;box-shadow:inset 0 -1px 0 var(--line)}
+thead tr:nth-child(2) th{top:29px;z-index:2}
 th.g{text-align:center;border-left:2px solid var(--surface)}
 th:first-child,td:first-child{text-align:left}
 td.l,th.l{text-align:left}
@@ -314,6 +382,7 @@ code{font-family:var(--mono);font-size:12px;background:var(--chip);border-radius
     <div>
       <div class="brand-head">
         <h1>行业竞品情报看板</h1>
+        <span class="ver-badge">V5</span>
       </div>
       <div class="sub">吹风机 · 防脱固发 · 控油蓬松 | 久谦按月趋势（退后）· 平台后台每日更新（退前）| 金额单位：元（亿 / 万）</div>
     </div>
@@ -358,8 +427,13 @@ code{font-family:var(--mono);font-size:12px;background:var(--chip);border-radius
     <div class="filters" id="filterBar">
       <div class="f" id="fGrain" hidden><span>日期维度</span><div class="seg" id="grainSeg" role="group" aria-label="日期维度"></div></div>
       <div class="f pf-dates" id="fDates" hidden>
+        <span>选择时段</span>
         <div class="seg" id="dayPresets" role="group" aria-label="日度快捷日期"></div>
-        <div class="pf-date-range"><label for="dayStart">日期</label><input id="dayStart" type="date" min="2023-01-01" aria-label="开始日期"><span>至</span><input id="dayEnd" type="date" min="2023-01-01" aria-label="结束日期"></div>
+        <div class="pf-date-box cur"><input id="dayStart" type="date" min="2023-01-01" aria-label="选择开始日期"><span>~</span><input id="dayEnd" type="date" min="2023-01-01" aria-label="选择结束日期"></div>
+        <span style="margin-left:6px">对比时段</span>
+        <div class="seg" id="cmpPresets" role="group" aria-label="对比时段快捷"></div>
+        <div class="pf-date-box cmp"><input id="cmpStart" type="date" min="2023-01-01" aria-label="对比开始日期"><span>~</span><input id="cmpEnd" type="date" min="2023-01-01" aria-label="对比结束日期"></div>
+        <span id="cmpDayWarn" class="pf-warn-pill" hidden></span>
         <span id="dayError" class="pf-alert" role="alert" hidden></span>
       </div>
       <div class="f" id="fMonthMode"><span>统计时段</span><div class="seg" id="modeSeg" role="group" aria-label="快捷时段"></div></div>
@@ -535,7 +609,9 @@ const BRAND_COL = {'戴森': 1, '徕芬': 2, '追觅': 3, '小米': 4, '飞科':
 const PLAT_COL = {'天猫': 'var(--p0)', '京东': 'var(--p1)', '抖音': 'var(--p2)'};
 const MODES = [['ytd', '年累计'], ['m', '单月'], ['mat', '近 12 个月'], ['years', '历年']];
 const VIEWS = ['overview', 'price', 'compete', 'brand', 'method'];
-const S = {view: 'overview', ind: 'hd', src: 'jq', plats: null, subs: null, end: null, mode: 'ytd', cs: null, band: null, band3: false, lvl: 'brand', brand: null, cmp: '__ind', trendBy: 'plat', gran: 'm', trendVal: 'gmv', cmpChart: 'line', heatVal: 'share', platView: 'year', featLayer: 'func', featPick: null, matrixMode: 'band_brand', matrixLayer: 'bundle', brandSearch: '', brandTopN: 20, filtersCollapsed: false};
+const S = {view: 'overview', ind: 'hd', src: 'jq', plats: null, subs: null, end: null, mode: 'ytd', cs: null, band: null, band3: false, lvl: 'brand', brand: null, cmp: '__ind', trendBy: 'plat', gran: 'm', trendVal: 'gmv', cmpChart: 'line', heatVal: 'share', platView: 'year', featLayer: 'func', featPick: null, matrixMode: 'band_brand', matrixLayer: 'bundle', brandSearch: '', brandTopN: 20, filtersCollapsed: false, npView: 'snake', pfPreset: 'yesterday', pfCmpMode: 'yoy', pfShowValues: true, pfChartType: 'stack'};
+const isOwnBrand = name => String(name || '').trim().toLowerCase() === 'ulike';
+const brandGoHtml = (name, extra = '') => `<button type="button" class="brand-go" data-jump-brand="${esc(name)}" title="点击直达「${esc(name)}」品牌深挖">${esc(name)}</button>${isOwnBrand(name) ? '<span class="own-badge">自有</span>' : ''}${extra}`;
 const EXP = {};
 
 /* ================= 2.5 类目自适应三层卖点与套组特征引擎 ================= */
@@ -641,9 +717,11 @@ function analyzeFeatures(c, P, Q, layer = S.featLayer, brandFilter = null) {
   return {list, totG, totG0, totM};
 }
 function brandNewProducts(c, b, P) {
-  // 按商品首次出现有效销售额月份（≥10万 且 ≥品牌当月1%，避免刷单或旧链误判）归类上市月
+  // 按商品首次出现有效销售额月份（≥10万 且 ≥品牌当月1%，避免刷单或旧链误判）归类上市月；基于久谦退后 GMV
   const bm = new Float64Array(c.months.length);
   for (const it of c.items) { if (it.b === b && itemIn(c, it)) for (let m = 0; m < c.months.length; m++) bm[m] += it.g[m] || 0; }
+  const imgMap = D.pf_products?.images || {};
+  const platMap = {0: '0', 2: '1'};
   const out = [];
   for (const it of c.items) {
     if (it.b !== b || !itemIn(c, it)) continue;
@@ -654,9 +732,14 @@ function brandNewProducts(c, b, P) {
     }
     if (firstM <= 0) continue; // 第 0 月已有销售视为老品
     if (firstM < c.endIdx - 23) continue; // 聚焦近 24 个月上市新品
-    let cumG = 0, cumQ = 0;
-    for (let m = firstM; m <= c.endIdx; m++) { cumG += it.g[m] || 0; cumQ += it.q[m] || 0; }
-    const [curG, curQ] = itemAgg(c, it, P);
+    let cumG = 0, cumQ = 0, g3m = 0, g12m = 0;
+    for (let m = firstM; m <= c.endIdx; m++) {
+      const gv = it.g[m] || 0;
+      cumG += gv; cumQ += it.q[m] || 0;
+      if (m < firstM + 3) g3m += gv;
+      if (m < firstM + 12) g12m += gv;
+    }
+    const [curG] = P ? itemAgg(c, it, P) : [0];
     if (cumG < 300000) continue;
     const f = itemFeats(S.ind, it), R = FEAT_RULES[S.ind] || FEAT_RULES.hd;
     const tags = [
@@ -666,9 +749,56 @@ function brandNewProducts(c, b, P) {
     ].filter(Boolean);
     const asp = div(cumG, cumQ);
     const band = c.hasBand && asp ? c.B.of(bandOf(asp, c.ind.cuts)) : '—';
-    out.push({it, firstM, month: c.months[firstM], cumG, curG, asp, band, tags});
+    const rawId = String(it.id || '').split('|').pop();
+    const imgUrl = (platMap[it.p] != null ? imgMap[platMap[it.p] + '|' + rawId] : null) || null;
+    const cleanTitle = String(it.t || '').replace(/【[^】]*】|\[[^\]]*\]/g, '').replace(new RegExp(bname(c, b), 'gi'), '').trim();
+    const shortName = (it.s && it.s !== '未归类') ? it.s : (cleanTitle.slice(0, 11) || it.id);
+    const shortDesc = tags.slice(0, 2).map(t => t.split('·')[0]).join(' · ') || '常规标准款';
+    out.push({it, firstM, month: c.months[firstM], cumG, g3m, full3m: firstM + 2 <= c.endIdx, g12m, full12m: firstM + 11 <= c.endIdx, curG, asp, band, tags, imgUrl, shortName, shortDesc});
   }
-  return out.sort((a, b) => b.firstM - a.firstM || b.cumG - a.cumG);
+  return out.sort((a, b2) => a.firstM - b2.firstM || b2.cumG - a.cumG);
+}
+function renderNewProductSnake(c, b, P, opts = {}) {
+  const nps = brandNewProducts(c, b, P);
+  const bName = bname(c, b), col = brandCol(c, b);
+  EXP.t_bnp = {
+    name: `${bName}_新品上市时间轴_久谦退后GMV`,
+    header: ['上市月', '产品名称', '完整标题', '平台', '具体系列', '价格带', '件均价', '卖点简介', '上市3月GMV(退后)', '上市12月GMV(退后)', '上市至今累计GMV(退后)'],
+    rows: nps.map(r => [r.month, r.shortName, r.it.t, c.src.plats[r.it.p], r.it.s || '未归类', r.band, r2(r.asp), r.shortDesc, Math.round(r.g3m), Math.round(r.g12m), Math.round(r.cumG)])
+  };
+  const svgIcon = `<svg width="34" height="34" viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect x="7" y="9" width="21" height="11" rx="5.5" fill="${col}" opacity=".85"/><rect x="27" y="11" width="5" height="7" rx="1.5" fill="${col}" opacity=".4"/><rect x="15" y="19" width="6" height="15" rx="3" fill="${col}" opacity=".8"/><circle cx="13" cy="14.5" r="2.2" fill="#fff" opacity=".8"/></svg>`;
+  const viewMode = S.npView || 'snake';
+  const tools = `<div class="seg" role="group" aria-label="新品展示方式">${[['snake', '弯曲时间线'], ['table', '明细表']].map(([k, n]) => `<button type="button" data-set="npView" data-val="${k}" aria-pressed="${viewMode === k}">${n}</button>`).join('')}</div><button class="xbtn" type="button" data-x="t_bnp">导出 Excel</button>`;
+  let body = '';
+  if (!nps.length) {
+    body = `<p class="note">近 24 个月内暂无达到有效放量阈值（单月 ≥10万且 ≥品牌当月1%，累计 ≥30万）的新品记录。</p>`;
+  } else if (viewMode === 'snake') {
+    const showNps = nps.slice(-12);
+    const rows = [];
+    for (let i = 0; i < showNps.length; i += 4) rows.push(showNps.slice(i, i + 4));
+    body = `<div class="snake-wrap">${rows.map((row, rIdx) => {
+      const isRev = rIdx % 2 === 1, hasNext = rIdx < rows.length - 1;
+      const conn = hasNext ? (isRev ? 'has-next-l' : 'has-next-r') : '';
+      return `<div class="snake-row ${isRev ? 'rev' : ''} ${conn}">${row.map(item => `<div class="np-node">
+        <div class="np-dot">${item.month}</div>
+        <div class="np-card" title="${esc(item.it.t)}">
+          <div class="np-img">${item.imgUrl ? `<img src="${esc(item.imgUrl)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : svgIcon}</div>
+          <div class="np-info">
+            <div class="np-top"><span class="np-name">${esc(item.shortName)}</span><span class="np-price">${yuan(item.asp)}</span></div>
+            <div class="np-desc">${esc(item.shortDesc)}</div>
+            <div class="np-stats">
+              <span>3M <b>${money(item.g3m)}</b>${item.full3m ? '' : '*'}</span>
+              <span>12M <b>${item.full12m ? money(item.g12m) : money(item.g12m) + '*'}</b></span>
+              <span>累计 <b>${money(item.cumG)}</b></span>
+            </div>
+          </div>
+        </div>
+      </div>`).join('')}</div>`;
+    }).join('')}</div>`;
+  } else {
+    body = `<div class="tw"><table><thead><tr><th class="l">上市月</th><th class="l">产品名称</th><th class="l">平台</th><th class="l">具体系列</th><th>件均价</th><th class="l">简介</th><th>上市3M</th><th>上市12M</th><th>累计 GMV</th></tr></thead><tbody>${[...nps].reverse().map(r => `<tr><td class="l num">${r.month}</td><td class="l"><span class="nm" title="${esc(r.it.t)}"><b>${esc(r.shortName)}</b></span></td><td class="l">${c.src.plats[r.it.p]}</td><td class="l">${esc(r.it.s || '未归类')}</td><td class="n">${yuan(r.asp)}</td><td class="l muted">${esc(r.shortDesc)}</td><td class="n">${money(r.g3m)}${r.full3m ? '' : '*'}</td><td class="n">${money(r.g12m)}${r.full12m ? '' : '*'}</td><td class="n"><b>${money(r.cumG)}</b></td></tr>`).join('')}</tbody></table></div>`;
+  }
+  return `<div class="card"><div class="ct">${esc(bName)} · 新品上市时间轴（近24个月，共 ${nps.length} 款）<span class="cs">按首次有效销售月排列 · 含上市 3M / 12M / 累计销售</span>${tools}</div>${body}<div class="note"><b>数据来源：久谦（退后 GMV）</b>，基于 2023-01 起全量月度商品序列按首次有效销售月（≥10万且≥品牌当月1%）归类；3M / 12M 为上市起前 3 个月 / 前 12 个月累计退后 GMV，带 * 表示上市尚未满对应月数（按已满月累计，不外推）。${opts.fromPf ? '当前页面其余模块为平台后台退前口径，本新品轴独立取自久谦退后数据，不混用口径。' : ''}</div></div>`;
 }
 
 // 每个行业的品牌固定配色：吹风机按截图里的 9 个品牌；其他行业按全期 GMV 前 8 固定
@@ -891,9 +1021,9 @@ function stackedBars(box, {labels, series, height = 220, fmt = money, tipHead, p
     const x = pad.l + i * bw; let acc = 0;
     series.forEach((s, j) => {
       const v = val(s, i); if (!(v > 0)) return;
-      const y1 = Y(acc + v), y0 = Y(acc), isTop = series.slice(j + 1).every(t => !(val(t, i) > 0));
-      el('rect', {x: x + gap / 2, y: y1, width: bw - gap, height: Math.max(0, y0 - y1 - (acc > 0 ? 1.5 : 0)), fill: s.color, rx: isTop ? Math.min(3, (bw - gap) / 3) : 0}, svg); acc += v;
-      if(showValues&&series.length>1&&bw-gap>55&&y0-y1>20)txt(svg,x+bw/2,(y0+y1)/2+4,fmt(s.values[i]),{'text-anchor':'middle',style:'fill:white;font-size:11px'});
+      const y1 = Y(acc + v), y0 = Y(acc), isTop = series.slice(j + 1).every(t => !(val(t, i) > 0)), segH = Math.max(0, y0 - y1 - (acc > 0 ? 1.5 : 0));
+      el('rect', {x: x + gap / 2, y: y1, width: bw - gap, height: segH, fill: s.color, rx: isTop ? Math.min(3, (bw - gap) / 3) : 0}, svg); acc += v;
+      if(showValues&&bw-gap>=24&&segH>=15)txt(svg,x+bw/2,y1+segH/2+4,fmt(s.values[i]),{'text-anchor':'middle',style:'fill:#ffffff;font-size:10px;font-weight:600;paint-order:stroke;stroke:rgba(15,23,42,.45);stroke-width:2px'});
     });
     if (top && totv[i] > 0 && (bw > 30 || i % every === 0 || i === n - 1)) txt(svg, x + bw / 2, Y(acc) - 5, top(totv[i]), {'text-anchor': 'middle', class: 'lbl', style: 'font-size:11px'});
     if (i % every === 0 || i === n - 1) txt(svg, x + bw / 2, h - 6, lb, {'text-anchor': 'middle'});
@@ -952,7 +1082,7 @@ function lineChart(box, {labels, series, height = 240, fmt = v => pct(v), showVa
   for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 13) ends[i].y = ends[i - 1].y + 13;
   const over = ends.length ? ends[ends.length - 1].y - (pad.t + ih) : 0;
   if (over > 0) { ends.forEach(e => e.y -= over); for (let i = ends.length - 2; i >= 0; i--) if (ends[i + 1].y - ends[i].y < 13) ends[i].y = ends[i + 1].y - 13; }
-  ends.forEach(e => txt(svg, w - pad.r + 8, e.y + 4, e.s.name, {class: 'lbl'}));
+  ends.forEach(e => { const nm = String(e.s.name || ''); txt(svg, w - pad.r + 6, e.y + 4, nm.length > 7 ? nm.slice(0, 6) + '…' : nm, {class: 'lbl', style: 'font-size:11px'}); });
   const cross = el('line', {y1: pad.t, y2: pad.t + ih, stroke: 'var(--axis)', 'stroke-dasharray': '3 3', visibility: 'hidden'}, svg);
   const hit = el('rect', {x: pad.l, y: pad.t, width: iw, height: ih, fill: 'transparent'}, svg);
   hit.addEventListener('pointermove', ev => {
@@ -1171,8 +1301,8 @@ function vOverview(c) {
     <section class="mod"><div class="mh"><h2>销售趋势</h2><div class="ctl" style="margin:0">${trendSeg}</div></div>
       <div class="card"><div class="ct">${S.trendVal === 'share' ? 'GMV 占比' : 'GMV'}<span class="cs">${granTxt}，截至 ${c.months[c.endIdx]}${c.src.partial[c.months[c.endIdx]] ? '（当月未满）' : ''}；最后一个${S.gran === 'q' ? '季度' : S.gran === 'y' ? '年度' : '月'}未满时只算已有月份；鼠标移到柱上看各${S.trendBy === 'sub' && c.ind.subs.length > 1 ? '细分品类' : '平台'}金额和占比</span></div><div id="lg1"></div><div class="chart" id="ch1"></div>
       <div class="ct" style="margin-top:12px">GMV 同比<span class="cs">和上一年相同月份比</span></div><div class="chart" id="ch2"></div></div></section>
-    ${featHtml}
-    <section class="mod"><div class="mh"><h2>结构</h2></div><div class="stack">${platT}${subT}</div></section>`;
+    <section class="mod"><div class="mh"><h2>结构</h2></div><div class="stack">${platT}${subT}</div></section>
+    ${featHtml}`;
 }
 // 时间桶：月 / 季 / 年；未满的最后一个桶只含已有月份
 function buckets(c, gran) {
@@ -1351,13 +1481,13 @@ function compBrand(c) {
     const tools = `<input id="brandSearchInput" class="search-in" type="search" placeholder="搜索品牌…" value="${esc(S.brandSearch || '')}" aria-label="搜索品牌"><div class="seg" role="group" aria-label="品牌数量">${[[10, 'TOP10'], [20, 'TOP20'], [30, 'TOP30']].map(([n, lb]) => `<button type="button" data-set="brandTopN" data-val="${n}" aria-pressed="${topN === n}">${lb}</button>`).join('')}</div>`;
     html = `<section class="mod"><div class="stack">` + tbl('t_brand', `品牌格局（动态 TOP${topN}）`, `${P.label}${Q ? '，对比 ' + Q.label : ''}；按所选时段真实 GMV 排序，点击品牌名直达品牌深挖`, [
       {h: '排名', html: r => r.rk ? `<span class="rk">${r.rk}</span>${rkc(r)}` : '', v: r => r.rk || null},
-      {h: '品牌', l: 1, html: r => r.foot || r.dim ? esc(r.n) + (r.unk ? tip('久谦品牌为「其他 Other」的商品：计入行业合计，不参与排名、Top N 和集中度。') : '') : `<span class="dot" style="background:${brandCol(c, r.b)}"></span><button type="button" class="brand-jump" data-jump-brand="${esc(r.n)}">${esc(r.n)}</button>${r.isNew ? '<span class="tag new">新进TOP20</span>' : ''}`, v: r => r.n},
+      {h: '品牌', l: 1, html: r => r.foot || r.dim ? esc(r.n) + (r.unk ? tip('久谦品牌为「其他 Other」的商品：计入行业合计，不参与排名、Top N 和集中度。') : '') : `<span class="dot" style="background:${brandCol(c, r.b)}"></span>${brandGoHtml(r.n, r.isNew ? '<span class="tag new">新进TOP20</span>' : '')}`, v: r => r.n},
       {h: 'GMV', html: r => money(r.g), v: r => Math.round(r.g)}, {h: '同比', html: r => delta(yoy(r.g, r.g0)), v: r => p2(yoy(r.g, r.g0)), xh: '同比(%)'},
       {h: '市占率', html: r => pct(r.sh), v: r => p2(r.sh), xh: '市占率(%)'}, {h: '份额变化', html: r => r.foot ? '' : delta(r.sh0 == null ? null : r.sh - r.sh0, 'pp'), v: r => r.sh0 == null ? null : p2(r.sh - r.sh0), xh: '份额变化(pp)'},
       {h: '件均价', html: r => yuan(avg(r.g, r.q)), v: r => r2(avg(r.g, r.q))},
       ...(c.hasBand ? [{h: '主力价格带', html: r => r.b != null ? (mainBand(r.b) || '—') : '', v: r => r.b != null ? mainBand(r.b) : ''}] : []),
       {h: '平台构成', html: r => r.b != null ? mix(r.b) : '', v: r => r.b != null ? c.src.plats.map((p, i) => `${p} ${pct((platM.get(r.b + '|' + i) || [0])[0] / (r.g || 1), 0)}`).join(' / ') : ''},
-    ], data, {foot, tools, rowCls: r => r.dim ? 'dim' : '', period: P.label}) + `<div class="card"><div class="ct">月度市占率（动态 TOP9）<span class="cs">近 24 个月；分母为当前筛选下的行业合计${S.cmpChart === 'bar' ? '；柱顶数字为这些品牌的合计市占率' : ''}</span><div class="seg" role="group" aria-label="图形">${[['line', '折线图'], ['bar', '堆积柱状图']].map(([k, n]) => `<button type="button" data-set="cmpChart" data-val="${k}" aria-pressed="${S.cmpChart === k}">${n}</button>`).join('')}</div></div><div id="lg4"></div><div class="chart" id="ch4"></div></div></div></section>`;
+    ], data, {foot, tools, rowCls: r => (r.dim ? 'dim' : '') + (isOwnBrand(r.n) ? ' own-row' : ''), period: P.label}) + `<div class="card"><div class="ct">月度市占率（动态 TOP9）<span class="cs">近 24 个月；分母为当前筛选下的行业合计${S.cmpChart === 'bar' ? '；柱顶数字为这些品牌的合计市占率' : ''}</span><div class="seg" role="group" aria-label="图形">${[['line', '折线图'], ['bar', '堆积柱状图']].map(([k, n]) => `<button type="button" data-set="cmpChart" data-val="${k}" aria-pressed="${S.cmpChart === k}">${n}</button>`).join('')}</div></div><div id="lg4"></div><div class="chart" id="ch4"></div></div></div></section>`;
   } else {
     const per = ps.map(p => ({p, r: brandRank(c, p), q: brandRank(c, p.prev)}));
     html = `<section class="mod"><div class="mh"><h2>历年品牌 Top 10</h2></div><div class="yr">${per.map(x => `<div class="card"><div class="ct">${x.p.label}</div><ol>${x.r.ids.slice(0, 10).map(([b, v], i) => { const r0 = x.q.rank.get(b); const ch = r0 && x.p.prev ? (r0 > i + 1 ? `<span class="rkc up">↑${r0 - i - 1}</span>` : r0 < i + 1 ? `<span class="rkc down">↓${i + 1 - r0}</span>` : '') : (x.p.prev ? '<span class="tag new">新</span>' : ''); return `<li><span class="rk">${i + 1}</span><span class="t"><span class="dot" style="background:${brandCol(c, b)}"></span><button type="button" class="brand-jump" data-jump-brand="${esc(bname(c, b))}">${esc(bname(c, b))}</button>${ch}</span><b>${pct(v[0] / x.r.all[0])}</b></li>`; }).join('')}</ol></div>`).join('')}</div>`;
@@ -1547,17 +1677,7 @@ function vBrand(c) {
       {h: '占比变化', html: r => delta(r.dpp, 'pp'), v: r => p2(r.dpp), xh: '占比变化(pp)'},
       {h: '件均价', html: r => yuan(avg(r.g, r.q)), v: r => r2(avg(r.g, r.q))},
     ], featRows, {period: P.label});
-    const npTbl = tbl('t_bnp', `${bname(c, b)}年度新品上市轴（近24个月）`, `按商品首次出现有效销售额月份（≥10万且≥品牌当月1%）归类上市月 · 共 ${nps.length} 款`, [
-      {h: '上市月', l: 1, html: r => `<span class="tag new" style="margin:0">${r.month}</span>`, v: r => r.month},
-      {h: '商品标题', l: 1, html: r => `<span class="nm" title="${esc(r.it.t)}">${esc(r.it.t)}</span>`, v: r => r.it.t},
-      {h: '平台', l: 1, html: r => c.src.plats[r.it.p], v: r => c.src.plats[r.it.p]},
-      ...(c.hasSeries ? [{h: '系列', l: 1, html: r => esc(r.it.s || '—'), v: r => r.it.s || ''}] : []),
-      {h: '价格带', html: r => esc(r.band), v: r => r.band},
-      {h: '识别卖点 / 套组特征', l: 1, html: r => r.tags.length ? r.tags.map(t => `<span class="feat-tag hl">${esc(t)}</span>`).join('') : '<span class="flat">基础常规款</span>', v: r => r.tags.join(' / ')},
-      {h: '上市至今 GMV', html: r => money(r.cumG), v: r => Math.round(r.cumG)},
-      {h: '本期 GMV', html: r => money(r.curG), v: r => Math.round(r.curG)},
-      {h: '均价', html: r => yuan(r.asp), v: r => r2(r.asp)},
-    ], nps.slice(0, 20), {period: P.label, note: '新品上市月严格基于久谦 2023-01 起全量商品月度序列计算，排除首月已有销售的老品与小额杂链。'});
+    const npTbl = renderNewProductSnake(c, b, P);
     stratHtml = `<section class="mod">
       <div class="mh"><h2>竞品策略推演报告 · ${esc(bname(c, b))}</h2><span class="cs" style="font-size:12px;color:var(--muted)">基于当前筛选时段真实数据自动推演</span></div>
       <div class="strat-grid">
@@ -1759,7 +1879,7 @@ addEventListener('hashchange', route);
 let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { (ctx().srcKey==='pf' && S.view !== 'method' ? drawPfDaily : AFTER[S.view] || (() => {}))(ctx()); if(S.pfZoomKind)pfOpenTrend(S.pfZoomKind); }, 150); });
 const sticky = document.getElementById('sticky');
 new IntersectionObserver(([en]) => sticky.classList.toggle('stuck', en.intersectionRatio < 1), {threshold: [1], rootMargin: '-1px 0px 0px 0px'}).observe(sticky);
-/* 平台日视图：所有指标、图表、品牌和导出共用同一日期及平台筛选。 */
+/* 平台日视图 V5：支持选择时段 vs 对比时段、唯一顶部平台筛选、跨平台并列大表、三页签独立视图、Ulike 自有品牌高亮与 S 形新品时间线。 */
 function pfDayMode(c) { return c.srcKey === 'pf' && D.daily?.pf && S.pfGrain !== 'month'; }
 function pfShift(day, n) { const d = new Date(day + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); }
 function pfYesterday() {
@@ -1768,57 +1888,99 @@ function pfYesterday() {
   return pfShift(`${get('year')}-${get('month')}-${get('day')}`,-1);
 }
 function pfDates(a,b) { const out=[]; for(let d=a;d<=b;d=pfShift(d,1)) out.push(d); return out; }
+function pfLatestDay(c) { return c?.src?.cutoff || pfYesterday(); }
 function pfRange() {
-  const y=pfYesterday(), preset=S.pfPreset || '14';
+  const y=pfYesterday(), preset=S.pfPreset || 'yesterday';
   if(preset==='custom') return {start:S.pfStart || y,end:S.pfEnd || y};
+  if(preset==='week') {
+    const dt=new Date(y+'T00:00:00Z'), wd=(dt.getUTCDay()+6)%7;
+    return {start:pfShift(y,-wd),end:y};
+  }
+  if(preset==='month') return {start:y.slice(0,8)+'01',end:y};
   return {start:pfShift(y,preset==='7'?-6:preset==='14'?-13:preset==='30'?-29:0),end:y};
 }
 function pfPrior(day) {
   const [y,m,d]=day.split('-').map(Number), end=new Date(Date.UTC(y-1,m,0)).getUTCDate();
   return `${y-1}-${String(m).padStart(2,'0')}-${String(Math.min(d,end)).padStart(2,'0')}`;
 }
+function pfCmpRange(range) {
+  const mode=S.pfCmpMode||'yoy';
+  if(mode==='custom'&&S.pfCmpStart&&S.pfCmpEnd) return {start:S.pfCmpStart,end:S.pfCmpEnd};
+  if(mode==='prev') {
+    const n=pfDates(range.start,range.end).length;
+    return {start:pfShift(range.start,-n),end:pfShift(range.start,-1)};
+  }
+  return {start:pfPrior(range.start),end:pfPrior(range.end)};
+}
+function pfCmpLabel(cmpR) {
+  const m=S.pfCmpMode==='prev'?'上个周期':S.pfCmpMode==='custom'?'自定义对比':'去年同期';
+  return `${m} ${pfPeriodLabel(cmpR)}`;
+}
 function pfSelection(c,range=pfRange(),brand=null) {
   const source=D.daily.pf, days=pfDates(range.start,range.end), wanted=new Set(days);
   const coverage=c.src.plats.map((p,pi)=>({p,pi,available:new Set(c.src.coverage[p]?.dates || [])})).filter(x=>c.pIdx.has(x.pi));
-  const sums=new Map(), byBrand=new Map(), byDay=new Map();
+  const sums=new Map(), byBrand=new Map(), byDay=new Map(), byBrandPlat=new Map();
   for(const r of source.cube) {
     const day=source.days[r[0]];
     if(!wanted.has(day)||!c.pIdx.has(r[1])||(brand!==null&&r[3]!==brand)) continue;
     const add=(map,key)=>{const v=map.get(key)||[0,0];v[0]+=r[5];v[1]+=r[6];map.set(key,v);};
-    add(sums,r[1]);add(byBrand,r[3]);add(byDay,`${day}|${r[1]}`);
+    add(sums,r[1]);add(byBrand,r[3]);add(byDay,`${day}|${r[1]}`);add(byBrandPlat,`${r[3]}|${r[1]}`);
   }
   const missing=coverage.map(x=>({...x,missing:days.filter(d=>!x.available.has(d))}));
-  return {range,days,coverage:missing,sums,byBrand,byDay,total:tot(sums),
+  return {range,days,coverage:missing,sums,byBrand,byDay,byBrandPlat,total:tot(sums),
     any:missing.some(x=>x.missing.length<days.length),complete:missing.every(x=>!x.missing.length)};
 }
 function pfComparison(c,sel,brand=null) {
   const prior={start:pfPrior(sel.range.start),end:pfPrior(sel.range.end)};
   const old=pfSelection(c,prior,brand);
-  // 闰日造成天数不等时不比较；任一平台缺日也不推算同比。
   return sel.complete && old.complete && sel.days.length===old.days.length && (brand===null || (sel.byBrand.has(brand)&&old.byBrand.has(brand))) ? old : null;
+}
+function pfActiveCmp(c,sel,brand=null) {
+  const cmpR=pfCmpRange(sel.range), old=pfSelection(c,cmpR,brand);
+  return {cmpR, old, equalDays: sel.days.length===old.days.length, valid: sel.any && old.any};
 }
 function pfPeriodLabel(range) { return range.start===range.end ? range.start : `${range.start} 至 ${range.end}`; }
 function pfCoverageText(sel) { return sel.coverage.map(x=>`${x.p} ${sel.days.length-x.missing.length}/${sel.days.length} 天`).join('；'); }
+
 function pfDailyBar(c) {
-  document.getElementById('dayError').hidden=true;
+  const errEl=document.getElementById('dayError'); if(errEl) errEl.hidden=true;
   const daily=pfDayMode(c), available=c.srcKey==='pf'&&!!D.daily?.pf;
   document.getElementById('fGrain').hidden=!available;
   document.getElementById('grainSeg').innerHTML=[['day','按日'],['month','按月']].map(([key,name])=>`<button type="button" data-pf-grain="${key}" aria-pressed="${daily===(key==='day')}">${name}</button>`).join('');
   document.getElementById('fMonthMode').hidden=daily;
   document.getElementById('fMonths').hidden=daily;
   document.getElementById('fDates').hidden=!daily;
-  if(!daily) {if(available)document.getElementById('modeSeg').innerHTML=[['mat','近12个月'],['m','单月'],['custom','自定义月份']].map(([key,name])=>`<button type="button" data-mode="${key}" aria-pressed="${S.mode===key}">${name}</button>`).join('');return;}
-  const range=pfRange(), preset=S.pfPreset||'14', sel=pfSelection(c), old=pfComparison(c,sel);
-  document.getElementById('dayPresets').innerHTML=[['yesterday','昨日'],['7','近7日'],['14','近14日'],['30','近30日'],['custom','自定义日期']].map(([key,name])=>`<button type="button" data-pf-preset="${key}" aria-pressed="${preset===key}">${name}</button>`).join('');
-  for(const [id,value] of [['dayStart',range.start],['dayEnd',range.end]]) {
-    const input=document.getElementById(id);input.value=value;input.max=pfYesterday();
+  // 平台后台：顶部唯一平台切换（全部 / 仅天猫 / 仅抖音）
+  if(c.srcKey==='pf') {
+    const mode=c.pIdx.size===c.src.plats.length?'all':c.pIdx.has(0)?'tm':'dy';
+    document.getElementById('platChips').innerHTML=`<div class="seg" role="group" aria-label="平台筛选">${[['all','全部'],['tm','仅天猫'],['dy','仅抖音']].map(([k,n])=>`<button type="button" data-pf-plat="${k}" aria-pressed="${mode===k}">${n}</button>`).join('')}</div>`;
   }
-  document.getElementById('range').innerHTML=`<span>数据源 <span class="src">平台后台（退前）</span> · 品牌 × 日</span><span>数据截至 <b>${esc(c.src.cutoff)}</b></span><span>采集 ${esc(c.src.collected_at)} · 北京时间</span><span>当前统计 <b>${pfPeriodLabel(range)}</b></span><span>${pfCoverageText(sel)}${old?' · 同比 '+pfPeriodLabel(old.range):' · 同比不可比（覆盖不足或天数不同）'}</span>`;
+  if(!daily) {
+    if(available) document.getElementById('modeSeg').innerHTML=[['mat','近12个月'],['m','单月'],['custom','自定义月份']].map(([key,name])=>`<button type="button" data-mode="${key}" aria-pressed="${S.mode===key}">${name}</button>`).join('');
+    return;
+  }
+  const range=pfRange(), preset=S.pfPreset||'yesterday', cmpR=pfCmpRange(range), cmpMode=S.pfCmpMode||'yoy';
+  const sel=pfSelection(c,range);
+  document.getElementById('dayPresets').innerHTML=[['yesterday','昨日'],['7','近7日'],['14','近14日'],['week','本周'],['month','本月']].map(([key,name])=>`<button type="button" data-pf-preset="${key}" aria-pressed="${preset===key}">${name}</button>`).join('');
+  for(const [id,value] of [['dayStart',range.start],['dayEnd',range.end]]) {
+    const input=document.getElementById(id); if(input){ input.value=value; input.max=pfYesterday(); }
+  }
+  const cp=document.getElementById('cmpPresets');
+  if(cp) cp.innerHTML=[['yoy','去年同期'],['prev','上个周期']].map(([k,n])=>`<button type="button" data-pf-cmp="${k}" aria-pressed="${cmpMode===k}">${n}</button>`).join('');
+  for(const [id,value] of [['cmpStart',cmpR.start],['cmpEnd',cmpR.end]]) {
+    const input=document.getElementById(id); if(input){ input.value=value; input.max=pfYesterday(); }
+  }
+  const warn=document.getElementById('cmpDayWarn');
+  if(warn) {
+    const d1=pfDates(range.start,range.end).length, d2=pfDates(cmpR.start,cmpR.end).length;
+    warn.hidden=d1===d2; if(d1!==d2) warn.textContent=`天数不等（${d1}天 vs ${d2}天）`;
+  }
+  document.getElementById('range').innerHTML=`<span>数据源 <span class="src">平台后台（退前）</span></span><span>数据截至 <b>${esc(c.src.cutoff)}</b></span><span>选择时段 <b>${pfPeriodLabel(range)}</b></span><span>对比时段 <b>${pfCmpLabel(cmpR)}</b></span><span>${pfCoverageText(sel)}</span>`;
 }
+
 function pfDayRows(c,sel,brand=null) {
   return [...sel.days].reverse().flatMap(day=>sel.coverage.map(x=>{
     const found=x.available.has(day), value=sel.byDay.get(`${day}|${x.pi}`);
-    // 品牌未进榜与来源缺日均不能解释为真实销售额为零。
     return {day,p:x.p,g:found&&value?value[0]:null,q:found&&value&&x.pi===0?value[1]:null,
       state:!found?'来源缺日':!value?'未进榜或无记录':'已采集榜单'};
   }));
@@ -1832,25 +1994,13 @@ function pfDailyTable(c,sel,brand=null) {
     {h:'数据状态',l:1,html:r=>r.state,v:r=>r.state}
   ],rows,{period:pfPeriodLabel(sel.range)+'_'+sel.coverage.map(x=>x.p).join('-')+(brand===null?'':'_'+c.ind.brands[brand]),note:'空白金额表示来源缺日或无榜单记录；不补零。抖音未提供真实销量。'});
 }
-function pfBrandTable(c,sel,old) {
-  const ranked=[...sel.byBrand].filter(([b])=>b!==c.ind.unknown).sort((a,b)=>b[1][0]-a[1][0]);
-  const limit=S.pfBrandLimit||20,visible=limit==='all'?ranked:ranked.slice(0,+limit);
-  const rows=visible.map(([b,v])=>({b,g:v[0],rank:ranked.findIndex(x=>x[0]===b)+1,prev:old?.byBrand.get(b)?.[0]??null}));
-  return tbl('pf_brands','品牌比较',`全部 ${ranked.length} 个品牌 · 展示 ${visible.length} 个`,[
-    {h:'排名',html:r=>r.rank,v:r=>r.rank},
-    {h:'品牌',l:1,html:r=>`<button class="brand-link" type="button" data-pf-brand="${r.b}" aria-pressed="${S.pfLinkedBrand===r.b}" title="查看${esc(c.ind.brands[r.b])}的商品">${esc(c.ind.brands[r.b])}</button>`,v:r=>c.ind.brands[r.b]},
-    {h:'GMV（退前）',html:r=>pfGmvBar(r.g,ranked[0]?.[1][0]),v:r=>Math.round(r.g*100)/100},
-    {h:'金额占比',html:r=>pct(div(r.g,sel.total[0])),v:r=>p2(div(r.g,sel.total[0])),xh:'金额占比(%)'},
-    {h:'同比',html:r=>r.prev===null?'—':delta(yoy(r.g,r.prev)),v:r=>r.prev===null?null:p2(yoy(r.g,r.prev)),xh:'同比(%)'}
-  ],rows,{period:pfPeriodLabel(sel.range)+'_'+sel.coverage.map(x=>x.p).join('-')+'_'+(limit==='all'?'全部':'TOP'+limit),tools:pfLimitControl('pfBrandLimit','品牌展示数量',limit),rowCls:r=>S.pfLinkedBrand===r.b?'sel':'',note:'全部已采集品牌参与排名；点击品牌联动右侧商品，再次点击取消。金额占比分母含天猫榜单外推算金额，非完整行业份额。'});
-}
 function pfGmvBar(value,max){
   const width=max>0?Math.max(0,Math.min(100,value/max*100)):0;
   return `<span class="pf-gmv-bar" title="条长相对当前榜单最高 GMV"><span class="pf-gmv-fill" style="width:${width.toFixed(2)}%" aria-hidden="true"></span><span>${money(value)}</span></span>`;
 }
 function pfProductThumb(pi,row){
   const url=D.pf_products?.images?.[pi+'|'+row.id];
-  return `<button class="pf-product-thumb" type="button" data-pf-product="${encodeURIComponent(pi+'|'+row.id)}" aria-label="查看${esc(row.t||row.id)}趋势">${url?`<img src="${esc(url)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`:'<span>暂无图</span>'}</button>`;
+  return `<button class="pf-product-thumb" type="button" data-pf-product="${encodeURIComponent(pi+'|'+row.id)}" aria-label="查看${esc(row.t||row.id)}趋势">${url?`<img src="${esc(url)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`:'<span>暂无</span>'}</button>`;
 }
 function pfLimitControl(id,label,value) {
   return `<select id="${id}" class="pf-rank-limit" aria-label="${label}">${[[20,'TOP20'],[50,'TOP50'],['all','全部']].map(([v,t])=>`<option value="${v}" ${String(value)===String(v)?'selected':''}>${t}</option>`).join('')}</select>`;
@@ -1861,11 +2011,7 @@ function pfViewRange(c) {
   const end=pfShift(month==='9999-12'?'9999-12-31':new Date(Date.UTC(+month.slice(0,4),+month.slice(5),1)).toISOString().slice(0,10),-1);
   return {start:c.months[p.s]+'-01',end:end<c.src.cutoff?end:c.src.cutoff};
 }
-function pfRankPanels(c,sel=pfSelection(c,pfViewRange(c)),old=pfComparison(c,sel)) {
-  const mode=S.pfAnalysisMode||'brand';
-  const tabs=`<div class="seg" role="group" aria-label="平台分析维度">${[['brand','品牌'],['series','系列'],['product','商品']].map(([key,name])=>`<button type="button" data-pf-analysis="${key}" aria-pressed="${mode===key}">${name}</button>`).join('')}</div>`;
-  return `<section class="mod pf-rank-section" id="pfRankings" aria-label="品牌系列商品排行榜"><div class="mh"><h2>竞品排行榜</h2>${tabs}<button class="xbtn" type="button" data-pf-jump="pfTrends">查看趋势</button></div><p class="pf-rank-period">${pfPeriodLabel(sel.range)} · ${sel.coverage.map(x=>x.p).join(' / ')} · 点击名称联动商品与趋势</p><div class="pf-rank-grid ${mode==='product'?'pf-product-only':''}">${mode==='product'?'':`<div class="pf-brands">${mode==='series'?pfSeriesTable(c,sel):pfBrandTable(c,sel,old)}</div>`}<div id="pfProducts" class="pf-products" aria-live="polite">${pfProductTable(c,sel.range)}</div></div></section>`;
-}
+
 const PF_PRODUCT_CACHE=new Map();
 function pfProductMonths(range) {
   return Object.entries(D.pf_products?.months||{}).filter(([m])=>m>=range.start.slice(0,7)&&m<=range.end.slice(0,7));
@@ -1883,40 +2029,16 @@ function pfProductRank(chunks,range,platform,brand=null,series=null) {
   const ranked=[...sums.values()].sort((a,b)=>b.g-a.g||a.id.localeCompare(b.id)).map((r,i)=>({...r,rank:i+1}));
   return {all:ranked,rows:ranked.filter(r=>(brand===null||r.b===brand)&&(series===null||pfSeriesKey(r.b,r.s)===series))};
 }
-function pfProductTable(c,range) {
-  const available=[...c.pIdx];
-  if(!available.includes(S.pfProductPlatform))S.pfProductPlatform=available[0];
-  const pi=S.pfProductPlatform,name=c.src.plats[pi],brand=S.pfLinkedBrand==null?null:c.ind.brands[S.pfLinkedBrand];
-  const tabs=`<div class="seg" role="group" aria-label="商品榜平台">${c.src.plats.map((p,i)=>`<button type="button" data-pf-product-platform="${i}" aria-pressed="${i===pi}" ${c.pIdx.has(i)?'':'disabled title="该平台未在全局筛选中选中"'}>${p}</button>`).join('')}</div>`;
-  const series=S.pfLinkedSeries?JSON.parse(S.pfLinkedSeries)[1]:null;
-  const selection=`<div class="pf-product-scope">${tabs}<span>${brand===null?'全部品牌':esc(brand)}${series?' / '+esc(series):''}</span>${series?'<button class="xbtn" type="button" data-pf-clear-series>清除系列</button>':''}${brand===null?'':`<button class="xbtn" type="button" data-pf-clear-brand>清除品牌</button>`}</div>`;
-  const shell=body=>`<div class="card"><div class="ct">TOP商品<span class="cs">${esc(name)}</span></div>${selection}${body}</div>`;
-  if(!D.pf_products)return shell('<p class="empty">商品榜数据暂未配置。</p>');
-  const months=pfProductMonths(range),entries=months.map(([,m])=>PF_PRODUCT_CACHE.get(m.path));
-  if(entries.some(x=>x?.error))return shell('<p class="pf-alert">商品数据加载失败，请重试。<button type="button" class="xbtn" data-pf-retry-products>重新加载</button></p>');
-  if(entries.some(x=>!x?.data))return shell('<p class="empty" role="status">正在加载所选时段的商品榜…</p>');
-  const chunks=entries.map(x=>x.data),result=pfProductRank(chunks,range,pi,brand,S.pfLinkedSeries||null);
-  const limit=S.pfProductLimit||20,rows=limit==='all'?result.rows:result.rows.slice(0,+limit);
-  const source=D.pf_products.platforms[name],wanted=pfDates(range.start,range.end),covered=new Set(source?.dates||[]);
-  const n=wanted.filter(d=>covered.has(d)).length,denom=pfSelection({...c,pIdx:new Set([pi])},range);
-  const missingAmounts=new Set(source?.missing_gmv_dates||[]),incomplete=wanted.some(d=>missingAmounts.has(d));
-  const comparable=n===wanted.length&&!incomplete&&denom.complete&&denom.total[0]>0;
-  const controls=pfLimitControl('pfProductLimit','商品展示数量',limit);
-  const info=`${name} · ${result.rows.length} 个商品 · 展示 ${rows.length} 个`;
-  const note=`商品数据截至 ${esc(source?.last_day||'暂无')}；所选时段覆盖 ${n}/${wanted.length} 天${n<wanted.length||incomplete?'，存在缺日或缺失金额，仅累计有效记录，市占暂不计算':''}。排名为所选平台同期已采集商品的整体排名，筛选品牌后不重新编号。商品市占＝商品 GMV ÷ 所选平台同期品牌榜金额${pi===0?'（含榜单外推算）':''}，不是品牌内占比或完整平台市占。`;
-  const table=tbl('pf_products','TOP商品',info,[
-    {h:'排名',html:r=>r.rank,v:r=>r.rank},
-    {h:'商品',l:1,html:r=>`<div class="pf-product-cell">${pfProductThumb(pi,r)}<div class="pf-product-name"><button type="button" class="pf-product-link" data-pf-product="${encodeURIComponent(pi+'|'+r.id)}" aria-pressed="${S.pfSelectedProduct===pi+'|'+r.id}" title="${esc(r.t)}">${esc(r.t||r.id)}</button><small>${esc(r.b)} · ${esc(r.s)} · ${esc(r.id)}</small></div></div>`,v:r=>r.t},
-    {h:'GMV（退前）',html:r=>pfGmvBar(r.g,result.rows[0]?.g),v:r=>Math.round(r.g*100)/100},
-    {h:'商品市占',html:r=>comparable?pct(r.g/denom.total[0]):'—',v:r=>comparable?p2(r.g/denom.total[0]):null,xh:'商品市占(%)'}
-  ],rows,{period:pfPeriodLabel(range)+'_'+name+'_'+(brand||'全部品牌')+'_'+(series||'全部系列')+'_'+(limit==='all'?'全部':'TOP'+limit),tools:controls,note,rowCls:r=>S.pfSelectedProduct===pi+'|'+r.id?'sel':'',
-    rowAttr:r=>`data-product-id="${esc(r.id)}"`});
-  EXP.pf_products.header=['排名','平台','商品ID','品牌','系列','商品','GMV（退前）','商品市占(%)'];
-  EXP.pf_products.rows=rows.map(r=>[r.rank,name,r.id,r.b,r.s,r.t,Math.round(r.g*100)/100,comparable?p2(r.g/denom.total[0]):null]);
-  return table.replace('<div class="tw">',selection+(rows.length?'':`<p class="empty">${n===0?'所选时段暂无商品榜数据':brand===null?'所选平台暂无可排名商品':'所选品牌在该平台和时段暂无商品榜记录'}。</p>`)+ '<div class="tw">');
+function pfMergedProducts(chunks,range,platforms,brand=null,series=null) {
+  const list=[];
+  for(const pi of platforms) {
+    const res=pfProductRank(chunks,range,pi,brand,series);
+    res.rows.forEach(r=>list.push({...r,pi}));
+  }
+  return list.sort((a,b)=>b.g-a.g).map((r,i)=>({...r,rank:i+1}));
 }
 function pfLoadProducts(c) {
-  if(c.srcKey!=='pf'||!document.getElementById('pfProducts')||!D.pf_products)return;
+  if(c.srcKey!=='pf'||!D.pf_products)return;
   const missing=pfProductMonths(pfViewRange(c)).filter(([,m])=>!PF_PRODUCT_CACHE.has(m.path));
   if(!missing.length)return;
   for(const [,m]of missing)PF_PRODUCT_CACHE.set(m.path,{loading:true});
@@ -1927,8 +2049,7 @@ function pfLoadProducts(c) {
     PF_PRODUCT_CACHE.set(m.path,{data});
   }catch(error){PF_PRODUCT_CACHE.set(m.path,{error:String(error)});}}};
   Promise.all(Array.from({length:Math.min(3,queue.length)},worker)).then(()=>{
-    const box=document.getElementById('pfProducts'),active=ctx();
-    if(box&&active.srcKey==='pf')render();
+    const active=ctx(); if(active.srcKey==='pf') render();
   });
 }
 function pfSeriesKey(brand,series){return JSON.stringify([brand,series]);}
@@ -1949,33 +2070,6 @@ function pfSeriesRank(chunks,range,platforms,eligible,brand=null){
   const all=[...sums.values()].sort((a,b)=>b.g-a.g||a.key.localeCompare(b.key)).map((r,i)=>({...r,rank:i+1}));
   return {all,rows:brand===null?all:all.filter(r=>r.b===brand),total,classified};
 }
-function pfSeriesTable(c,sel){
-  const loaded=pfLoadedProducts(sel.range),brand=S.pfLinkedBrand==null?null:c.ind.brands[S.pfLinkedBrand];
-  if(loaded.loading||loaded.error)return `<div class="card"><div class="ct">系列比较<span class="cs">仅当前 TOP20 品牌</span></div><p class="empty">${loaded.error?'系列所需商品数据加载失败，请在右侧重试。':'正在加载系列数据…'}</p></div>`;
-  const eligible=pfTopBrandNames(c,sel),result=pfSeriesRank(loaded.chunks,sel.range,c.pIdx,eligible,brand),limit=S.pfSeriesLimit||20;
-  if(S.pfLinkedSeries&&!result.all.some(r=>r.key===S.pfLinkedSeries))S.pfLinkedSeries=null;
-  const rows=limit==='all'?result.rows:result.rows.slice(0,+limit);
-  return tbl('pf_series','系列比较',`仅 TOP20 品牌 · ${brand?esc(brand)+' · ':''}${result.rows.length} 个已识别系列`,[
-    {h:'排名',html:r=>r.rank,v:r=>r.rank},
-    {h:'系列',l:1,html:r=>`<button class="brand-link" type="button" data-pf-series="${encodeURIComponent(r.key)}" aria-pressed="${S.pfLinkedSeries===r.key}">${esc(r.s)}</button><small class="pf-series-brand">${esc(r.b)}</small>`,v:r=>r.b+' '+r.s},
-    {h:'商品数',html:r=>r.items.size,v:r=>r.items.size},
-    {h:'GMV（退前）',html:r=>pfGmvBar(r.g,result.rows[0]?.g),v:r=>Math.round(r.g*100)/100}
-  ],rows,{tools:pfLimitControl('pfSeriesLimit','系列展示数量',limit)+(brand?'<button type="button" class="xbtn" data-pf-clear-brand>全部TOP20品牌</button>':''),period:pfPeriodLabel(sel.range)+'_'+(brand||'TOP20品牌')+'_'+limit,rowCls:r=>S.pfLinkedSeries===r.key?'sel':'',note:`系列由既有人工清单和词典识别；TOP20品牌商品金额识别覆盖 ${result.total?pct(result.classified/result.total):'—'}。未归类商品不猜测系列，仍计入商品榜。${brand&&!eligible.includes(brand)?'当前选中品牌不在 TOP20，系列不统计。':''}`});
-}
-function pfTrendTargets(c,range,chunks){
-  const sel=pfSelection(c,range),eligible=pfTopBrandNames(c,sel);
-  const b=S.pfLinkedBrand==null?eligible[0]:c.ind.brands[S.pfLinkedBrand];
-  const series=pfSeriesRank(chunks,range,c.pIdx,eligible,b||null);
-  const chosenSeries=series.rows.find(r=>r.key===S.pfLinkedSeries)||series.rows[0]||null;
-  const pi=c.pIdx.has(S.pfProductPlatform)?S.pfProductPlatform:[...c.pIdx][0];
-  const products=pfProductRank(chunks,range,pi,S.pfLinkedBrand==null?null:b,S.pfLinkedSeries||null).rows;
-  let product=products[0]||null;
-  if(S.pfSelectedProduct&&S.pfSelectedProduct.startsWith(pi+'|')){
-    const id=S.pfSelectedProduct.slice(2);
-    product=products.find(r=>r.id===id)||chunks.flatMap(x=>x.items).find(item=>item.p===pi&&item.id===id)||{p:pi,id,t:'商品 '+id,b:'',s:'未归类'};
-  }
-  return {platform:{t:[...c.pIdx].map(i=>c.src.plats[i]).join(' / ')},brand:b?{b}:null,series:chosenSeries,product};
-}
 function pfTrendData(c,kind,target,range,chunks,monthly){
   const days=pfDates(range.start,range.end),labels=[...new Set(days.map(d=>monthly?d.slice(0,7):d))],sums=new Map(),market=new Map();
   const add=(map,k,v)=>map.set(k,(map.get(k)||0)+v),platforms=kind==='product'&&target?[target.p]:[...c.pIdx];
@@ -1988,7 +2082,7 @@ function pfTrendData(c,kind,target,range,chunks,monthly){
   }
   const grouped=new Map(labels.map(lb=>[lb,days.filter(d=>(monthly?d.slice(0,7):d)===lb)]));
   const series=platforms.map(pi=>{
-    const p=c.src.plats[pi],coverage=['brand','platform'].includes(kind)?c.src.coverage[p]:D.pf_products?.platforms[p],known=new Set(coverage?.dates||[]),missing=new Set(coverage?.missing_gmv_dates||[]),marketKnown=new Set(c.src.coverage[p]?.dates||[]);
+    const p=c.src.plats[pi],coverage=['brand','platform'].includes(kind)?c.src.coverage[p]:D.pf_products?.platforms[p],known=new Set(coverage?.dates||[]),missing=new Set(coverage?.missing_gmv_dates||[]);
     return {name:p,color:PLAT_COL[p],values:labels.map(lb=>{
       const key=lb+'|'+pi,g=sums.get(key);if(!target||g===undefined||grouped.get(lb).some(d=>!known.has(d)||missing.has(d)))return null;
       if(S.pfTrendMetric==='share'){
@@ -2001,121 +2095,252 @@ function pfTrendData(c,kind,target,range,chunks,monthly){
   });
   return {labels,series};
 }
-function pfTrends(c){
-  const range=pfViewRange(c),loaded=pfLoadedProducts(range),targets=pfTrendTargets(c,range,loaded.chunks),monthly=!pfDayMode(c);
-  const cards=['platform','brand','series','product'].map(kind=>{
-    const target=targets[kind],name={platform:'平台趋势',brand:'品牌趋势',series:'系列趋势',product:'商品趋势'}[kind];
-    const label=!target?'暂无可用对象':kind==='brand'?target.b:kind==='series'?target.b+' · '+target.s:target.t;
-    const waiting=['series','product'].includes(kind)&&(loaded.loading||loaded.error),data=pfTrendData(c,kind,target,range,loaded.chunks,monthly);
-    const rows=data.labels.flatMap((day,i)=>data.series.map(s=>[day,s.name,s.values[i]===null?null:S.pfTrendMetric==='share'?p2(s.values[i]):Math.round(s.values[i]*100)/100]));
-    const id='pf_trend_'+kind,metric=S.pfTrendMetric==='share'?'市占(%)':'GMV（退前）';
-    EXP[id]={name:name+'_'+label.replace(/[\\/:*?"<>|]/g,'').slice(0,50)+'_'+pfPeriodLabel(range),header:[monthly?'月份':'日期','平台',metric],rows};
-    const tableView=S.pfTrendViews?.[kind]==='table',detail=pfTrendTable(data,monthly);
-    const legend=`<div class="pf-trend-legend">${data.series.map(s=>`<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join('')}</div>`;
-    const controls=`<div class="pf-chart-tools"><button class="xbtn" type="button" data-pf-trend-view="${kind}">${tableView?'切换成图':'切换成表'}</button><button class="xbtn" type="button" data-pf-fullscreen="${kind}" ${waiting?'disabled':''}>全屏</button><button class="xbtn" type="button" data-x="${id}" ${waiting?'disabled':''}>导出</button></div>`;
-    return `<div class="card pf-trend-card" id="pfTrend_${kind}"><div class="ct">${name}${controls}</div><div class="pf-trend-object" title="${esc(label)}">${esc(label)}</div>${waiting?`<p class="empty">${loaded.error?'商品数据加载失败':'正在加载…'}</p>`:!target?`<p class="empty">${kind==='series'?'当前范围暂无已识别系列，仅统计 TOP20 品牌。':'点击榜单名称查看对应趋势。'}</p>`:tableView?detail:`${legend}<div class="chart" id="pfTrendChart_${kind}"></div>`}</div>`;
-  }).join('');
-  const chartType=S.pfTrendMetric==='share'?'line':S.pfChartType||'line';
-  return `<section class="mod" id="pfTrends"><div class="mh"><h2>趋势分析</h2><span class="cs">${pfPeriodLabel(range)} · ${monthly?'按月':'按日'}</span><div class="seg" role="group" aria-label="趋势图类型">${[['line','折线图'],['stack','堆积柱状图']].map(([k,n])=>`<button type="button" data-pf-chart-type="${k}" aria-pressed="${chartType===k}" ${k==='stack'&&S.pfTrendMetric==='share'?'disabled title="市占按平台分别计算，使用折线展示"':''}>${n}</button>`).join('')}</div><div class="seg" role="group" aria-label="趋势指标">${[['gmv','GMV'],['share','市占']].map(([k,n])=>`<button type="button" data-pf-trend-metric="${k}" aria-pressed="${(S.pfTrendMetric||'gmv')===k}">${n}</button>`).join('')}</div><button class="xbtn" type="button" data-pf-show-values aria-pressed="${!!S.pfShowValues}">显示数值</button></div><div class="pf-trend-grid">${cards}</div><p class="note">点击下方名称更新趋势，未选择时展示榜首；缺失记录留空，数值过密时可全屏或切换成表。平台市占以所选平台总额为分母，其余市占以同平台同期品牌榜金额为分母；系列仅统计 TOP20 品牌。</p></section>`;
+
+function pfChartRange(range,monthly) {
+  if(!monthly && range.start===range.end) return {start:pfShift(range.end,-6),end:range.end,isPulse:true};
+  return {...range,isPulse:false};
 }
-function pfTrendTable(data,monthly){
-  return `<div class="tw pf-trend-table"><table><thead><tr><th class="l">${monthly?'月份':'日期'}</th>${data.series.map(s=>`<th>${esc(s.name)} ${S.pfTrendMetric==='share'?'市占':'GMV（退前）'}</th>`).join('')}</tr></thead><tbody>${data.labels.map((day,i)=>`<tr><td class="l">${day}</td>${data.series.map(s=>`<td class="n">${s.values[i]===null?'—':S.pfTrendMetric==='share'?pct(s.values[i]):money(s.values[i])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+function pfChartTools() {
+  const ct=S.pfChartType||'stack';
+  return `<div class="pf-chart-tools"><div class="seg" role="group" aria-label="图形类型">${[['stack','堆积柱'],['line','折线']].map(([k,n])=>`<button type="button" data-pf-chart-type="${k}" aria-pressed="${ct===k}">${n}</button>`).join('')}</div><button class="xbtn" type="button" data-pf-show-values aria-pressed="${!!S.pfShowValues}">显示数值</button></div>`;
 }
-function pfDrawTrend(box,data,monthly,height=210){
-  if(!box)return;
-  const options={labels:data.labels.map(d=>monthly?d:d.slice(5)),series:data.series,height,fmt:S.pfTrendMetric==='share'?pct:money,showValues:!!S.pfShowValues};
-  if(S.pfChartType==='stack'&&S.pfTrendMetric!=='share')stackedBars(box,{...options,share:false,missingAsGap:true,top:S.pfShowValues?money:null});else lineChart(box,options);
-}
-function pfOpenTrend(kind){
-  if(!['platform','brand','series','product'].includes(kind))return;
-  let dialog=document.getElementById('pfTrendDialog');
-  if(!dialog){dialog=document.createElement('dialog');dialog.id='pfTrendDialog';dialog.className='pf-trend-dialog';document.body.append(dialog);dialog.addEventListener('close',()=>{document.body.style.overflow=S.pfBodyOverflow||'';S.pfZoomKind=null;});}
-  const c=ctx(),range=pfViewRange(c),loaded=pfLoadedProducts(range),target=pfTrendTargets(c,range,loaded.chunks)[kind],monthly=!pfDayMode(c),data=pfTrendData(c,kind,target,range,loaded.chunks,monthly);
-  const name={platform:'平台趋势',brand:'品牌趋势',series:'系列趋势',product:'商品趋势'}[kind],label=!target?'暂无可用对象':kind==='brand'?target.b:kind==='series'?target.b+' · '+target.s:target.t;
-  if(S.pfZoomKind!==kind)S.pfZoomView=S.pfTrendViews?.[kind]||'chart';S.pfZoomKind=kind;
-  const table=S.pfZoomView==='table',type=S.pfTrendMetric==='share'?'line':S.pfChartType||'line';
-  dialog.innerHTML=`<div class="pf-zoom-head"><div><h2>${name} · ${esc(label)}</h2><p>${pfPeriodLabel(range)} · ${monthly?'按月':'按日'} · ${S.pfTrendMetric==='share'?'市占':'GMV（退前）'}</p></div><button class="xbtn" type="button" data-pf-zoom-close autofocus>退出全屏</button></div><div class="pf-zoom-controls"><div class="seg" role="group" aria-label="全屏图形类型">${[['line','折线图'],['stack','堆积柱状图']].map(([k,n])=>`<button type="button" data-pf-zoom-type="${k}" aria-pressed="${type===k}" ${k==='stack'&&S.pfTrendMetric==='share'?'disabled':''}>${n}</button>`).join('')}</div><button class="xbtn" type="button" data-pf-zoom-values aria-pressed="${!!S.pfShowValues}">显示数值</button><button class="xbtn" type="button" data-pf-zoom-view>${table?'切换成图':'切换成表'}</button><button class="xbtn" type="button" data-x="pf_trend_${kind}">导出</button></div><div class="pf-trend-legend">${data.series.map(s=>`<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join('')}</div><div class="pf-zoom-content">${table?pfTrendTable(data,monthly):'<div id="pfZoomChart" class="chart"></div>'}</div>`;
-  if(!dialog.open){S.pfBodyOverflow=document.body.style.overflow;document.body.style.overflow='hidden';dialog.showModal();}
-  if(!table)requestAnimationFrame(()=>{const box=document.getElementById('pfZoomChart');pfDrawTrend(box,data,monthly,Math.max(280,dialog.querySelector('.pf-zoom-content').clientHeight-10));box?.querySelector('svg')?.setAttribute('aria-label',name+' · '+label);});
-}
-function drawPfTrends(c){
-  const range=pfViewRange(c),chunks=pfLoadedProducts(range).chunks,targets=pfTrendTargets(c,range,chunks),monthly=!pfDayMode(c);
-  for(const kind of ['platform','brand','series','product']){
-    const box=document.getElementById('pfTrendChart_'+kind);if(!box)continue;
-    const data=pfTrendData(c,kind,targets[kind],range,chunks,monthly);
-    pfDrawTrend(box,data,monthly);
-    box.querySelector('svg')?.setAttribute('aria-label',({platform:'平台',brand:'品牌',series:'系列',product:'商品'}[kind])+'所选时段趋势');
+function pfDrawSingleChart(boxId,c,kind,target,range,monthly,height=225) {
+  const box=document.getElementById(boxId); if(!box) return;
+  const cr=pfChartRange(range,monthly), chunks=pfLoadedProducts(cr).chunks;
+  const data=pfTrendData(c,kind,target,cr,chunks,monthly);
+  const labels=data.labels.map((d,i)=>monthly?d:(d.slice(5)+(cr.isPulse&&i===data.labels.length-1?'★':'')));
+  const ct=S.pfChartType||'stack';
+  if(ct==='stack' || cr.isPulse) {
+    stackedBars(box,{labels,series:data.series,height,fmt:money,share:true,missingAsGap:false,showValues:!!S.pfShowValues,top:S.pfShowValues?money:null,tipHead:i=>data.labels[i]});
+  } else {
+    lineChart(box,{labels,series:data.series,height,fmt:money,showValues:!!S.pfShowValues});
   }
 }
+
+/* 跨平台排名市占总表（全平台 / 天猫 / 抖音，默认 TOP20，Ulike 整行高亮 + 榜外置底） */
+function pfCrossMatrix(c,range,cmp) {
+  const allCtx={...c,pIdx:new Set([0,1])}, curAll=pfSelection(allCtx,range), oldAll=pfSelection(allCtx,cmp.cmpR);
+  const showAll=c.pIdx.size===2, showTm=c.pIdx.has(0), showDy=c.pIdx.has(1);
+  const brandsAll=[...curAll.byBrand].filter(([b])=>b!==c.ind.unknown).map(([b,v])=>{
+    const gAll=v[0], tm=(curAll.byBrandPlat.get(b+'|0')||[0])[0], dy=(curAll.byBrandPlat.get(b+'|1')||[0])[0];
+    const gAll0=(oldAll.byBrand.get(b)||[0])[0], tm0=(oldAll.byBrandPlat.get(b+'|0')||[0])[0], dy0=(oldAll.byBrandPlat.get(b+'|1')||[0])[0];
+    const gActive=showAll?gAll:showTm?tm:dy;
+    return {b,name:c.ind.brands[b],gAll,tm,dy,gAll0,tm0,dy0,gActive};
+  });
+  const byAll=[...brandsAll].sort((a,b)=>b.gAll-a.gAll), byTm=[...brandsAll].sort((a,b)=>b.tm-a.tm), byDy=[...brandsAll].sort((a,b)=>b.dy-a.dy);
+  brandsAll.forEach(x=>{x.rkAll=byAll.indexOf(x)+1;x.rkTm=x.tm>0?byTm.indexOf(x)+1:null;x.rkDy=x.dy>0?byDy.indexOf(x)+1:null;});
+  const ranked=[...brandsAll].sort((a,b)=>b.gActive-a.gActive);
+  const limit=S.pfBrandLimit||20, visible=limit==='all'?ranked:ranked.slice(0,+limit);
+  const totAll=curAll.total[0], totTm=(curAll.sums.get(0)||[0])[0], totDy=(curAll.sums.get(1)||[0])[0];
+  const totAll0=oldAll.total[0], totTm0=(oldAll.sums.get(0)||[0])[0], totDy0=(oldAll.sums.get(1)||[0])[0];
+  const own=ranked.find(x=>isOwnBrand(x.name)), ownIn=visible.some(x=>isOwnBrand(x.name));
+  const selId=S.pfLinkedBrand!=null?S.pfLinkedBrand:(ranked[0]?.b??null);
+  S.pfLinkedBrand=selId;
+
+  const grpHead=`<tr class="grp-head"><th rowspan="2" class="l" style="min-width:130px;z-index:4">品牌（点名深挖 / 点行联动）</th>
+    ${showAll?'<th colspan="5" class="g-all">全平台（天猫 + 抖音）</th>':''}
+    ${showTm?'<th colspan="4" class="g-tm">天猫</th>':''}
+    ${showDy?'<th colspan="4" class="g-dy">抖音</th>':''}</tr>
+    <tr class="sub-head">
+    ${showAll?'<th class="sep">排名</th><th>市占率</th><th>份额变动</th><th>GMV（退前）</th><th>较对比</th>':''}
+    ${showTm?'<th class="sep">排名</th><th>市占率</th><th>GMV（退前）</th><th>较对比</th>':''}
+    ${showDy?'<th class="sep">排名</th><th>市占率</th><th>GMV（退前）</th><th>较对比</th>':''}</tr>`;
+
+  const totRow=`<tr class="total"><td class="l">行业 Total</td>
+    ${showAll?`<td class="n sep">0</td><td class="n">100.0%</td><td class="n">—</td><td class="n">${money(totAll)}</td><td class="n">${delta(yoy(totAll,totAll0))}</td>`:''}
+    ${showTm?`<td class="n sep">0</td><td class="n">100.0%</td><td class="n">${money(totTm)}</td><td class="n">${delta(yoy(totTm,totTm0))}</td>`:''}
+    ${showDy?`<td class="n sep">0</td><td class="n">100.0%</td><td class="n">${money(totDy)}</td><td class="n">${delta(yoy(totDy,totDy0))}</td>`:''}</tr>`;
+
+  const rowHtml=r=>`<tr class="click ${isOwnBrand(r.name)?'own-row':''} ${r.b===selId?'sel':''}" data-pf-row-brand="${r.b}">
+    <td class="l">${brandGoHtml(r.name)}</td>
+    ${showAll?`<td class="n sep">${r.rkAll}</td><td class="n">${pct(div(r.gAll,totAll))}</td><td class="n">${delta(dpp(div(r.gAll,totAll),div(r.gAll0,totAll0)),'pp')}</td><td class="n"><b>${money(r.gAll)}</b></td><td class="n">${delta(yoy(r.gAll,r.gAll0))}</td>`:''}
+    ${showTm?`<td class="n sep">${r.rkTm??'—'}</td><td class="n">${pct(div(r.tm,totTm))}</td><td class="n">${money(r.tm)}</td><td class="n">${r.tm>0?delta(yoy(r.tm,r.tm0)):'—'}</td>`:''}
+    ${showDy?`<td class="n sep">${r.rkDy??'—'}</td><td class="n">${pct(div(r.dy,totDy))}</td><td class="n">${money(r.dy)}</td><td class="n">${r.dy>0?delta(yoy(r.dy,r.dy0)):'—'}</td>`:''}</tr>`;
+
+  EXP.pf_matrix={
+    name:`吹风机_跨平台排名市占_${pfPeriodLabel(range)}`,
+    header:['品牌','全平台排名','全平台市占(%)','全平台GMV(退前)','全平台较对比(%)','天猫排名','天猫市占(%)','天猫GMV(退前)','天猫较对比(%)','抖音排名','抖音市占(%)','抖音GMV(退前)','抖音较对比(%)'],
+    rows:visible.map(r=>[r.name,r.rkAll,p2(div(r.gAll,totAll)),Math.round(r.gAll),p2(yoy(r.gAll,r.gAll0)),r.rkTm,p2(div(r.tm,totTm)),Math.round(r.tm),p2(yoy(r.tm,r.tm0)),r.rkDy,p2(div(r.dy,totDy)),Math.round(r.dy),p2(yoy(r.dy,r.dy0))])
+  };
+  const ownPin=(own&&!ownIn)?`<div class="own-pin-foot" data-pf-row-brand="${own.b}"><div><b>第 ${own.rkAll} 名 · Ulike</b><span class="own-badge">自有 · 榜外置底</span> <span class="note" style="margin:0 0 0 6px">全平台 ${money(own.gAll)} · 天猫#${own.rkTm??'—'} · 抖音#${own.rkDy??'—'}</span></div><div class="num">${delta(yoy(own.gAll,own.gAll0))}</div></div>`:'';
+  return `<div class="card pf-matrix"><div class="ct">跨平台排名市占总表（默认 TOP20 · 较对比：${esc(pfCmpLabel(cmp.cmpR))}）<span class="cs">点击品牌名直接跳转品牌深挖；点击行空白处联动下方走势与商品</span>${pfLimitControl('pfBrandLimit','品牌数量',limit)}<button class="xbtn" type="button" data-x="pf_matrix">导出 Excel</button></div><div class="tw"><table><thead>${grpHead}</thead><tbody>${totRow}${visible.map(rowHtml).join('')}</tbody></table></div>${ownPin}</div>`;
+}
+
+/* 紧凑 TOP20 商品表（去除重复平台选择器、单品牌内不标红吓人） */
+function pfCompactProducts(c,range,brandName,seriesKey=null,opts={}) {
+  const loaded=pfLoadedProducts(range);
+  const shell=body=>`<div class="card pf-compact"><div class="ct">${esc(opts.title||`${brandName||'全行业'} · TOP20 商品`)}<span class="cs">${opts.sub||'跟随顶部平台筛选'}</span>${opts.tools||''}</div>${body}</div>`;
+  if(!D.pf_products) return shell('<p class="note">商品榜数据暂未配置。</p>');
+  if(loaded.error) return shell('<p class="pf-alert">商品数据加载失败。<button type="button" class="xbtn" data-pf-retry-products>重试</button></p>');
+  if(loaded.loading) return shell('<p class="note">正在加载商品数据…</p>');
+  const allRows=pfMergedProducts(loaded.chunks,range,[...c.pIdx],brandName,seriesKey);
+  const limit=S.pfProductLimit||20, rows=limit==='all'?allRows:allRows.slice(0,+limit);
+  const denom=opts.denom||allRows.reduce((s,r)=>s+r.g,0)||1;
+  EXP.pf_products={
+    name:`TOP商品_${brandName||'全行业'}_${pfPeriodLabel(range)}`,
+    header:['排名','平台','品牌','具体系列','商品标题','GMV（退前）','占比(%)'],
+    rows:rows.map(r=>[r.rank,c.src.plats[r.pi],r.b,r.s,r.t,Math.round(r.g),p2(div(r.g,denom))])
+  };
+  const body=rows.length?`<div class="tw" style="max-height:${opts.maxH||370}px"><table><thead><tr><th style="width:32px;text-align:center">#</th><th class="l">商品标题</th><th class="l">具体系列</th><th>GMV（退前）</th><th>占比</th></tr></thead><tbody>${rows.map(r=>`<tr>
+    <td class="n muted" style="text-align:center">${r.rank}</td>
+    <td class="l"><div class="pf-product-cell">${pfProductThumb(r.pi,r)}<div class="pf-product-name"><span class="pf-product-link" title="${esc(r.t)}">${esc(r.t||r.id)}</span><small>${esc(c.src.plats[r.pi])} · ${esc(r.b)}</small></div></div></td>
+    <td class="l"><b>${esc(r.s||'未归类')}</b></td>
+    <td class="n"><b>${money(r.g)}</b></td>
+    <td class="n">${pct(div(r.g,denom))}</td>
+  </tr>`).join('')}</tbody></table></div>`:'<p class="note">当前筛选条件下暂无商品榜记录。</p>';
+  return `<div class="card pf-compact"><div class="ct">${esc(opts.title||`${brandName||'全行业'} · TOP20 商品`)}<span class="cs">共 ${allRows.length} 个商品 · ${opts.sub||'由顶部平台统一筛选'}</span>${opts.tools||''}${pfLimitControl('pfProductLimit','商品数量',limit)}<button class="xbtn" type="button" data-x="pf_products">导出</button></div>${body}</div>`;
+}
+
+/* 三页签独立视图：行业大盘 / 竞品格局 / 品牌深挖 */
 function vPfDaily(c) {
-  const range=pfViewRange(c),all=pfSelection(c,range), ranked=[...all.byBrand].filter(([b])=>b!==c.ind.unknown).sort((a,b)=>b[1][0]-a[1][0]);
-  if(S.pfLinkedSeries&&!pfTopBrandNames(c,all).includes(JSON.parse(S.pfLinkedSeries)[0]))S.pfLinkedSeries=null;
-  let brand=null, heading='';
   if(S.view==='price') return naCard('平台后台没有价格带数据','日度来源为品牌榜单，价格带分析请切换久谦。');
-  if(S.view==='brand') {
-    const options=ranked.map(([b])=>b);
-    let id=c.ind.brands.indexOf(S.brand);
-    if(id<0) id=options[0]??null;
-    if(id!==null&&!options.includes(id))options.unshift(id);
-    brand=id; if(id!==null) {S.brand=c.ind.brands[id];S.pfLinkedBrand=id;}
-    heading=`<div class="focus" style="--fc:var(--amber)"><div><span class="lab">平台后台 · 查看品牌</span><select id="pfBrandSel" aria-label="日度品牌">${options.slice(0,60).map((b,idx)=>`<option value="${b}" ${b===brand?'selected':''}>${idx<20?`TOP${idx+1} · `:''}${esc(c.ind.brands[b])}</option>`).join('')}</select></div><span class="hint"><a href="#compete" class="brand-link" style="margin-right:12px">返回品牌比较</a><button type="button" class="xbtn" data-src="jq">切久谦看策略与新品轴</button></span></div>`;
+  const range=pfViewRange(c), all=pfSelection(c,range), cmp=pfActiveCmp(c,all), monthly=!pfDayMode(c);
+  if(!all.any) return `<div class="empty"><h3>所选日期暂无平台数据</h3><p>${pfPeriodLabel(range)}；当前已更新至 ${esc(c.src.cutoff)}，可调整日期继续查看。</p></div>`;
+  const ranked=[...all.byBrand].filter(([b])=>b!==c.ind.unknown).sort((a,b)=>b[1][0]-a[1][0]);
+  const ownId=c.ind.brands.findIndex(n=>isOwnBrand(n));
+  const ownRk=ownId>=0?ranked.findIndex(([b])=>b===ownId)+1:0, ownG=ownId>=0?(all.byBrand.get(ownId)||[0])[0]:0, ownG0=ownId>=0?(cmp.old.byBrand.get(ownId)||[0])[0]:0;
+  const tmG=(all.sums.get(0)||[0])[0], dyG=(all.sums.get(1)||[0])[0], totG=all.total[0]||1;
+  const tmG0=(cmp.old.sums.get(0)||[0])[0], dyG0=(cmp.old.sums.get(1)||[0])[0], totG0=cmp.old.total[0];
+
+  /* 1. 行业大盘：总盘 KPI + 左侧分平台走势大图与渠道结构 + 右侧异动雷达与 Ulike 速报 */
+  if(S.view==='overview') {
+    const top1=ranked[0], movers=ranked.slice(0,30).map(([b,v])=>{const g0=(cmp.old.byBrand.get(b)||[0])[0]; return {b,n:c.ind.brands[b],g:v[0],y:yoy(v[0],g0),rk:ranked.findIndex(x=>x[0]===b)+1};}).filter(x=>x.y!=null);
+    const upM=[...movers].sort((a,b)=>b.y-a.y).slice(0,4), dnM=[...movers].sort((a,b)=>a.y-b.y).slice(0,2);
+    const kpis=`<div class="kpis pf-kpis">
+      <div class="kpi"><div class="k">行业 GMV（退前）</div><div class="v">${money(all.total[0])}</div><div class="d">较对比 ${delta(yoy(all.total[0],totG0))}</div><div class="ratio-bar"><i style="width:${(tmG/totG*100).toFixed(1)}%;background:var(--p0)"></i><i style="width:${(dyG/totG*100).toFixed(1)}%;background:var(--p2)"></i></div></div>
+      <div class="kpi"><div class="k">天猫 GMV（退前）</div><div class="v">${c.pIdx.has(0)?money(tmG):'—'}</div><div class="d">占 ${pct(div(tmG,totG))} · 较对比 ${delta(yoy(tmG,tmG0))}</div></div>
+      <div class="kpi"><div class="k">抖音 GMV（退前）</div><div class="v">${c.pIdx.has(1)?money(dyG):'—'}</div><div class="d">占 ${pct(div(dyG,totG))} · 较对比 ${delta(yoy(dyG,dyG0))}</div></div>
+      <div class="kpi"><div class="k">TOP1 与 Ulike（自有）</div><div class="v" style="font-size:18px;color:var(--own)">${ownRk?`Ulike 第 ${ownRk} 名`:'Ulike 暂未进榜'} <small>${ownG?money(ownG):''}</small></div><div class="d">TOP1 ${top1?esc(c.ind.brands[top1[0]])+' '+pct(top1[1][0]/totG):'—'}</div></div>
+    </div>`;
+    const platRows=[0,1].filter(pi=>c.pIdx.has(pi)).map(pi=>{const g=(all.sums.get(pi)||[0])[0], g0=(cmp.old.sums.get(pi)||[0])[0]; return `<tr><td class="l"><span class="dot" style="background:${PLAT_COL[c.src.plats[pi]]}"></span><b>${c.src.plats[pi]}</b></td><td class="n">${money(g)}</td><td class="n">${pct(div(g,totG))}</td><td class="n">${delta(yoy(g,g0))}</td></tr>`; }).join('');
+    const radar=`<div class="pf-radar">
+      ${ownId>=0?`<div class="pf-radar-item own"><div>${brandGoHtml('Ulike')}<div class="note" style="margin:2px 0 0">${ownRk?`当前第 ${ownRk} 名 · ${money(ownG)}（占 ${pct(div(ownG,totG))}）`:'当前时段暂未进榜'}</div></div><span class="pf-dpill ${yoy(ownG,ownG0)>=0?'up':'down'}">${dtext(yoy(ownG,ownG0))}</span></div>`:''}
+      ${upM.filter(x=>!isOwnBrand(x.n)).slice(0,3).map(x=>`<div class="pf-radar-item"><div>${brandGoHtml(x.n)} <span class="note" style="margin:0 0 0 4px">第 ${x.rk} 名 · ${money(x.g)}</span></div><span class="pf-dpill up">${dtext(x.y)}</span></div>`).join('')}
+      ${dnM.filter(x=>!isOwnBrand(x.n)).map(x=>`<div class="pf-radar-item"><div>${brandGoHtml(x.n)} <span class="note" style="margin:0 0 0 4px">第 ${x.rk} 名 · ${money(x.g)}</span></div><span class="pf-dpill down">${dtext(x.y)}</span></div>`).join('')}
+      ${!movers.length?'<p class="note">对比时段暂无完整可比数据，可切换对比时段为「上个周期」查看短期涨跌异动。</p>':''}
+    </div>`;
+    return concl(`<b>${pfPeriodLabel(range)}</b> 吹风机行业退前 GMV <b>${money(all.total[0])}</b>（较对比 ${dtext(yoy(all.total[0],totG0))}），天猫 ${pct(div(tmG,totG))} / 抖音 ${pct(div(dyG,totG))}；${ownRk?`自有品牌 <b>Ulike</b> 位列第 <b>${ownRk}</b>（${money(ownG)}）。`:''}`)
+      + kpis + `<section class="mod"><div class="grid2">
+        <div class="card"><div class="ct">行业分平台走势<span class="cs">${range.start===range.end&&!monthly?'单日自动展示近 7 日脉冲并高亮当日★':pfPeriodLabel(range)}</span>${pfChartTools()}</div><div class="pf-trend-legend">${[...c.pIdx].map(pi=>`<span><i style="background:${PLAT_COL[c.src.plats[pi]]}"></i>${c.src.plats[pi]}</span>`).join('')}</div><div class="chart" id="pfMainChart"></div>
+          <div style="margin-top:12px;border-top:1px dashed var(--line);padding-top:10px"><div class="tw"><table><thead><tr><th class="l">平台</th><th>GMV（退前）</th><th>占比</th><th>较对比</th></tr></thead><tbody>${platRows}</tbody></table></div></div>
+        </div>
+        <div class="card"><div class="ct">当期异动雷达（较对比涨跌）<span class="cs">点击品牌名直达「品牌深挖」</span></div>${radar}</div>
+      </div></section>`
+      + `<details class="mod pf-market-detail"><summary>平台逐日明细与导出</summary>${pfDailyTable(c,all,null)}</details>`;
   }
-  const sel=brand===null?all:pfSelection(c,range,brand), old=pfComparison(c,sel,brand);
-  const scope=brand===null?'平台后台':c.ind.brands[brand];
-  const coverage=pfCoverageText(sel);
-  if(!all.any) return heading+`<div class="empty"><h3>所选日期暂无平台数据</h3><p>${pfPeriodLabel(sel.range)}；${coverage}。当前已更新至 ${esc(c.src.cutoff)}，可修改日期查看已采集数据。</p></div>`;
-  if(brand!==null&&!sel.byBrand.has(brand))return heading+`<div class="empty"><h3>所选品牌暂无榜单记录</h3><p>${esc(scope)} · ${pfPeriodLabel(sel.range)}。没有记录不能解释为实际销售额为零，可更改日期或平台继续查看。</p></div>`;
-  const metric=(name,value,sub)=>`<div class="kpi"><div class="k">${name}</div><div class="v">${value}</div><div class="d">${sub}</div></div>`;
-  const kpis=metric(`${esc(scope)} GMV（退前）`,money(sel.total[0]),old?`同比 ${delta(yoy(sel.total[0],old.total[0]))}`:'同比 — · 同期覆盖不足')+
-    sel.coverage.map(x=>{const g=sel.sums.get(x.pi)?.[0];return metric(`${x.p} GMV（退前）`,g===undefined?'—':money(g),`${sel.days.length-x.missing.length}/${sel.days.length} 天有数据`);}).join('')+
-    (brand===null?metric('第一品牌',ranked.length?esc(c.ind.brands[ranked[0][0]]):'—',ranked.length?'金额占比 '+pct(ranked[0][1][0]/sel.total[0]):'无记录'):metric('金额占比',pct(div(sel.total[0],all.total[0])),'当前日期与所选平台'));
-  const warn=sel.complete?'':'<p class="pf-alert" role="status">所选范围存在缺日，金额仅累计已采集日期，不代表完整时段；同比不计算。</p>';
-  const productHistory=D.pf_products?.history_pending?`<p class="note">商品历史已取得：${Object.entries(D.pf_products.platforms).map(([p,v])=>`${esc(p)} ${v.first_day} 至 ${v.last_day}`).join('；')}。更早历史尚待补齐，系列与商品趋势不补零；品牌和平台趋势沿用完整的已采集品牌历史。</p>`:'';
-  const chart=productHistory+pfTrends(c);
-  const rankings=pfRankPanels(c,all,pfComparison(c,all));
-  return heading+`<p class="concl"><span>${esc(scope)} · ${pfPeriodLabel(sel.range)} · ${coverage}</span></p>`+warn+`<div class="kpis pf-kpis">${kpis}</div>`+
-    (S.view==='compete'?rankings+chart:chart+rankings)+
-    `<details class="mod pf-market-detail"><summary>平台逐日明细与导出</summary>${pfDailyTable(c,sel,brand)}</details>`;
+
+  /* 2. 竞品格局：上方跨平台并列大表（全平台/天猫/抖音）+ 下方左右等高（选中品牌走势 + 关联 TOP20 商品） */
+  if(S.view==='compete') {
+    const matrix=pfCrossMatrix(c,range,cmp);
+    const selB=S.pfLinkedBrand!=null?c.ind.brands[S.pfLinkedBrand]:(ranked[0]?c.ind.brands[ranked[0][0]]:null);
+    const selG=S.pfLinkedBrand!=null?(all.byBrand.get(S.pfLinkedBrand)||[0])[0]:0;
+    const prodCard=pfCompactProducts(c,range,selB,null,{title:`${selB||'全行业'} · 关联 TOP20 商品`,sub:'由顶部平台统一筛选',denom:selG||totG});
+    return concl(`<b>${pfPeriodLabel(range)}</b> 对比 <b>${esc(pfCmpLabel(cmp.cmpR))}</b>：下方跨平台总表并列展示全平台 / 天猫 / 抖音 TOP20 排名与市占，点击品牌名直达深挖，点击行联动下方走势与商品。`)
+      + `<section class="mod">${matrix}</section>`
+      + `<section class="mod"><div class="grid2e">
+        <div class="card"><div class="ct">${esc(selB||'行业')} · 分平台走势<span class="cs">${range.start===range.end&&!monthly?'单日自动展示近 7 日脉冲并高亮当日★':pfPeriodLabel(range)}</span>${pfChartTools()}</div><div class="pf-trend-legend">${[...c.pIdx].map(pi=>`<span><i style="background:${PLAT_COL[c.src.plats[pi]]}"></i>${c.src.plats[pi]}</span>`).join('')}</div><div class="chart" id="pfMainChart"></div></div>
+        ${prodCard}
+      </div></section>`
+      + `<details class="mod pf-market-detail"><summary>平台逐日明细与导出</summary>${pfDailyTable(c,all,null)}</details>`;
+  }
+
+  /* 3. 品牌深挖：单品牌全景（具体真实系列 + 无红底商品表 + S 形久谦新品上市时间线） */
+  const options=ranked.map(([b])=>b);
+  let id=c.ind.brands.indexOf(S.brand);
+  if(id<0) id=ownId>=0&&all.byBrand.has(ownId)?ownId:(options[0]??null);
+  if(id!==null&&!options.includes(id)) options.unshift(id);
+  const bName=id!==null?c.ind.brands[id]:'';
+  if(id!==null){ S.brand=bName; S.pfLinkedBrand=id; }
+  const sel=pfSelection(c,range,id), bCmp=pfActiveCmp(c,sel,id);
+  const bTot=sel.total[0], bTot0=bCmp.old.total[0], bTm=(sel.sums.get(0)||[0])[0], bDy=(sel.sums.get(1)||[0])[0];
+  const bTm0=(bCmp.old.sums.get(0)||[0])[0], bDy0=(bCmp.old.sums.get(1)||[0])[0];
+  const rk=ranked.findIndex(([x])=>x===id)+1;
+  const loaded=pfLoadedProducts(range), eligible=pfTopBrandNames(c,all);
+  const serRes=loaded.chunks.length?pfSeriesRank(loaded.chunks,range,c.pIdx,[...new Set([...eligible,bName])],bName):{rows:[]};
+  if(S.pfLinkedSeries && !serRes.rows.some(r=>r.key===S.pfLinkedSeries)) S.pfLinkedSeries=null;
+  const serTbl=serRes.rows.length?`<div class="tw" style="max-height:220px"><table><thead><tr><th style="width:30px;text-align:center">#</th><th class="l">具体系列（点击过滤右侧）</th><th>商品数</th><th>GMV（退前）</th><th>占品牌</th></tr></thead><tbody>${serRes.rows.slice(0,15).map((r,i)=>`<tr class="click ${S.pfLinkedSeries===r.key?'sel':''}" data-pf-series="${encodeURIComponent(r.key)}"><td class="n muted" style="text-align:center">${i+1}</td><td class="l"><b>${esc(r.s)}</b></td><td class="n">${r.items.size}</td><td class="n">${money(r.g)}</td><td class="n">${pct(div(r.g,bTot))}</td></tr>`).join('')}</tbody></table></div>`:`<p class="note">${loaded.loading?'正在加载具体系列数据…':'当前所选时段暂无已识别系列记录。'}</p>`;
+
+  const head=`<div class="focus" style="--fc:${isOwnBrand(bName)?'var(--own)':'var(--amber)'}">
+    <div><span class="lab">平台后台 · 单品牌深挖（对比：${esc(pfCmpLabel(bCmp.cmpR))}）</span><select id="pfBrandSel" aria-label="日度品牌">${options.slice(0,60).map((b,idx)=>`<option value="${b}" ${b===id?'selected':''}>${idx<20?`TOP${idx+1} · `:''}${esc(c.ind.brands[b])}${isOwnBrand(c.ind.brands[b])?'（自有）':''}</option>`).join('')}</select></div>
+    <span class="hint">${!isOwnBrand(bName)&&ownId>=0?`<button type="button" class="btn-own" data-jump-brand="Ulike" style="margin-right:8px">切至 Ulike（自有）</button>`:''}<button type="button" class="xbtn" data-src="jq">切久谦看完整策略报告</button></span>
+  </div>`;
+  const kpis=`<div class="kpis pf-kpis">
+    <div class="kpi"><div class="k">${esc(bName)} GMV（退前）</div><div class="v">${money(bTot)}</div><div class="d">较对比 ${delta(yoy(bTot,bTot0))}</div><div class="ratio-bar"><i style="width:${(bTm/(bTot||1)*100).toFixed(1)}%;background:var(--p0)"></i><i style="width:${(bDy/(bTot||1)*100).toFixed(1)}%;background:var(--p2)"></i></div></div>
+    <div class="kpi"><div class="k">大盘排名与占比</div><div class="v">${rk?`第 ${rk} 名`:'—'} <small>${pct(div(bTot,totG))}</small></div><div class="d">份额变动 ${delta(dpp(div(bTot,totG),div(bTot0,totG0)),'pp')}</div></div>
+    <div class="kpi"><div class="k">天猫 GMV（退前）</div><div class="v">${c.pIdx.has(0)?money(bTm):'—'}</div><div class="d">占品牌 ${pct(div(bTm,bTot))} · 较对比 ${delta(yoy(bTm,bTm0))}</div></div>
+    <div class="kpi"><div class="k">抖音 GMV（退前）</div><div class="v">${c.pIdx.has(1)?money(bDy):'—'}</div><div class="d">占品牌 ${pct(div(bDy,bTot))} · 较对比 ${delta(yoy(bDy,bDy0))}</div></div>
+  </div>`;
+  const activeSeriesName=S.pfLinkedSeries?JSON.parse(S.pfLinkedSeries)[1]:null;
+  const prodCard=pfCompactProducts(c,range,bName,S.pfLinkedSeries,{title:`${bName} · TOP20 商品明细${activeSeriesName?`（${activeSeriesName}）`:''}`,sub:'中性底色紧凑展示，由顶部平台统一筛选',denom:bTot||1,maxH:470,tools:activeSeriesName?'<button type="button" class="xbtn" data-pf-clear-series>全部系列</button>':''});
+
+  // 底部挂载久谦 S 形新品上市时间轴（明确备注来源久谦退后 GMV）
+  let snakeSection='';
+  if(D.items?.['hd|jq'] && D.sources?.jq) {
+    const jqC={ind:D.ind.hd,srcKey:'jq',src:D.sources.jq,months:D.sources.jq.months,items:D.items['hd|jq'],pIdx:new Set([0,1,2]),subs:new Set([0]),endIdx:D.sources.jq.months.length-1,hasBand:true,B:bandsOf(D.ind.hd)};
+    snakeSection=`<section class="mod">${renderNewProductSnake(jqC,id,null,{fromPf:true})}</section>`;
+  }
+
+  return head + kpis + `<section class="mod"><div class="grid2e">
+    <div class="card"><div class="ct">${esc(bName)} · 专属分平台走势<span class="cs">${range.start===range.end&&!monthly?'单日自动展示近 7 日脉冲并高亮当日★':pfPeriodLabel(range)}</span>${pfChartTools()}</div><div class="pf-trend-legend">${[...c.pIdx].map(pi=>`<span><i style="background:${PLAT_COL[c.src.plats[pi]]}"></i>${c.src.plats[pi]}</span>`).join('')}</div><div class="chart" id="pfMainChart"></div>
+      <div style="margin-top:12px;border-top:1px dashed var(--line);padding-top:10px;flex:1;display:flex;flex-direction:column"><div class="ct" style="margin-bottom:6px">${esc(bName)} · 具体系列结构<span class="cs">按人工清单/词典归类的真实系列</span></div>${serTbl}</div>
+    </div>
+    ${prodCard}
+  </div></section>${snakeSection}<details class="mod pf-market-detail"><summary>平台逐日明细与导出</summary>${pfDailyTable(c,sel,id)}</details>`;
 }
+
 function drawPfDaily(c) {
-  drawPfTrends(c);
+  const range=pfViewRange(c), monthly=!pfDayMode(c);
+  if(S.view==='overview') pfDrawSingleChart('pfMainChart',c,'platform',{t:'行业'},range,monthly,225);
+  else if(S.view==='compete') {
+    const bName=S.pfLinkedBrand!=null?c.ind.brands[S.pfLinkedBrand]:null;
+    pfDrawSingleChart('pfMainChart',c,bName?'brand':'platform',bName?{b:bName}:{t:'行业'},range,monthly,225);
+  } else if(S.view==='brand') {
+    pfDrawSingleChart('pfMainChart',c,'brand',{b:S.brand},range,monthly,200);
+  }
 }
+
 document.addEventListener('click',e=>{
-  const button=e.target.closest('button');if(!button)return;const d=button.dataset;
-  if(d.pfGrain) {S.pfGrain=d.pfGrain;if(d.pfGrain==='month'){S.mode='mat';S.end=ctx().src.months.at(-1);}else{S.pfPreset='14';}}
-  else if(d.pfPreset) { const r=pfRange();S.pfPreset=d.pfPreset;S.pfStart=r.start;S.pfEnd=r.end; }
-  else if(d.pfBrand!==undefined) { S.pfLinkedBrand=S.pfLinkedBrand===+d.pfBrand?null:+d.pfBrand;S.pfLinkedSeries=null;S.pfSelectedProduct=null;S.pfProductLimit=20; }
-  else if(d.pfClearBrand!==undefined) {S.pfLinkedBrand=null;S.pfLinkedSeries=null;S.pfSelectedProduct=null;}
-  else if(d.pfClearSeries!==undefined) {S.pfLinkedSeries=null;S.pfSelectedProduct=null;}
-  else if(d.pfSeries!==undefined) {const key=decodeURIComponent(d.pfSeries),[brand]=JSON.parse(key);S.pfLinkedSeries=S.pfLinkedSeries===key?null:key;S.pfLinkedBrand=ctx().ind.brands.indexOf(brand);S.pfSelectedProduct=null;S.pfProductLimit=20;}
-  else if(d.pfProduct!==undefined) S.pfSelectedProduct=decodeURIComponent(d.pfProduct);
-  else if(d.pfProductPlatform!==undefined) {S.pfProductPlatform=+d.pfProductPlatform;S.pfProductLimit=20;S.pfSelectedProduct=null;}
-  else if(d.pfAnalysis) S.pfAnalysisMode=d.pfAnalysis;
-  else if(d.pfTrendMetric) S.pfTrendMetric=d.pfTrendMetric;
+  const rowBrand=e.target.closest('tr[data-pf-row-brand], .own-pin-foot[data-pf-row-brand]');
+  if(rowBrand && !e.target.closest('button')) {
+    S.pfLinkedBrand=+rowBrand.dataset.pfRowBrand; S.pfLinkedSeries=null; render(); return;
+  }
+  const serRow=e.target.closest('tr[data-pf-series]');
+  if(serRow) {
+    const key=decodeURIComponent(serRow.dataset.pfSeries);
+    S.pfLinkedSeries=S.pfLinkedSeries===key?null:key; render(); return;
+  }
+  const button=e.target.closest('button'); if(!button)return; const d=button.dataset;
+  if(d.pfGrain) {S.pfGrain=d.pfGrain;if(d.pfGrain==='month'){S.mode='mat';S.end=ctx().src.months.at(-1);}else{S.pfPreset='yesterday';}}
+  else if(d.pfPreset) { S.pfPreset=d.pfPreset; const r=pfRange(); S.pfStart=r.start; S.pfEnd=r.end; }
+  else if(d.pfCmp) { S.pfCmpMode=d.pfCmp; }
+  else if(d.pfPlat) {
+    const c=ctx(); S.plats=d.pfPlat==='all'?new Set(c.src.plats):new Set([d.pfPlat==='tm'?c.src.plats[0]:c.src.plats[1]]);
+  }
+  else if(d.pfClearSeries!==undefined) { S.pfLinkedSeries=null; }
   else if(d.pfChartType) S.pfChartType=d.pfChartType;
   else if(d.pfShowValues!==undefined) S.pfShowValues=!S.pfShowValues;
-  else if(d.pfTrendView){S.pfTrendViews||={};S.pfTrendViews[d.pfTrendView]=S.pfTrendViews[d.pfTrendView]==='table'?'chart':'table';}
-  else if(d.pfFullscreen){pfOpenTrend(d.pfFullscreen);return;}
-  else if(d.pfZoomClose!==undefined){document.getElementById('pfTrendDialog').close();return;}
-  else if(d.pfZoomType||d.pfZoomValues!==undefined||d.pfZoomView!==undefined){const kind=S.pfZoomKind;if(d.pfZoomType)S.pfChartType=d.pfZoomType;else if(d.pfZoomValues!==undefined)S.pfShowValues=!S.pfShowValues;else S.pfZoomView=S.pfZoomView==='table'?'chart':'table';render();pfOpenTrend(kind);return;}
-  else if(d.pfJump){document.getElementById(d.pfJump)?.scrollIntoView({behavior:'smooth',block:'start'});return;}
   else if(d.pfRetryProducts!==undefined) {for(const [key,v] of PF_PRODUCT_CACHE)if(v.error)PF_PRODUCT_CACHE.delete(key);}
   else return;
   render();
 });
 document.addEventListener('change',e=>{
   const id=e.target.id;
-  if(['pfBrandLimit','pfProductLimit','pfSeriesLimit'].includes(id)){S[id]=e.target.value==='all'?'all':+e.target.value;render();return;}
-  if(id==='pfBrandSel') { S.brand=ctx().ind.brands[+e.target.value];S.pfLinkedSeries=null;S.pfSelectedProduct=null;render();return; }
-  if(!['dayStart','dayEnd'].includes(id))return;
-  const start=document.getElementById('dayStart').value,end=document.getElementById('dayEnd').value;
-  const error=document.getElementById('dayError');
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(start)||!/^\d{4}-\d{2}-\d{2}$/.test(end)||start>end||end>pfYesterday()||start<'2023-01-01') {
-    error.textContent='请选择有效日期：开始日期不晚于结束日期，结束日期最晚为昨日。';error.hidden=false;return;
+  if(['pfBrandLimit','pfProductLimit'].includes(id)){S[id]=e.target.value==='all'?'all':+e.target.value;render();return;}
+  if(id==='pfBrandSel') { S.brand=ctx().ind.brands[+e.target.value];S.pfLinkedBrand=+e.target.value;S.pfLinkedSeries=null;render();return; }
+  if(['dayStart','dayEnd'].includes(id)) {
+    const start=document.getElementById('dayStart').value,end=document.getElementById('dayEnd').value,error=document.getElementById('dayError');
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(start)||!/^\d{4}-\d{2}-\d{2}$/.test(end)||start>end||end>pfYesterday()||start<'2023-01-01') {
+      if(error){error.textContent='请选择有效日期：开始不晚于结束，结束最晚为昨日。';error.hidden=false;} return;
+    }
+    if(error) error.hidden=true; S.pfPreset='custom'; S.pfStart=start; S.pfEnd=end; render(); return;
   }
-  error.hidden=true;S.pfPreset='custom';S.pfStart=start;S.pfEnd=end;render();
+  if(['cmpStart','cmpEnd'].includes(id)) {
+    const start=document.getElementById('cmpStart').value,end=document.getElementById('cmpEnd').value;
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(start)||!/^\d{4}-\d{2}-\d{2}$/.test(end)||start>end) return;
+    S.pfCmpMode='custom'; S.pfCmpStart=start; S.pfCmpEnd=end; render(); return;
+  }
 });
-document.addEventListener('error',e=>{if(e.target.matches?.('.pf-product-thumb img')){e.target.parentElement.innerHTML='<span>暂无图</span>';}},true);
+document.addEventListener('error',e=>{if(e.target.matches?.('.pf-product-thumb img')){e.target.parentElement.innerHTML='<span>暂无</span>';}},true);
 
 route();
 </script>
