@@ -42,6 +42,49 @@ def github(publisher_dir):
     module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
     return module.GitHub('yichu-zql','industry-board',module.token())
 
+def fetch_public(path, head):
+    request = urllib.request.Request(PUBLIC + path + '?version=' + head,
+        headers={'Cache-Control':'no-cache', 'User-Agent':'IndustryBoardVerifier'})
+    with urllib.request.urlopen(request, timeout=90) as response:
+        return response.read()
+
+
+def verify_live(html, head, target, previous=None):
+    """核对正式 HTML、两平台逐日覆盖、当月及本次变更的商品文件。"""
+    import platform_daily
+    live = fetch_public('', head)
+    if live != html.encode('utf-8'):
+        raise RuntimeError('正式页仍未切换到本次版本')
+    data = read_data(live.decode('utf-8'))
+    check_target(data, target)
+    platform_daily.validate(data)
+    known = (previous or {}).get('pf_products', {}).get('months', {})
+    for month, info in data['pf_products']['months'].items():
+        if month != target[:7] and known.get(month) == info:
+            continue
+        raw = fetch_public(info['path'], head)
+        if hashlib.sha256(raw).hexdigest() != info['sha256']:
+            raise RuntimeError(month+' 正式商品分片校验值不符')
+        chunk = json.loads(raw)
+        if chunk['coverage'] != info['coverage'] or len(chunk['cube']) != info['rows']:
+            raise RuntimeError(month+' 正式商品明细与清单不一致')
+    print('正式版验证通过：'+target+' 天猫、抖音品牌和商品 '+head, flush=True)
+
+
+def check_target(data, target):
+    pf = data['sources']['pf']
+    products = data['pf_products']
+    daily = data['daily']['pf']
+    if not (pf['cutoff'] == daily['days'][-1] == products['cutoff'] == target):
+        raise ValueError('品牌榜、商品榜与目标截止日不一致')
+    for pi, name in enumerate(('天猫', '抖音')):
+        for coverage in (pf['coverage'][name], products['platforms'][name]):
+            if coverage['last_day'] != target or target not in coverage['dates']:
+                raise ValueError(name+' 未覆盖 '+target)
+        if not any(row[0] == len(daily['days'])-1 and row[1] == pi for row in daily['cube']):
+            raise ValueError(name+' 目标日无品牌明细')
+
+
 def publish(gh,html,base_html=None,assets=None,message=None):
     info=gh.call('GET',gh.prefix)
     if not info.get('permissions',{}).get('push'):raise RuntimeError('仓库没有写入权限')
@@ -80,11 +123,9 @@ def publish(gh,html,base_html=None,assets=None,message=None):
         if status and status.get('commit')==head:
             if status.get('status')=='errored': raise RuntimeError('GitHub Pages 部署失败，候选已保留')
             if status.get('status')=='built':
-                req=urllib.request.Request(PUBLIC+'?version='+head,headers={'Cache-Control':'no-cache','User-Agent':'IndustryBoardVerifier'})
-                live=urllib.request.urlopen(req,timeout=90).read().decode('utf-8')
-                if live==html:
-                    print('正式页面内容与本次提交完全一致 '+head,flush=True)
-                    return head
+                verify_live(html, head, read_data(html)['sources']['pf']['cutoff'],
+                            read_data(base_html) if base_html else None)
+                return head
         print('等待部署与线上内容验证 '+str(attempt+1),flush=True)
         time.sleep(8)
     raise RuntimeError('部署尚未验证成功，未推进本地成功版本')
@@ -111,15 +152,31 @@ def run(args):
     with lock(root):
         base_path=Path(args.baseline) if args.baseline else out/'行业竞品看板.html'
         base_html=base_path.read_bytes().decode('utf-8');base=read_data(base_html)
-        if args.candidate_data:
+        pending = root/'cache'/'platform-pending.json'
+        scheduled = getattr(args, 'scheduled', False)
+        incremental = getattr(args, 'incremental', False)
+        target = args.until or platform_daily.yesterday()
+        if scheduled and pending.exists():
+            # 推送后断网也必须复用原候选，重建时间戳会触发并发覆盖保护。
+            saved = json.loads(pending.read_text(encoding='utf-8'))
+            data = saved['data']
+            if saved['cutoff'] > target:
+                raise ValueError('待验证版本日期超出本轮范围')
+            target = saved['cutoff']
+            print('恢复未验证候选 '+target, flush=True)
+        elif args.candidate_data:
             data=json.loads(Path(args.candidate_data).read_text(encoding='utf-8'))
         else:
-            cfg=build.load_config();cfg['mysql']['read_timeout']='600'
-            until=args.until or platform_daily.yesterday()
+            cfg=build.load_config();cfg['mysql']['read_timeout']='180' if incremental else '600'
+            until=target
+            since = None
+            if incremental:
+                last = dt.date.fromisoformat(base['sources']['pf']['cutoff'])
+                since = (last + dt.timedelta(days=1)).isoformat()
             print('采集天猫、抖音至 '+until,flush=True)
-            pf=platform_daily.fetch(build,cfg,base['ind']['hd']['brands'],until,previous=None if args.full_platform else base)
+            pf=platform_daily.fetch(build,cfg,base['ind']['hd']['brands'],until,previous=None if args.full_platform else base,incremental=incremental)
             data=platform_daily.apply(base,pf)
-            data['pf_products']=platform_products.refresh(build,cfg,data,root,full=args.full_platform)
+            data['pf_products']=platform_products.refresh(build,cfg,data,root,full=args.full_platform,since=since)
             if data['pf_products'].get('images_updated_until')!=until:
                 try:
                     data['pf_products']['images']=platform_products.fetch_images(build,cfg,data,root)
@@ -131,6 +188,8 @@ def run(args):
                 data=base
         if data.get('meta',{}).get('demo') is not False:
             raise ValueError('拒绝发布开发样本或演示数据')
+        check_target(data, target if scheduled or args.until else data['sources']['pf']['cutoff'])
+        data['sources']['pf']['refresh_schedule'] = platform_daily.SCHEDULE
         report=platform_daily.validate(data)
         report['products']=platform_products.validate(data,root)
         # 已确认的源日期不能回退；近期大幅变动作为异常留给人工复核。
@@ -145,13 +204,18 @@ def run(args):
         if args.prepare_only:return
         assets=platform_products.assets(data,root)
         if args.include_source:
-            for name in ['daily_refresh.py','platform_daily.py','platform_products.py','platform_daily_ui.js','template.html','build.py','series.py']:
+            for name in ['scheduled_daily.py','daily_refresh.py','platform_daily.py','platform_products.py','platform_daily_ui.js','template.html','build.py','series.py']:
                 assets['src/'+name]=(root/name).read_text(encoding='utf-8')
             for name in ['pf_tmall.sql','pf_douyin.sql']:
                 assets['src/sql/'+name]=(root/'sql'/name).read_text(encoding='utf-8')
-            for name in ['test_platform_daily.py','test_platform_products.py','test_daily_ui.cjs']:
+            for name in ['test_platform_daily.py','test_platform_products.py','test_schedule.py','test_daily_ui.cjs']:
                 if (root/name).exists():assets['tests/'+name]=(root/name).read_text(encoding='utf-8')
             if (root/'DAILY_UPDATE.md').exists():assets['DAILY_UPDATE.md']=(root/'DAILY_UPDATE.md').read_text(encoding='utf-8')
+        if scheduled:
+            fingerprint = hashlib.sha256(html.encode()).hexdigest()
+            if pending.exists() and saved['digest'] != fingerprint:
+                raise RuntimeError('待验证候选与当前模板不一致')
+            atomic_write(pending,json.dumps({'cutoff':target,'data':data,'digest':fingerprint},ensure_ascii=False))
         sha=publish(github(args.publisher_dir),html,base_html,assets,args.message)
         backup=out/'history';backup.mkdir(exist_ok=True)
         old_hash=hashlib.sha256(base_html.encode()).hexdigest()[:16]
@@ -159,6 +223,11 @@ def run(args):
         atomic_write(out/'行业竞品看板.html',html)
         atomic_write(root/'cache'/'platform-daily-success.json',json.dumps({'cutoff':report['cutoff'],'commit':sha,'verified_at':dt.datetime.now(platform_daily.TZ).isoformat(),'signature':platform_daily.signature(data)},ensure_ascii=False,indent=2))
         atomic_write(root/'cache'/'platform-daily-status.json',json.dumps({'status':'success','cutoff':report['cutoff'],'commit':sha},ensure_ascii=False))
+
+        if scheduled:
+            pending.unlink(missing_ok=True)
+        return report['cutoff']
+
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)

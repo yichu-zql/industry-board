@@ -13,6 +13,9 @@ from collections import defaultdict
 
 TZ = dt.timezone(dt.timedelta(hours=8))
 
+SCHEDULE = '每天 10:00（北京时间）启动，更新至前一日'
+
+
 def yesterday():
     return (dt.datetime.now(TZ).date() - dt.timedelta(days=1)).isoformat()
 
@@ -20,12 +23,19 @@ def dates_between(start, end):
     a, b = dt.date.fromisoformat(start), dt.date.fromisoformat(end)
     return [(a + dt.timedelta(days=n)).isoformat() for n in range((b-a).days+1)]
 
-def fetch(build, cfg, brands, until, cache_dir=None, previous=None):
+def fetch(build, cfg, brands, until, cache_dir=None, previous=None, incremental=False):
     dt.date.fromisoformat(until)
     alias = dict(cfg['brand_alias']) if cfg.has_section('brand_alias') else {}
     refresh_start=cfg['platform'].get('start_date','2024-01-01')
     if previous and previous.get('daily',{}).get('pf'):
-        refresh_start=max(refresh_start,(dt.date.fromisoformat(until)-dt.timedelta(days=89)).isoformat())
+        if incremental:
+            # 日更从最近成功截止日的次日开始，漏跑多天时一次补齐。
+            last = dt.date.fromisoformat(previous['sources']['pf']['cutoff'])
+            refresh_start = (last + dt.timedelta(days=1)).isoformat()
+            if refresh_start > until:
+                raise ValueError('增量范围必须晚于上次成功日期')
+        else:
+            refresh_start=max(refresh_start,(dt.date.fromisoformat(until)-dt.timedelta(days=89)).isoformat())
     def connect():
         for attempt in range(3):
             try:return build.Db(cfg)
@@ -135,6 +145,11 @@ def fetch(build, cfg, brands, until, cache_dir=None, previous=None):
             raise ValueError(f'{name} 近30日缺失：{",".join(missing)}，保留上一版')
         coverage[name] = {'first_day':min(days),'last_day':max(days),'days':len(days),
                           'dates':sorted(days),'missing_days':sorted(set(dates_between(min(days),max(days)))-days)}
+        if incremental:
+            if set(dates_between(refresh_start, until)) - days:
+                raise ValueError(name+' 品牌榜补采区间缺日')
+            for category, total in dict(previous['pf_cates'])[name]:
+                cate_sum[category] += total
         cates.append((name, sorted(cate_sum.items(),key=lambda x:-x[1])))
         if len(cate_sum) != 1:
             raise ValueError(f'{name} 匹配到 {len(cate_sum)} 个类目，需核实范围后发布')
@@ -168,7 +183,7 @@ def apply(base, pf):
     data['pf_cates'] = pf['cates']
     data['sources']['pf'].update(months=pf['months'],partial=pf['partial'],range=pf['range'],
         coverage=pf['coverage'],grain='品牌 × 日',loaded=now[:10],collected_at=now,
-        cutoff=pf['until'],timezone='Asia/Shanghai',refresh_schedule='每天 17:30（北京时间），更新至前一日',schema_version=2)
+        cutoff=pf['until'],timezone='Asia/Shanghai',refresh_schedule=SCHEDULE,schema_version=2)
     data['meta'].update(built=now,platform_daily_version='2026.12.11.1')
     # 上一版本的跨源倍数不用于新日数据，久谦自检原样保留。
     data['checks']=[c for c in data.get('checks',[]) if not c[0].startswith('平台后台')]

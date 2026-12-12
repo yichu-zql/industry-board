@@ -29,11 +29,13 @@
 
 ## 更新入口
 
-实际运行在维护电脑的 Windows 任务计划 `IndustryBoardGitHubPublish`，每天北京时间 17:30 更新至前一日。电脑需开机、登录并联网；错过运行后按任务设置补跑。原任务配置修改前保存 XML 备份。
+维护电脑上的 Windows 任务 `IndustryBoardGitHubPublish` 每天北京时间 10:00 启动，按上海时间更新前一天的天猫、抖音品牌榜与商品榜。久谦仍按月更新。电脑需开机、登录并联网，错过后允许补跑。同一时刻只运行一份，单轮上限 1 小时。
 
-任务调用 `daily_refresh.py --publisher-dir <现有发布工具目录>`。复用本机 `config.ini` 与现有 Windows 加密 GitHub 凭据，不复制凭据到公开仓库。Python 3.12，取数依赖使用发布工具的 `python-deps`。
+任务通过 Python 3.12 的 pythonw.exe 调用 `scheduled_daily.py --publisher-dir <现有发布工具目录>`，沿用本机配置、发布工具依赖与当前用户的加密凭据。日触发器使用 +08:00，每 15 分钟重复，持续 1 天。正在执行时跳过重复触发，通过正式站验证后该业务日直接返回。跨午夜至 09:59 仍重试上一轮，10:00 起目标推进，新一轮从最近成功日期的次日补齐到目标日。
 
-手动准备候选：同一命令增加 `--prepare-only`；指定截止日可增加 `--until YYYY-MM-DD`。品牌默认回刷最近90天，商品回刷最近30天涉及的月份，其余复用已校验历史；季度或来源修订较早历史时，增加 `--full-platform` 重拉全部历史。发布前需移除 `--prepare-only`。源码修改发布增加 `--include-source`，只上传代码白名单。商品依赖 `mysql-connector-python` 的协议压缩；商品单日结果再用数据库 COMPRESS 压缩传输，避免重复标题的大结果导致传输中断。
+定时入口只拉缺失的日期。按平台、商品 ID 合并当月历史，旧日金额保留，商品使用最新标题及归类。来源无数据、缺日、金额或覆盖异常、数据库连接超时均保留最近成功版本，等待下个检查点。发现明确凭据错误当轮暂停，修复后可清除失败状态再运行。仅候选通过检查后才提交。发布中断时通过本机 `cache/platform-pending.json` 恢复同一候选，避免重复提交。正式站 HTML 按字节核对，再检查截止日、品牌明细、日月汇总以及当月和变化月份商品文件的 SHA-256、行数及覆盖。成功后才记录截止日和提交号。追加 `--verify-only` 可单独复验正式站，不取数、不发布。
+
+人工回刷用 `daily_refresh.py --publisher-dir <现有发布工具目录>`。手动准备候选：同一命令增加 `--prepare-only`；指定截止日可增加 `--until YYYY-MM-DD`。品牌默认回刷最近90天，商品回刷最近30天涉及的月份，其余复用已校验历史；季度或来源修订较早历史时，增加 `--full-platform` 重拉全部历史。发布前需移除 `--prepare-only`。源码修改发布增加 `--include-source`，只上传代码白名单。商品依赖 `mysql-connector-python` 的协议压缩；商品单日结果再用数据库 COMPRESS 压缩传输，避免重复标题的大结果导致传输中断。
 
 ## 校验与发布
 
@@ -44,7 +46,7 @@
 5. 等待对应提交的 Pages 部署成功，并逐字节核对正式网页；之后才推进本地成功页面与 `cache/platform-daily-success.json`。
 6. 数据无变化时保留上次采集/生成时间，不制造空提交。文件锁阻止同机并发。源码与页面可追溯到同一提交。
 
-失败记录：`cache/platform-daily-status.json`、`logs/platform-daily.log` 和任务“上次运行结果”；非零返回码表示失败，保留候选，不改成功时间。此任务没有另行配置邮件或聊天推送。
+失败记录见 `cache/platform-daily-status.json`、`logs/platform-YYYY-MM.log` 和任务“上次运行结果”；非零返回码表示失败，保留候选，不改成功时间。此任务没有另行配置邮件或聊天推送。
 
 ## 回退与维护
 
@@ -52,7 +54,7 @@
 
 源码：`platform_daily.py` 负责品牌数据，`platform_products.py` 负责商品取数和分片，`platform_daily_ui.js` 负责日 / 月筛选、三层榜单与四张联动趋势，`template.html` 负责原页面，`daily_refresh.py` 负责采集发布流程；完整的 `build.py` 仍可用于人工月度维护。修改平台来源规则须同时验证日月口径。
 
-验证命令：`python test_platform_daily.py`，`python test_platform_products.py`，`node test_daily_ui.cjs`；发布前还须验证桌面和手机布局、日期范围、平台切换、品牌联动及真实导出。
+验证命令包括 `python test_schedule.py`、`python test_platform_daily.py`，`python test_platform_products.py`，`node test_daily_ui.cjs`；发布前还须验证桌面和手机布局、日期范围、平台切换、品牌联动及真实导出。
 
 ## 已知限制
 
