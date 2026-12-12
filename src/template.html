@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>吹风机-行业竞品情报看板 V6.0</title>
+<title>吹风机-行业竞品情报看板 V6.1</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* Layout：极简投研画廊（Swiss Editorial Research）
@@ -468,7 +468,7 @@ code{font-family:var(--mono);font-size:12px;background:var(--chip);border-radius
     <div>
       <div class="brand-head">
         <h1 id="boardTitle">吹风机-行业竞品情报看板</h1>
-        <span class="ver-badge">V6.0</span>
+        <span class="ver-badge">V6.1</span>
       </div>
       <div class="sub">平台后台每日更新（退前）· 久谦按月趋势（退后）| 金额单位：元（亿 / 万）</div>
     </div>
@@ -484,6 +484,7 @@ code{font-family:var(--mono);font-size:12px;background:var(--chip);border-radius
   <div class="sticky" id="sticky">
     <div class="navrow">
       <nav class="tabs" id="tabs" aria-label="页签">
+        <a href="#ulike" data-view="ulike">Ulike 驾驶舱</a>
         <a href="#overview" data-view="overview">行业大盘</a>
         <a href="#price" data-view="price">价格带</a>
         <a href="#compete" data-view="compete">竞品格局</a>
@@ -677,7 +678,7 @@ const D = (() => { let j = null; try { j = JSON.parse(document.getElementById('d
 const BRAND_COL = {'戴森': 1, '徕芬': 2, '追觅': 3, '小米': 4, '飞科': 5, '松下': 6, '康夫': 7, '美的': 8, '科西': 9};
 const PLAT_COL = {'天猫': 'var(--p0)', '京东': 'var(--p1)', '抖音': 'var(--p2)'};
 const MODES = [['ytd', '年累计'], ['m', '单月'], ['mat', '近 12 个月'], ['years', '历年']];
-const VIEWS = ['overview', 'price', 'compete', 'brand', 'method'];
+const VIEWS = ['ulike', 'overview', 'price', 'compete', 'brand', 'method'];
 const S = {view: 'overview', ind: 'hd', src: D.cube?.['hd|pf'] ? 'pf' : 'jq', plats: null, subs: null, end: null, mode: 'ytd', cs: null, band: null, band3: false, lvl: 'brand', brand: null, cmp: '__ind', trendBy: 'plat', gran: 'm', trendVal: 'gmv', cmpChart: 'line', heatVal: 'share', platView: 'year', featLayer: 'func', featPick: null, matrixMode: 'band_brand', matrixLayer: 'bundle', brandSearch: '', brandTopN: 20, filtersCollapsed: false, npView: 'snake', pfPreset: 'yesterday', pfCmpMode: 'yoy', pfShowValues: true, pfChartType: 'stack', pfCpDim: 'brand', pfTrendKind: 'brand', pfTrendTarget: null, pfGapTab: 'bench', pfListTab: 'all', pfMatrixMode: false, pfSearch: '', pfSortKey: 'g', pfSortDir: -1, pfPeerBrand: null, pfDualMetric: 'share'};
 const isOwnBrand = name => String(name || '').trim().toLowerCase() === 'ulike';
 const brandGoHtml = (name, extra = '') => `<button type="button" class="brand-go" data-jump-brand="${esc(name)}" title="点击直达「${esc(name)}」品牌深挖">${esc(name)}</button>${isOwnBrand(name) ? '<span class="own-badge">自有</span>' : ''}${extra}`;
@@ -1243,9 +1244,12 @@ function render() {
   const c = ctx();
   NOQ = (c.src.noqty || []).some(i => c.pIdx.has(i)); NOBAND = !c.hasBand;
   const main = document.getElementById('main');
-  document.querySelectorAll('#tabs a').forEach(a => { a.setAttribute('aria-current', a.dataset.view === S.view); a.classList.toggle('off', a.dataset.view === 'price' && !c.hasBand); });
+  document.querySelectorAll('#tabs a').forEach(a => {
+    a.setAttribute('aria-current', a.dataset.view === S.view);
+    a.classList.toggle('off', (a.dataset.view === 'price' && !c.hasBand) || (a.dataset.view === 'ulike' && c.srcKey !== 'pf'));
+  });
   const v = S.view;
-  main.innerHTML = c.srcKey==='pf' && v !== 'method' ? vPfDaily(c) : v === 'overview' ? vOverview(c) : v === 'price' ? vPrice(c) : v === 'compete' ? vCompete(c) : v === 'brand' ? vBrand(c) : vMethod(c);
+  main.innerHTML = c.srcKey==='pf' && v !== 'method' ? vPfDaily(c) : v === 'ulike' ? `<div class="empty"><h3>「Ulike 驾驶舱」仅在日常监测 · 平台退前下展示</h3><p>驾驶舱聚焦日度 Ulike 经营态势、归因简报、标杆差距与竞品异动；当前为「月度研究 · 久谦退后」模式，可一键切回日常监测查看。</p>${D.cube['hd|pf'] ? '<button type="button" data-src="pf">切至日常监测 · 平台退前</button>' : ''}</div>` : v === 'overview' ? vOverview(c) : v === 'price' ? vPrice(c) : v === 'compete' ? vCompete(c) : v === 'brand' ? vBrand(c) : vMethod(c);
   if (v !== 'method') labelGmvFields(main);
   main.insertAdjacentHTML('afterbegin', sourceNotes(c));
   renderBar(c);
@@ -1259,7 +1263,7 @@ function renderBar(c) {
   const ind = c.ind;
   const bt = document.getElementById('boardTitle');
   if (bt) bt.textContent = `${ind.name}-行业竞品情报看板`;
-  document.title = `${ind.name}-行业竞品情报看板 V6.0`;
+  document.title = `${ind.name}-行业竞品情报看板 V6.1`;
   // 类目下拉框：日常监测下仅展示吹风机（不露防脱/控油）；月度研究下展示全部类目
   const indSel = document.getElementById('indSel');
   if (indSel) {
@@ -1267,8 +1271,9 @@ function renderBar(c) {
     indSel.innerHTML = entries.map(([k, x]) => `<option value="${k}" ${k === S.ind ? 'selected' : ''}>${x.name}</option>`).join('');
   }
   // 价格带 tab 在平台退前模式下明确提示仅月度研究支持
-  const pt = document.querySelector('#tabs a[data-view="price"]');
+  const pt = document.querySelector('#tabs a[data-view="price"]'), ut = document.querySelector('#tabs a[data-view="ulike"]');
   if (pt) pt.title = c.srcKey === 'pf' ? '价格带仅「月度研究 · 久谦退后」支持' : '查看价格带分布与两两交叉';
+  if (ut) ut.title = c.srcKey === 'pf' ? 'Ulike 日度经营态势、归因简报与标杆差距' : 'Ulike 驾驶舱仅「日常监测 · 平台退前」支持';
   // 页头右上角数据源切换：业务场景化命名（日常监测放前且默认）
   const sg = document.getElementById('srcSeg');
   if (sg) {
@@ -1999,7 +2004,7 @@ document.addEventListener('change', e => {
   else return;
   render();
 });
-function route() { const h = location.hash.slice(1); S.view = VIEWS.includes(h) ? h : 'overview'; render(); }
+function route() { const h = location.hash.slice(1); S.view = VIEWS.includes(h) ? h : (S.src === 'pf' ? 'ulike' : 'overview'); render(); }
 addEventListener('hashchange', route);
 let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { (ctx().srcKey==='pf' && S.view !== 'method' ? drawPfDaily : AFTER[S.view] || (() => {}))(ctx()); if(S.pfZoomKind)pfOpenTrend(S.pfZoomKind); }, 150); });
 const sticky = document.getElementById('sticky');
