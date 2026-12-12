@@ -297,7 +297,7 @@ function vPfDaily(c) {
     if(id<0) id=options[0]??null;
     if(id!==null&&!options.includes(id))options.unshift(id);
     brand=id; if(id!==null) {S.brand=c.ind.brands[id];S.pfLinkedBrand=id;}
-    heading=`<div class="ctl"><label for="pfBrandSel">查看品牌</label><select id="pfBrandSel" aria-label="日度品牌">${options.map(b=>`<option value="${b}" ${b===brand?'selected':''}>${esc(c.ind.brands[b])}</option>`).join('')}</select><a href="#compete">返回品牌比较</a></div>`;
+    heading=`<div class="focus" style="--fc:var(--amber)"><div><span class="lab">平台后台 · 查看品牌</span><select id="pfBrandSel" aria-label="日度品牌">${options.slice(0,60).map((b,idx)=>`<option value="${b}" ${b===brand?'selected':''}>${idx<20?`TOP${idx+1} · `:''}${esc(c.ind.brands[b])}</option>`).join('')}</select></div><span class="hint"><a href="#compete" class="brand-link" style="margin-right:12px">返回品牌比较</a><button type="button" class="xbtn" data-src="jq">切久谦看策略与新品轴</button></span></div>`;
   }
   const sel=brand===null?all:pfSelection(c,range,brand), old=pfComparison(c,sel,brand);
   const scope=brand===null?'平台后台':c.ind.brands[brand];
