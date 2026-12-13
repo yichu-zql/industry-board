@@ -35,7 +35,9 @@ def render(data,root):
 def atomic_write(path,content):
     path=Path(path);path.parent.mkdir(parents=True,exist_ok=True)
     temp=path.with_name(path.name+'.tmp')
-    temp.write_text(content,encoding='utf-8',newline='');os.replace(temp,path)
+    with temp.open('w',encoding='utf-8',newline='') as f:
+        f.write(content)
+    os.replace(temp,path)
 
 def github(publisher_dir):
     spec=importlib.util.spec_from_file_location('existing_publisher',Path(publisher_dir)/'publish.py')
@@ -85,6 +87,50 @@ def check_target(data, target):
             raise ValueError(name+' 目标日无品牌明细')
 
 
+def blob_sha(value):
+    raw=value.encode('utf-8')
+    return hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()
+
+
+def sync_remote_ui(gh, root, base_path, base_html, base_data):
+    """远端正式页被界面更新修改时，自动拉取最新 index.html 与模板作为本轮基线。"""
+    info=gh.call('GET',gh.prefix)
+    branch=info['default_branch']
+    head=gh.call('GET',gh.prefix+'/git/ref/heads/'+branch)['object']['sha']
+    commit=gh.call('GET',gh.prefix+'/git/commits/'+head)
+    tree=gh.call('GET',gh.prefix+'/git/trees/'+commit['tree']['sha']+'?recursive=1')['tree']
+    files={x['path']:x for x in tree}
+    remote_idx=files.get('index.html')
+    if not remote_idx or remote_idx['sha']==blob_sha(base_html):
+        return base_html, base_data, False
+    def read_blob(entry):
+        blob=gh.call('GET',gh.prefix+'/git/blobs/'+entry['sha'])
+        return base64.b64decode(blob['content']).decode('utf-8')
+    remote_html=read_blob(remote_idx)
+    remote_data=read_data(remote_html)
+    local_cut=base_data.get('sources',{}).get('pf',{}).get('cutoff','')
+    remote_cut=remote_data.get('sources',{}).get('pf',{}).get('cutoff','')
+    if local_cut and remote_cut < local_cut:
+        raise RuntimeError('远端正式页数据日期落后于本地，停止自动同步')
+    for remote_path, local_name in (('src/template.html','template.html'),('src/platform_daily_ui.js','platform_daily_ui.js')):
+        entry=files.get(remote_path)
+        if not entry: continue
+        target_file=root/local_name
+        local_text=target_file.read_text(encoding='utf-8') if target_file.exists() else ''
+        if entry['sha']==blob_sha(local_text): continue
+        new_text=read_blob(entry)
+        if local_name=='template.html' and ('<script id="data" type="application/json">null</script>' not in new_text or '/* PLATFORM_DAILY_UI */' not in new_text):
+            raise RuntimeError('远端模板缺少必要入口标记，停止自动同步')
+        atomic_write(target_file,new_text)
+    backup=base_path.parent/'history';backup.mkdir(exist_ok=True)
+    old_hash=hashlib.sha256(base_html.encode('utf-8')).hexdigest()[:16]
+    if not (backup/(old_hash+'.html')).exists():
+        atomic_write(backup/(old_hash+'.html'),base_html)
+    atomic_write(base_path,remote_html)
+    print('已自动同步远端最新界面与基线 '+head[:7]+'（数据截至 '+remote_cut+'）',flush=True)
+    return remote_html, remote_data, True
+
+
 def publish(gh,html,base_html=None,assets=None,message=None):
     info=gh.call('GET',gh.prefix)
     if not info.get('permissions',{}).get('push'):raise RuntimeError('仓库没有写入权限')
@@ -93,8 +139,6 @@ def publish(gh,html,base_html=None,assets=None,message=None):
     commit=gh.call('GET',gh.prefix+'/git/commits/'+head)
     tree=gh.call('GET',gh.prefix+'/git/trees/'+commit['tree']['sha']+'?recursive=1')['tree']
     files={x['path']:x for x in tree}
-    def blob_sha(value):
-        raw=value.encode();return hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()
     desired={'index.html':html,**(assets or {})}
     if base_html and files.get('index.html',{}).get('sha') not in (blob_sha(base_html),blob_sha(html)):
         raise RuntimeError('正式页已被其他版本修改，停止覆盖并保留候选')
@@ -153,6 +197,12 @@ def run(args):
         base_path=Path(args.baseline) if args.baseline else out/'行业竞品看板.html'
         base_html=base_path.read_bytes().decode('utf-8');base=read_data(base_html)
         pending = root/'cache'/'platform-pending.json'
+        gh_client=None
+        if not args.prepare_only and not args.baseline and not args.candidate_data and getattr(args,'publisher_dir',None):
+            gh_client=github(args.publisher_dir)
+            base_html,base,synced=sync_remote_ui(gh_client,root,base_path,base_html,base)
+            if synced and pending.exists():
+                pending.unlink(missing_ok=True)
         scheduled = getattr(args, 'scheduled', False)
         incremental = getattr(args, 'incremental', False)
         target = args.until or platform_daily.yesterday()
@@ -216,7 +266,7 @@ def run(args):
             if pending.exists() and saved['digest'] != fingerprint:
                 raise RuntimeError('待验证候选与当前模板不一致')
             atomic_write(pending,json.dumps({'cutoff':target,'data':data,'digest':fingerprint},ensure_ascii=False))
-        sha=publish(github(args.publisher_dir),html,base_html,assets,args.message)
+        sha=publish(gh_client or github(args.publisher_dir),html,base_html,assets,args.message)
         backup=out/'history';backup.mkdir(exist_ok=True)
         old_hash=hashlib.sha256(base_html.encode()).hexdigest()[:16]
         if not (backup/(old_hash+'.html')).exists():atomic_write(backup/(old_hash+'.html'),base_html)

@@ -113,6 +113,53 @@ class ScheduleTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError,'分片'):
                 r.verify_live('new','id','2026-12-11')
 
+    def test_sync_remote_ui_pulls_new_template_and_rejects_regression(self):
+        import base64
+        def mk_html(cutoff, title):
+            payload=json.dumps({'meta':{'demo':False},'sources':{'pf':{'cutoff':cutoff}}})
+            return f'<!DOCTYPE html><title>{title}</title><script id="data" type="application/json">{payload}</script>/* PLATFORM_DAILY_UI */'
+        local_html=mk_html('2026-12-11','V4')
+        remote_html=mk_html('2026-12-11','V6.2')
+        remote_tpl='<!DOCTYPE html><script id="data" type="application/json">null</script>/* PLATFORM_DAILY_UI */'
+        remote_ui='/* V6.2 UI */'
+        blobs={
+            'sha_idx':remote_html,
+            'sha_tpl':remote_tpl,
+            'sha_ui':remote_ui,
+        }
+        class FakeGH:
+            prefix='/repos/test/repo'
+            def call(self,method,url,body=None):
+                if url==self.prefix: return {'default_branch':'main'}
+                if url.endswith('/git/ref/heads/main'): return {'object':{'sha':'abc1234567'}}
+                if url.endswith('/git/commits/abc1234567'): return {'tree':{'sha':'tree1'}}
+                if '/git/trees/' in url:
+                    return {'tree':[
+                        {'path':'index.html','sha':'sha_idx'},
+                        {'path':'src/template.html','sha':'sha_tpl'},
+                        {'path':'src/platform_daily_ui.js','sha':'sha_ui'},
+                    ]}
+                for k,v in blobs.items():
+                    if url.endswith('/git/blobs/'+k):
+                        return {'content':base64.b64encode(v.encode('utf-8')).decode('ascii')}
+                raise AssertionError(url)
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)
+            base_path=root/'output/行业竞品看板.html'
+            r.atomic_write(base_path,local_html)
+            r.atomic_write(root/'template.html','old')
+            r.atomic_write(root/'platform_daily_ui.js','old')
+            new_html,new_data,synced=r.sync_remote_ui(FakeGH(),root,base_path,local_html,r.read_data(local_html))
+            self.assertTrue(synced)
+            self.assertEqual(new_html,remote_html)
+            self.assertEqual((root/'template.html').read_text(encoding='utf-8'),remote_tpl)
+            self.assertEqual((root/'platform_daily_ui.js').read_text(encoding='utf-8'),remote_ui)
+            self.assertEqual(base_path.read_text(encoding='utf-8'),remote_html)
+            # 远端数据日期回退时必须拒绝自动同步
+            blobs['sha_idx']=mk_html('2026-12-10','OLD')
+            with self.assertRaisesRegex(RuntimeError,'落后于本地'):
+                r.sync_remote_ui(FakeGH(),root,base_path,local_html,r.read_data(local_html))
+
 
 fixture = _Fixture.source
 del _Fixture
