@@ -140,6 +140,9 @@ tbody tr.own-row td{font-weight:600}
 .brief-warn{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 15px;background:var(--warn-soft);border-top:1px solid color-mix(in srgb,var(--warn) 32%,transparent);color:var(--warn);font-size:12px;font-weight:600}
 .brief-warn button{border:1px solid color-mix(in srgb,var(--warn) 45%,transparent);background:var(--surface);color:var(--warn);border-radius:6px;padding:2px 9px;font-size:11.5px;font-weight:700;cursor:pointer}
 .brief-warn button:hover{background:var(--warn);color:#fff}
+.brief-info{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 15px;background:var(--accent-soft);border-top:1px solid color-mix(in srgb,var(--accent) 24%,transparent);color:var(--accent);font-size:12px;font-weight:500}
+.brief-info button{border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);background:var(--surface);color:var(--accent);border-radius:6px;padding:2px 9px;font-size:11.5px;font-weight:600;cursor:pointer}
+.brief-info button:hover{background:var(--accent);color:#fff}
 .anom-list{display:flex;flex-direction:column;gap:6px;flex:1}
 .anom-row{display:grid;grid-template-columns:72px 76px minmax(0,1fr) 12px;gap:8px;align-items:center;padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);cursor:pointer;font-size:12.5px}
 .anom-row:hover{border-color:var(--accent)}
@@ -468,7 +471,7 @@ code{font-family:var(--mono);font-size:12px;background:var(--chip);border-radius
     <div>
       <div class="brand-head">
         <h1 id="boardTitle">吹风机-行业竞品情报看板</h1>
-        <span class="ver-badge">V6.1</span>
+        <span class="ver-badge">V6.2</span>
       </div>
       <div class="sub">平台后台每日更新（退前）· 久谦按月趋势（退后）| 金额单位：元（亿 / 万）</div>
     </div>
@@ -679,7 +682,7 @@ const BRAND_COL = {'戴森': 1, '徕芬': 2, '追觅': 3, '小米': 4, '飞科':
 const PLAT_COL = {'天猫': 'var(--p0)', '京东': 'var(--p1)', '抖音': 'var(--p2)'};
 const MODES = [['ytd', '年累计'], ['m', '单月'], ['mat', '近 12 个月'], ['years', '历年']];
 const VIEWS = ['ulike', 'overview', 'price', 'compete', 'brand', 'method'];
-const S = {view: 'overview', ind: 'hd', src: D.cube?.['hd|pf'] ? 'pf' : 'jq', plats: null, subs: null, end: null, mode: 'ytd', cs: null, band: null, band3: false, lvl: 'brand', brand: null, cmp: '__ind', trendBy: 'plat', gran: 'm', trendVal: 'gmv', cmpChart: 'line', heatVal: 'share', platView: 'year', featLayer: 'func', featPick: null, matrixMode: 'band_brand', matrixLayer: 'bundle', brandSearch: '', brandTopN: 20, filtersCollapsed: false, npView: 'snake', pfPreset: 'yesterday', pfCmpMode: 'yoy', pfShowValues: true, pfChartType: 'stack', pfCpDim: 'brand', pfTrendKind: 'brand', pfTrendTarget: null, pfGapTab: 'bench', pfListTab: 'all', pfMatrixMode: false, pfSearch: '', pfSortKey: 'g', pfSortDir: -1, pfPeerBrand: null, pfDualMetric: 'share'};
+const S = {view: 'overview', ind: 'hd', src: D.cube?.['hd|pf'] ? 'pf' : 'jq', plats: null, subs: null, end: null, mode: 'ytd', cs: null, band: null, band3: false, lvl: 'brand', brand: null, cmp: '__ind', trendBy: 'plat', gran: 'm', trendVal: 'gmv', cmpChart: 'line', heatVal: 'share', platView: 'year', featLayer: 'func', featPick: null, matrixMode: 'band_brand', matrixLayer: 'bundle', brandSearch: '', brandTopN: 20, filtersCollapsed: false, npView: 'snake', pfPreset: 'yesterday', pfCmpMode: 'yoy', pfCmpUserSet: false, pfAutoFallbackPrev: false, pfShowValues: true, pfChartType: 'stack', pfCpDim: 'brand', pfTrendKind: 'brand', pfTrendTarget: null, pfGapTab: 'bench', pfListTab: 'all', pfMatrixMode: false, pfSearch: '', pfSortKey: 'g', pfSortDir: -1, pfPeerBrand: null, pfDualMetric: 'share'};
 const isOwnBrand = name => String(name || '').trim().toLowerCase() === 'ulike';
 const brandGoHtml = (name, extra = '') => `<button type="button" class="brand-go" data-jump-brand="${esc(name)}" title="点击直达「${esc(name)}」品牌深挖">${esc(name)}</button>${isOwnBrand(name) ? '<span class="own-badge">自有</span>' : ''}${extra}`;
 const EXP = {};
