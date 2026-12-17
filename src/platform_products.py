@@ -5,13 +5,12 @@ import gzip
 import hashlib
 import json
 import math
-import statistics
 from pathlib import Path
 import time
 import zlib
 from collections import defaultdict
 from urllib.parse import urlsplit
-from platform_daily import dates_between,TZ
+from platform_daily import dates_between,TZ,validate_activity
 
 class ProductDb:
     """使用 MySQL 官方协议压缩，避免大结果在当前链路上超时。"""
@@ -63,14 +62,14 @@ def fetch_month(build,cfg,platform,month,until,cache_dir=None,holder=None,*,sinc
         db = holder[0] = None
     retrieved={}
     # 单日增量先用首选驱动，超时后换驱动重试。
-    attempts = 2 if since else 5
+    attempts = 3 if since else 5
     for attempt in range(attempts):
         try:
             print('开始商品 '+platform+' '+month,flush=True)
             if db is None:
                 connection_cfg=copy.deepcopy(cfg);connection_cfg['mysql']['read_timeout']='30'
                 # 两种驱动的重试采用相同 SQL 与日粒度，避免单一连接协议持续超时。
-                prefer_native = (platform == '天猫') == (attempt == 0)
+                prefer_native = (platform == '天猫') == (attempt % 2 == 0)
                 db = ProductDb(connection_cfg) if not since or prefer_native else build.Db(cfg)
                 holder[0]=db
             print('连接就绪 '+platform+' '+month+' '+type(db).__name__,flush=True)
@@ -122,7 +121,8 @@ def fetch_month(build,cfg,platform,month,until,cache_dir=None,holder=None,*,sinc
         except Exception as exc:
             if db is not None:db.conn.close()
             db=None;holder[0]=None
-            if isinstance(exc, ValueError) or attempt==attempts-1 or (getattr(exc,'args',[]) and exc.args[0] in (1044,1045)):raise
+            code=getattr(exc,'errno',None) or (exc.args[0] if exc.args else None)
+            if isinstance(exc, ValueError) or attempt==attempts-1 or code in (1044,1045):raise
             print('商品 '+platform+' '+month+' 连接/查询重试 '+str(attempt+1)+' '+type(exc).__name__+' '+str(getattr(exc,'errno','')),flush=True);time.sleep(2)
         finally:
             if db is not None and not shared:db.conn.close()
@@ -270,7 +270,7 @@ def fetch_images(build,cfg,data,root):
     finally:db.conn.close()
     return images
 
-def validate(data,root):
+def validate(data,root,*,since=None):
     manifest=data.get('pf_products',{})
     cutoff=data['sources']['pf']['cutoff']
     if manifest.get('cutoff')!=cutoff or not manifest.get('months'):
@@ -317,7 +317,11 @@ def validate(data,root):
         if not days or cov['dates']!=days or cov['missing_gmv_dates']!=sorted(missing[p]) or cov['first_day']!=days[0] or cov['last_day']!=days[-1]:
             raise ValueError('商品全局覆盖与分片不一致')
         if set(recent)-known[p] or set(recent)&missing[p]:raise ValueError(p+' 商品近30日缺日或金额缺失')
-        prior=recent[-15:-1];typical=statistics.median(totals[(p,d)] for d in prior);typical_n=statistics.median(counts[(p,d)] for d in prior)
-        if counts[(p,cutoff)]<typical_n*.25 or (typical>0 and not typical*.05<=totals[(p,cutoff)]<=typical*10):
-            raise ValueError(p+' 商品目标日金额或覆盖异常，需核实后发布')
+        for day in dates_between(min(since or cutoff,cutoff),cutoff):
+            if day not in known[p] or day in missing[p]:
+                raise ValueError(p+' 商品榜未完整覆盖 '+day)
+            start=(dt.date.fromisoformat(day)-dt.timedelta(days=14)).isoformat()
+            prior=dates_between(start,day)[:-1]
+            history=[(totals[p,d],counts[p,d]) for d in prior if d in known[p]]
+            validate_activity(p+'商品榜',day,totals[p,day],counts[p,day],history)
     return {'months':len(manifest['months']),'rows':rows,'cutoff':cutoff,'platforms':{p:{'first_day':min(known[p]),'last_day':max(known[p]),'days':len(known[p])} for p in known}}

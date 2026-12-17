@@ -48,6 +48,18 @@ class ProductTests(unittest.TestCase):
             info={'path':'data/pf-products/a.json','sha256':hashlib.sha256(text.encode()).hexdigest(),'rows':60,'coverage':chunk['coverage']}
             data={'sources':{'pf':{'cutoff':days[-1]}},'pf_products':{'cutoff':days[-1],'months':{'2026-11':info},'platforms':{p:{'dates':days,'first_day':days[0],'last_day':days[-1],'missing_gmv_dates':[]} for p in raw}}}
             self.assertEqual(validate(data,path)['rows'],60)
+            # 最后一天恢复正常不能掩盖同一批次中间的全零日。
+            interim=copy.deepcopy(chunk)
+            next(row for row in interim['cube'] if row[:2]==[28,0])[2]=0
+            interim['coverage']['天猫']['gmv']-=100
+            raw_interim=json.dumps(interim,ensure_ascii=False)
+            file.write_text(raw_interim,encoding='utf-8')
+            mixed=copy.deepcopy(data)
+            mixed['pf_products']['months']['2026-11'].update(
+                sha256=hashlib.sha256(raw_interim.encode()).hexdigest(),coverage=interim['coverage'])
+            with self.assertRaisesRegex(ValueError,'天猫商品榜 2026-11-29'):
+                validate(mixed,path,since=days[-2])
+            file.write_text(text,encoding='utf-8')
             broken=copy.deepcopy(data);broken['pf_products']['platforms']['天猫']['dates'].pop()
             with self.assertRaises(ValueError):validate(broken,path)
             broken=copy.deepcopy(data);broken['pf_products']['months']['2026-11']['coverage']['天猫']['gmv']+=1

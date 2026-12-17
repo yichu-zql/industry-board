@@ -34,6 +34,27 @@ class ScheduleTests(unittest.TestCase):
                 self.assertEqual(job.execute(root,None,NOW),0)
                 self.assertEqual(run.call_count,3)
 
+    def test_local_credential_failure_recovers_even_with_old_block(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            failure = 'Windows 凭据操作失败，请使用保存令牌时的 Windows 账号运行。'
+            job.record(root, status='blocked', target='2026-12-11', attempt=1, error=failure)
+            with patch.object(r,'run',side_effect=[RuntimeError(failure),'2026-12-11']) as run:
+                self.assertEqual(job.execute(root,None,NOW),1)
+                status=job.load(root/'cache/platform-daily-status.json')
+                self.assertEqual((status['status'],status['attempt']),('retry',2))
+                self.assertEqual(job.execute(root,None,NOW+dt.timedelta(minutes=15)),0)
+                self.assertEqual(run.call_count,2)
+
+    def test_rejected_access_still_stops_same_target(self):
+        for failure in (RuntimeError('HTTP 401'),RuntimeError('仓库没有写入权限'),
+                        RuntimeError('请先运行「1_保存GitHub令牌.bat」。'),Exception(1045,'denied')):
+            with self.subTest(failure=failure), tempfile.TemporaryDirectory() as directory:
+                with patch.object(r,'run',side_effect=failure) as run:
+                    for m in (0,15):
+                        self.assertEqual(job.execute(Path(directory),None,NOW+dt.timedelta(minutes=m)),2)
+                    run.assert_called_once()
+
     def test_resume_old_deploy_then_catch_up(self):
         with tempfile.TemporaryDirectory() as directory:
             with patch.object(r,'run',side_effect=['2026-12-10','2026-12-11']) as run:
@@ -65,6 +86,21 @@ class ScheduleTests(unittest.TestCase):
         cfg,build=fixture(skip='2026-12-10')
         with self.assertRaises(ValueError):
             bd.fetch(build,cfg,['A'],'2026-12-10',previous=prev,incremental=True)
+
+    def test_multiple_day_gap_checks_intermediate_day_and_preserves_single_zero(self):
+        cfg,build=fixture()
+        data={'ind':{'hd':{'brands':['A']}},'cube':{},'meta':{},'sources':{'pf':{'cutoff':'2026-12-07'}}}
+        pf=bd.fetch(build,cfg,['A'],'2026-12-10')
+        pf['daily_cube'].append([28,0,0,1,-1,0,2])
+        pf['brands'].append('B')
+        pf['cube'].append([1,0,0,1,-1,0,2])
+        result=bd.apply(data,pf)
+        self.assertEqual(result['sources']['pf']['tmall_zero_amount'],{'2026-12-09':[1,2]})
+        row=next(v for v in pf['daily_cube'] if v[0]==28 and v[1]==0 and v[3]==0)
+        next(v for v in pf['cube'] if v[0]==1 and v[1]==0 and v[3]==0)[5]-=row[5]
+        row[5]=0
+        with self.assertRaisesRegex(ValueError,'天猫品牌榜 2026-12-09'):
+            bd.apply(data,pf)
 
     def test_product_timeout_switches_driver_without_changing_scope(self):
         import configparser, zlib

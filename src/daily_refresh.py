@@ -42,7 +42,14 @@ def atomic_write(path,content):
 def github(publisher_dir):
     spec=importlib.util.spec_from_file_location('existing_publisher',Path(publisher_dir)/'publish.py')
     module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
-    return module.GitHub('yichu-zql','industry-board',module.token())
+    try:
+        credential=module.token()
+    except RuntimeError as exc:
+        if not str(exc).startswith('Windows 凭据操作失败'): raise
+        print('本机发布凭据暂时未读取，稍后再试一次',flush=True)
+        time.sleep(3)
+        credential=module.token()
+    return module.GitHub('yichu-zql','industry-board',credential)
 
 def fetch_public(path, head):
     request = urllib.request.Request(PUBLIC + path + '?version=' + head,
@@ -240,8 +247,9 @@ def run(args):
             raise ValueError('拒绝发布开发样本或演示数据')
         check_target(data, target if scheduled or args.until else data['sources']['pf']['cutoff'])
         data['sources']['pf']['refresh_schedule'] = platform_daily.SCHEDULE
-        report=platform_daily.validate(data)
-        report['products']=platform_products.validate(data,root)
+        added_from=platform_daily.next_after(base)
+        report=platform_daily.validate(data,since=added_from)
+        report['products']=platform_products.validate(data,root,since=added_from)
         # 已确认的源日期不能回退；近期大幅变动作为异常留给人工复核。
         for p,old in base.get('sources',{}).get('pf',{}).get('coverage',{}).items():
             if data['sources']['pf']['coverage'][p]['last_day']<old['last_day']:

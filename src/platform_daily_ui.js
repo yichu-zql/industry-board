@@ -7,8 +7,16 @@ function pfYesterday() {
   return pfShift(`${get('year')}-${get('month')}-${get('day')}`,-1);
 }
 function pfDates(a,b) { const out=[]; for(let d=a;d<=b;d=pfShift(d,1)) out.push(d); return out; }
+function pfInitialPreset() {
+  const cutoff=D.sources?.pf?.cutoff;
+  return cutoff && cutoff<pfYesterday() ? 'latest' : 'yesterday';
+}
 function pfRange() {
-  const y=pfYesterday(), preset=S.pfPreset || 'yesterday';
+  const y=pfYesterday(), preset=S.pfPreset || pfInitialPreset();
+  if(preset==='latest') {
+    const day=D.sources.pf.cutoff;
+    return {start:day,end:day};
+  }
   if(preset==='custom') return {start:S.pfStart || y,end:S.pfEnd || y};
   if(preset==='week') {
     const dt=new Date(y+'T00:00:00Z'), wd=(dt.getUTCDay()+6)%7;
@@ -104,12 +112,15 @@ function pfDailyBar(c) {
     if(available) document.getElementById('modeSeg').innerHTML=[['mat','近12个月'],['m','单月'],['custom','自定义月份']].map(([key,name])=>`<button type="button" data-mode="${key}" aria-pressed="${S.mode===key}">${name}</button>`).join('');
     return;
   }
-  const range=pfRange(), preset=S.pfPreset||'yesterday';
+  const range=pfRange(), preset=S.pfPreset||pfInitialPreset();
   pfEnsureCmpMode(c,range);
   const cmpR=pfCmpRange(range), cmpMode=S.pfCmpMode||'yoy';
   const sel=pfSelection(c,range);
   const ps=document.getElementById('presetSel');
-  if(ps) ps.innerHTML=[['yesterday','昨日'],['7','近7日'],['14','近14日'],['30','近30日'],['week','本周'],['month','本月'],['custom','自定义']].map(([k,n])=>`<option value="${k}" ${preset===k?'selected':''}>${n}</option>`).join('');
+  const delayed=c.src.cutoff<pfYesterday();
+  const presets=[['yesterday','昨日'],['7','近7日'],['14','近14日'],['30','近30日'],['week','本周'],['month','本月'],['custom','自定义']];
+  if(delayed) presets.unshift(['latest','最新可用日']);
+  if(ps) ps.innerHTML=presets.map(([k,n])=>`<option value="${k}" ${preset===k?'selected':''}>${n}</option>`).join('');
   for(const [id,value] of [['dayStart',range.start],['dayEnd',range.end]]) {
     const input=document.getElementById(id); if(input){ input.value=value; input.max=pfYesterday(); }
   }
@@ -124,6 +135,7 @@ function pfDailyBar(c) {
     warn.hidden=d1===d2; if(d1!==d2) warn.textContent=`天数不等（${d1}天 vs ${d2}天）`;
   }
   document.getElementById('range').innerHTML=`<span>数据源 <span class="src">日常监测 · 平台退前</span></span><span>截至 <b>${esc(c.src.cutoff)}</b></span><span>选择 <b>${pfPeriodLabel(range)}</b></span><span>对比 <b>${pfCmpLabel(cmpR)}</b></span><span>${pfCoverageText(sel)}</span>`;
+  if(delayed) document.getElementById('range').insertAdjacentHTML('beforeend',`<span class="src">昨日（${pfYesterday()}）数据待更新</span>`);
 }
 
 function pfDayRows(c,sel,brand=null) {
@@ -470,7 +482,18 @@ function pfCompactProducts(c,range,brandName,seriesKey=null,opts={}) {
 }
 
 /* ================= V6.0 三页签视图 ================= */
+function pfAmountNotice(c,range) {
+  if(!c.pIdx.has(0)) return '';
+  const affected=Object.entries(c.src.tmall_zero_amount||{}).filter(([d])=>d>=range.start && d<=range.end);
+  if(!affected.length) return '';
+  const days=affected.length===1 ? affected[0][0] : `所选时段内 ${affected.length} 天`;
+  const rows=affected.reduce((n,[d,v])=>n+v[0],0), units=affected.reduce((n,[d,v])=>n+v[1],0);
+  return `<p class="note pf-amount-notice">天猫 ${esc(days)} 按品牌合并后，有 ${rows} 条品牌日记录显示有销量（共 ${units.toLocaleString('zh-CN')} 件），但退前金额为 0。按来源原值汇总，GMV 可能偏低。</p>`;
+}
 function vPfDaily(c) {
+  return pfAmountNotice(c,pfViewRange(c)) + pfDailyContent(c);
+}
+function pfDailyContent(c) {
   if(S.view==='price') return naCard('价格带仅「月度研究 · 久谦退后」支持','平台后台为品牌级日度监测数据，不含商品件均价，无法划分价格带。');
   const range=pfViewRange(c), st=pfBuildBrandStats(c,range), monthly=!pfDayMode(c);
   if(!st.curSel.any) return `<div class="empty"><h3>所选日期暂无平台数据</h3><p>${pfPeriodLabel(range)}；当前已更新至 ${esc(c.src.cutoff)}，可调整日期继续查看。</p></div>`;
@@ -804,7 +827,7 @@ document.addEventListener('click',e=>{
   else if(d.pfListTab) { S.pfListTab=d.pfListTab; }
   else if(d.pfToggleMatrix!==undefined) { S.pfMatrixMode=!S.pfMatrixMode; }
   else if(d.pfDualMetric) { S.pfDualMetric=d.pfDualMetric; }
-  else if(d.pfGrain) {S.pfGrain=d.pfGrain;if(d.pfGrain==='month'){S.mode='mat';S.end=ctx().src.months.at(-1);}else{S.pfPreset='yesterday';}}
+  else if(d.pfGrain) {S.pfGrain=d.pfGrain;if(d.pfGrain==='month'){S.mode='mat';S.end=ctx().src.months.at(-1);}else{S.pfPreset=pfInitialPreset();}}
   else if(d.pfCpDim) { S.pfCpDim=d.pfCpDim; }
   else if(d.pfClearFilter!==undefined) { S.pfCpFilterBrand=null; }
   else if(d.pfPlat) {

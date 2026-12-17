@@ -79,6 +79,7 @@ def fetch(build, cfg, brands, until, cache_dir=None, previous=None, incremental=
                                 break
                             except Exception:
                                 db.conn.close()
+                                db=None
                                 if attempt==2:raise
                                 print(name+' '+month+' 传输重试 '+str(attempt+1),flush=True)
                                 db=connect()
@@ -189,10 +190,30 @@ def apply(base, pf):
     data['checks']=[c for c in data.get('checks',[]) if not c[0].startswith('平台后台')]
     for name, detail in pf['coverage'].items():
         data['checks'].append(['平台后台 '+name+' 日度覆盖','ok',f"截至 {detail['last_day']}，近30日连续；历史缺日 {len(detail['missing_days'])} 天"])
-    validate(data)
+    # 原值保留。明确区分“金额为零但有销量”和来源未给出金额。
+    warnings=defaultdict(lambda: [0, 0])
+    for d, pi, _, _, _, g, q in pf['daily_cube']:
+        if pi == 0 and g == 0 and q > 0:
+            warning=warnings[pf['days'][d]]
+            warning[0]+=1
+            warning[1]+=q
+    data['sources']['pf']['tmall_zero_amount'] = dict(warnings)
+    validate(data, since=next_after(base))
     return data
 
-def validate(data):
+def next_after(base):
+    last=base.get('sources',{}).get('pf',{}).get('cutoff')
+    if last:
+        return (dt.date.fromisoformat(last)+dt.timedelta(days=1)).isoformat()
+
+def validate_activity(name, day, amount, count, history):
+    if len(history)<7: return
+    typical_g=statistics.median(x[0] for x in history)
+    typical_n=statistics.median(x[1] for x in history)
+    if count<typical_n*.25 or (typical_g>0 and not typical_g*.05<=amount<=typical_g*10):
+        raise ValueError(f'{name} {day} 金额或覆盖异常，需核实后发布')
+
+def validate(data, *, since=None):
     daily = data['daily']['pf']; days = daily['days']
     if len(days)!=len(set(days)) or days!=sorted(days):
         raise ValueError('日历重复或乱序')
@@ -216,14 +237,10 @@ def validate(data):
         if any(abs(v[i]-reported[key][i])>.011 for i in (0,1)):
             raise ValueError('日/月汇总不一致')
     cutoff=data['sources']['pf']['cutoff']
-    for pi in (0,1):
-        history=[(g,day_counts[(d,pi)]) for (d,p),g in day_totals.items() if p==pi and pf_recent(d,cutoff)]
-        if len(history)>=7:
-            typical_g=statistics.median(x[0] for x in history)
-            typical_n=statistics.median(x[1] for x in history)
-            current_g=day_totals.get((cutoff,pi),0); current_n=day_counts.get((cutoff,pi),0)
-            if current_n<typical_n*.25 or (typical_g>0 and not typical_g*.05<=current_g<=typical_g*10):
-                raise ValueError(('天猫','抖音')[pi]+' 目标日金额或品牌覆盖异常，需核实后发布')
+    for day in dates_between(min(since or cutoff,cutoff),cutoff):
+        for pi,name in enumerate(('天猫','抖音')):
+            history=[(g,day_counts[(d,pi)]) for (d,p),g in day_totals.items() if p==pi and pf_recent(d,day)]
+            validate_activity(name+'品牌榜',day,day_totals.get((day,pi),0),day_counts.get((day,pi),0),history)
     return {'rows':len(seen),'days':len(days),'cutoff':data['sources']['pf']['cutoff']}
 
 def pf_recent(day,cutoff):

@@ -682,7 +682,7 @@ const BRAND_COL = {'戴森': 1, '徕芬': 2, '追觅': 3, '小米': 4, '飞科':
 const PLAT_COL = {'天猫': 'var(--p0)', '京东': 'var(--p1)', '抖音': 'var(--p2)'};
 const MODES = [['ytd', '年累计'], ['m', '单月'], ['mat', '近 12 个月'], ['years', '历年']];
 const VIEWS = ['ulike', 'overview', 'price', 'compete', 'brand', 'method'];
-const S = {view: 'overview', ind: 'hd', src: D.cube?.['hd|pf'] ? 'pf' : 'jq', plats: null, subs: null, end: null, mode: 'ytd', cs: null, band: null, band3: false, lvl: 'brand', brand: null, cmp: '__ind', trendBy: 'plat', gran: 'm', trendVal: 'gmv', cmpChart: 'line', heatVal: 'share', platView: 'year', featLayer: 'func', featPick: null, matrixMode: 'band_brand', matrixLayer: 'bundle', brandSearch: '', brandTopN: 20, filtersCollapsed: false, npView: 'snake', pfPreset: 'yesterday', pfCmpMode: 'yoy', pfCmpUserSet: false, pfAutoFallbackPrev: false, pfShowValues: true, pfChartType: 'stack', pfCpDim: 'brand', pfTrendKind: 'brand', pfTrendTarget: null, pfGapTab: 'bench', pfListTab: 'all', pfMatrixMode: false, pfSearch: '', pfSortKey: 'g', pfSortDir: -1, pfPeerBrand: null, pfDualMetric: 'share'};
+const S = {view: 'overview', ind: 'hd', src: D.cube?.['hd|pf'] ? 'pf' : 'jq', plats: null, subs: null, end: null, mode: 'ytd', cs: null, band: null, band3: false, lvl: 'brand', brand: null, cmp: '__ind', trendBy: 'plat', gran: 'm', trendVal: 'gmv', cmpChart: 'line', heatVal: 'share', platView: 'year', featLayer: 'func', featPick: null, matrixMode: 'band_brand', matrixLayer: 'bundle', brandSearch: '', brandTopN: 20, filtersCollapsed: false, npView: 'snake', pfPreset: null, pfCmpMode: 'yoy', pfCmpUserSet: false, pfAutoFallbackPrev: false, pfShowValues: true, pfChartType: 'stack', pfCpDim: 'brand', pfTrendKind: 'brand', pfTrendTarget: null, pfGapTab: 'bench', pfListTab: 'all', pfMatrixMode: false, pfSearch: '', pfSortKey: 'g', pfSortDir: -1, pfPeerBrand: null, pfDualMetric: 'share'};
 const isOwnBrand = name => String(name || '').trim().toLowerCase() === 'ulike';
 const brandGoHtml = (name, extra = '') => `<button type="button" class="brand-go" data-jump-brand="${esc(name)}" title="点击直达「${esc(name)}」品牌深挖">${esc(name)}</button>${isOwnBrand(name) ? '<span class="own-badge">自有</span>' : ''}${extra}`;
 const EXP = {};
@@ -1926,7 +1926,7 @@ function vMethod(c) {
       <dt>份额变化</dt><dd>本期市占率 − 上年同期市占率，单位 pp。</dd>
       <dt>未识别品牌</dt><dd>久谦品牌为「其他 Other」的商品：计入行业合计，不参与品牌排名、Top N 和 CR5。</dd>
       <dt>核心竞品</dt><dd>${ind.focus ? '吹风机固定看 ' + ind.focus.join('、') + '，颜色固定跟品牌走。' : '所选时段 GMV 排名前 10 的已识别品牌。'}</dd>
-      <dt>统计时段</dt><dd>年累计 = 当年 1 月至截止月；单月 = 截止月；近 12 个月 = 截止月往前 12 个月；历年 = 各年并列（当年为年累计）；自定义 = 任选起止月。平台后台默认近14日，按月默认近12个月；可选昨日、近7日、近30日或自定义日 / 月时段。“昨日”按北京时间计算。</dd>
+      <dt>统计时段</dt><dd>年累计 = 当年 1 月至截止月；单月 = 截止月；近 12 个月 = 截止月往前 12 个月；历年 = 各年并列（当年为年累计）；自定义 = 任选起止月。平台后台默认昨日，昨日数据未更新时默认最新可用日，按月默认近12个月；可选昨日、近7日、近30日或自定义日 / 月时段。“昨日”按北京时间计算。</dd>
     </dl></div>
     ${bandsT}
     <div class="card"><div class="ct">本次刷新自检</div><div class="tw"><table><tbody>${checks.map(x => `<tr><td class="l">${x[0]}</td><td class="l">${tagOf(x[1])}</td><td class="l" style="white-space:normal">${x[2]}</td></tr>`).join('')}</tbody></table></div></div>

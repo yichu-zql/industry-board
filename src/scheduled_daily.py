@@ -10,6 +10,7 @@ import daily_refresh as refresh
 from platform_daily import TZ
 
 START_HOUR = 10
+LOCAL_CREDENTIAL_ERROR = 'Windows 凭据操作失败'
 
 
 def target_day(now):
@@ -49,7 +50,9 @@ def execute(root, publisher, now, verify=False):
         refresh.verify_live(html, success['commit'], last, data)
         return 0
     status = load(cache/'platform-daily-status.json')
-    if status.get('status') == 'blocked' and status.get('target') == target:
+    # 旧版把本机凭据读取异常也锁到次日。仅放行这类旧状态，明确拒绝授权仍暂停。
+    if (status.get('status') == 'blocked' and status.get('target') == target
+            and not status.get('error', '').startswith(LOCAL_CREDENTIAL_ERROR)):
         return 2
     attempt = 1 + (status.get('attempt', 0) if status.get('target') == target else 0)
     print(now.isoformat(), '目标', target, '第', attempt, '轮', flush=True)
@@ -68,9 +71,13 @@ def execute(root, publisher, now, verify=False):
     except Exception as exc:
         code = getattr(exc, 'errno', None) or (exc.args[0] if exc.args else None)
         denied = code in (1044, 1045) or any(t in str(exc) for t in
-            ('HTTP 401', '仓库没有写入权限', 'Windows 凭据', '保存GitHub令牌'))
+            ('HTTP 401', '仓库没有写入权限', '保存GitHub令牌'))
         # 不将数据库连接参数或访问令牌写入日志。
         reason = str(exc)[:180] if isinstance(exc,(ValueError, RuntimeError)) else type(exc).__name__
+        if str(exc).startswith(LOCAL_CREDENTIAL_ERROR):
+            reason = '本机读取发布凭据失败，下次触发时重新读取'
+        elif isinstance(code, int) and not isinstance(exc, (ValueError, RuntimeError)):
+            reason += ' (' + str(code) + ')'
         state = 'blocked' if denied else 'retry'
         record(root, status=state, target=target, attempt=attempt, error=reason)
         print(dt.datetime.now(TZ).isoformat(), state, reason, flush=True)
